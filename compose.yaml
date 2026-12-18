@@ -1,0 +1,14 @@
+name: lumaforge-test
+
+services:
+  studio:
+    build:
+      context: .
+    ports:
+      - "${LUMAFORGE_BIND_IP:-127.0.0.1}:${LUMAFORGE_PORT:-8787}:8080/tcp"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
