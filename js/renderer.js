@@ -88,6 +88,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
       });
     }
     const sel = surface();
+    const { flatten, frame } = LumaForge.mapping;
     $('guide').innerHTML =
       '<path class="marker" d="M0 27V0H27M1893 0H1920V27M1920 1053V1080H1893M27 1080H0V1053"/>' +
       state.surfaces
@@ -95,11 +96,11 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
           !a.visible
             ? ''
             : '<polygon points="' +
-              a.p.join(' ') +
+              (a.outline ? flatten(a.outline).map(frame(a.p).project) : a.p).join(' ') +
               '" class="' +
-              (state.selected === i ? 'sel' : '') +
+              (project.selection().includes(a) ? 'sel' : '') +
               '" stroke="' +
-              (state.selected === i ? (a.locked ? '#bbbbcd' : '#60efd8') : '#b4b5db52') +
+              (project.selection().includes(a) ? (a.locked ? '#bbbbcd' : '#60efd8') : '#b4b5db52') +
               '"/>',
         )
         .join('');
@@ -108,6 +109,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
       b.style.left = (100 * sel.p[i][0]) / W + '%';
       b.style.top = (100 * sel.p[i][1]) / H + '%';
     });
+    project.drawTools?.();
     dirty = true;
   }
   let levels = LumaForge.beat.empty();
@@ -136,7 +138,11 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
       const filter =
         bright === 100 && hue === 0
           ? 'none'
-          : 'brightness(' + Number(bright.toFixed(1)) + '%) hue-rotate(' + Number(hue.toFixed(1)) + 'deg)';
+          : 'brightness(' +
+            Number(bright.toFixed(1)) +
+            '%) hue-rotate(' +
+            Number(hue.toFixed(1)) +
+            'deg)';
       for (const view of views)
         if (view.planes[i].style.filter !== filter) view.planes[i].style.filter = filter;
       ctx.clearRect(0, 0, c.width, c.height);
@@ -145,17 +151,12 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
           h = src.videoHeight || src.naturalHeight || src.height,
           [a, b] = l.fit === 'span' ? s.span : [0, 1];
         // Zoom in source space so matching panorama slices stay continuous.
-        ctx.drawImage(
-          src,
+        LumaForge.warp.draw(ctx, s, src, [
           w * (0.5 + (a - 0.5) / zoom),
           (h * (1 - 1 / zoom)) / 2,
           (w * (b - a)) / zoom,
           h / zoom,
-          0,
-          0,
-          c.width,
-          c.height,
-        );
+        ]);
       }
       for (const v of views)
         if (v !== editor) {

@@ -87,6 +87,7 @@ LumaForge.project = (() => {
         !str(s.name) ||
         !valid(s.p) ||
         !valid(s.home) ||
+        !LumaForge.mapping.validate(s) ||
         !Array.isArray(s.span) ||
         s.span.length !== 2 ||
         !s.span.every(Number.isFinite) ||
@@ -136,8 +137,46 @@ LumaForge.project = (() => {
       past = [],
       future = [];
     // Keep one stable state object for controllers across loads and history changes.
+    // Temporary multi-selection is local to the editor. Only group membership is saved.
+    let extras = [];
+    function members(s) {
+      return s.group ? state.surfaces.filter((v) => v.group === s.group) : [s];
+    }
+    function selection() {
+      return [
+        ...new Set([...members(surface()), ...extras.filter((v) => state.surfaces.includes(v))]),
+      ];
+    }
+    function select(i, extend = false) {
+      if (extend) {
+        const item = state.surfaces[i],
+          current = selection();
+        const batch = members(item);
+        const list = current.includes(item)
+          ? current.filter((s) => !batch.includes(s))
+          : [...current, ...batch];
+        if (!list.length) return;
+        extras = list;
+        state.selected = state.surfaces.indexOf(list.includes(item) ? item : list[0]);
+      } else {
+        state.selected = i;
+        extras = [];
+      }
+    }
+    function group(join) {
+      const list = selection();
+      if (join && list.length < 2) return;
+      const used = new Set(state.surfaces.filter((s) => !list.includes(s)).map((s) => s.group));
+      let id = 1;
+      while (used.has(id)) id++;
+      for (const s of list)
+        if (join) s.group = id;
+        else delete s.group;
+      extras = [];
+    }
     function replace(next) {
       const { version, title, surfaces, scenes, selected, current } = validate(next);
+      extras = [];
       Object.assign(state, { version, title, surfaces, scenes, selected, current });
     }
     try {
@@ -176,6 +215,9 @@ LumaForge.project = (() => {
     }
     return {
       state,
+      selection,
+      select,
+      group,
       scene,
       surface,
       style,

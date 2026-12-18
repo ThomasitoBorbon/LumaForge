@@ -2,7 +2,7 @@
 
 LumaForge.createAudio = function createAudio() {
   const { tell } = LumaForge.dom;
-  let context, source, analyser, gain, bins, stream;
+  let context, source, analyser, gain, bins, stream, readTrack;
   let running = true,
     mode = 'off',
     label = '',
@@ -22,7 +22,7 @@ LumaForge.createAudio = function createAudio() {
     analyser?.disconnect();
     gain?.disconnect();
     context?.close().catch(() => {});
-    context = source = analyser = gain = stream = bins = null;
+    context = source = analyser = gain = stream = bins = readTrack = null;
     detector = LumaForge.beat.create();
     mode = 'off';
     label = '';
@@ -86,7 +86,9 @@ LumaForge.createAudio = function createAudio() {
         gain.gain.value = volume;
         analyser.connect(gain);
         gain.connect(ctx.destination);
-        source.start();
+        const startTime = ctx.currentTime;
+        source.start(startTime);
+        readTrack = detector.track(source.buffer, startTime);
       }
       mode = kind;
       label = kind === 'mic' ? 'Microphone' : kind === 'demo' ? 'Studio loop' : file.name;
@@ -108,7 +110,7 @@ LumaForge.createAudio = function createAudio() {
     if (!analyser) return silent;
     if (!running) return detector.values;
     analyser.getFloatFrequencyData(bins);
-    return detector.sample(context.currentTime, bins, context.sampleRate, sensitivity);
+    return detector.sample(context.currentTime, bins, context.sampleRate, sensitivity, readTrack);
   }
   // Four bars of synthesized percussion and pads. Tempo is inferred from its audio.
   function demo(ctx) {

@@ -33,11 +33,13 @@ LumaForge.geometry = (() => {
     );
   }
   // Project the unit square onto a convex quad. Preserve the projective divide.
+  function weights(p) {
+    const t = turns(p);
+    return [t[2] / t[1], t[0] / t[1]];
+  }
   function matrix(p, w, h, scale = 1) {
     const [[x, y], [r, s], , [u, v]] = p,
-      t = turns(p),
-      B = t[2] / t[1],
-      D = t[0] / t[1];
+      [B, D] = weights(p);
     return (
       'matrix3d(' +
       [
@@ -72,8 +74,11 @@ LumaForge.geometry = (() => {
 
   function hit(surfaces, point) {
     return surfaces.findIndex(
-      (s) => s.visible && s.p.every((a, i) => cross(a, s.p[(i + 1) % 4], point) >= 0),
+      (s) =>
+        s.visible &&
+        s.p.every((a, i) => cross(a, s.p[(i + 1) % 4], point) >= 0) &&
+        LumaForge.mapping.accepts(s, point),
     );
   }
-  return { W, H, rect, clamp, valid, matrix, moved, hit };
+  return { W, H, rect, clamp, valid, matrix, weights, moved, hit };
 })();

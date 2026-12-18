@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const site = fs.existsSync(path.join(root, 'LumaForge.html')) ? root : path.join(root, 'dist');
 const context = vm.createContext({});
-for (const file of ['geometry', 'project', 'beat', 'audio']) {
+for (const file of ['geometry', 'mapping', 'project', 'beat', 'audio']) {
   vm.runInContext(fs.readFileSync(path.join(site, 'js', file + '.js'), 'utf8'), context, {
     filename: file + '.js',
   });
@@ -139,4 +139,22 @@ test('a cancelled microphone request releases a late stream without connecting i
   assert.equal(stopped, true);
   assert.equal(closed, true);
   assert.equal(audio.mode, 'off');
+});
+
+test('looping audio keeps tempo when mesh rendering delays frames', () => {
+  for (const bpm of [100, 120, 150]) {
+    const sampleRate = 44100,
+      period = 60 / bpm;
+    const pcm = Float32Array.from({ length: Math.round(sampleRate * 4 * period) }, (_, i) => {
+      const t = (i / sampleRate) % period;
+      return 0.8 * Math.sin(2 * Math.PI * 75 * t) * Math.exp(-t * 14);
+    });
+    const d = beat.create(),
+      read = d.track({ sampleRate, numberOfChannels: 1, getChannelData: () => pcm }, 2);
+    const bins = new Float32Array(1024).fill(-Infinity);
+    for (const time of [2.2, 2.61, 3.01, 3.25, 3.9, 4.2, 4.61, 5.88, 6.23, 6.8, 7.91]) {
+      d.sample(time, bins, sampleRate, 1, read);
+    }
+    assert.ok(Math.abs(d.values.bpm - bpm) <= 1, d.values.bpm);
+  }
 });

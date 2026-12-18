@@ -47,13 +47,14 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
       const n = btn(
         'name',
         s.name,
-        () => {
-          selectSurface(i);
+        (event) => {
+          selectSurface(i, event.shiftKey);
           closeDrawer();
         },
         s.glyph,
       );
       n.append(el('span', 'ellipsis', s.name));
+      if (s.group) n.append(el('span', 'groupId', 'G' + s.group));
       r.append(
         n,
         btn(
@@ -208,14 +209,14 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
     syncVideo();
     save();
   }
-  function selectSurface(i) {
-    state.selected = i;
+  function selectSurface(i, extend = false) {
+    project.select(i, extend);
     layers();
     inspector();
     place();
     save();
   }
-  function add(copy = false) {
+  function add(copy = false, polygon = null) {
     if (state.surfaces.length >= 16) return;
     let s = copy
       ? clone(surface())
@@ -225,7 +226,14 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
           [1330, 790],
           [590, 790],
         ]);
+    if (polygon) {
+      s.p = polygon.p;
+      s.home = clone(s.p);
+      s.outline = polygon.outline;
+      s.name = 'Polygon ' + (state.surfaces.length + 1);
+    }
     if (copy) {
+      delete s.group;
       s.name = s.name.slice(0, 42) + ' copy';
       s.visible = true;
       s.locked = false;
@@ -236,7 +244,7 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
       sc.looks.unshift(copy ? clone(sc.looks[state.selected]) : look('Test Grid')),
     );
     state.surfaces.unshift(s);
-    state.selected = 0;
+    project.select(0);
     commit();
     closeDrawer();
     $('layers').scrollTop = 0;
@@ -245,9 +253,14 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
   $('duplicate').onclick = () => add(true);
   $('delete').onclick = () => {
     if (!$('delete').disabled) {
+      const group = surface().group;
       state.surfaces.splice(state.selected, 1);
+      if (group) {
+        const remaining = state.surfaces.filter((s) => s.group === group);
+        if (remaining.length === 1) delete remaining[0].group;
+      }
       for (let sc of state.scenes) sc.looks.splice(state.selected, 1);
-      state.selected = 0;
+      project.select(0);
       commit();
       tell('Surface removed from all scenes. Undo to restore.');
     }
@@ -286,6 +299,6 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
     closeDrawer();
   };
 
-  const editor = { commit, refresh, pins, assign, selectSurface, switchTo, newScene, reveal };
+  const editor = { add, commit, refresh, pins, assign, selectSurface, switchTo, newScene, reveal };
   return editor;
 };

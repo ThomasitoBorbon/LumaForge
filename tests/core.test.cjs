@@ -8,7 +8,7 @@ const site = fs.existsSync(path.join(root, 'LumaForge.html')) ? root : path.join
 const entry = site === root ? 'LumaForge.html' : 'index.html';
 const read = (file) => fs.readFileSync(path.join(site, file), 'utf8');
 const context = vm.createContext({});
-for (const file of ['js/geometry.js', 'js/project.js'])
+for (const file of ['js/geometry.js', 'js/mapping.js', 'js/project.js'])
   vm.runInContext(read(file), context, { filename: file });
 const { geometry, project } = vm.runInContext('LumaForge', context);
 

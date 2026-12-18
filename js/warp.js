@@ -1,0 +1,135 @@
+'use strict';
+// Render once in surface space, then copy the finished plane to every output.
+LumaForge.warp = (() => {
+  const { canvas } = LumaForge.dom;
+  const { cells, grid } = LumaForge.mapping;
+  const masks = new WeakMap();
+  function trace(ctx, path, w, h) {
+    ctx.beginPath();
+    ctx.moveTo(path[0][0] * w, path[0][1] * h);
+    path.forEach(([, , cx, cy], i) => {
+      const [x, y] = path[(i + 1) % path.length];
+      if (cx === undefined) ctx.lineTo(x * w, y * h);
+      else ctx.quadraticCurveTo(cx * w, cy * h, x * w, y * h);
+    });
+    ctx.closePath();
+  }
+  // Separable box blur on alpha only. No browser filter dependency or media readback.
+  function feather(ctx, w, h, radius) {
+    const image = ctx.getImageData(0, 0, w, h),
+      pixels = image.data,
+      tmp = new Uint8ClampedArray(w * h);
+    const size = radius * 2 + 1;
+    const edge = (i, n) => Math.min(n - 1, Math.max(0, i));
+    for (let y = 0; y < h; y++) {
+      const sample = (x) => pixels[(y * w + edge(x, w)) * 4 + 3];
+      let sum = 0;
+      for (let i = -radius; i <= radius; i++) sum += sample(i);
+      for (let x = 0; x < w; x++) {
+        tmp[y * w + x] = sum / size;
+        sum += sample(x + radius + 1) - sample(x - radius);
+      }
+    }
+    for (let x = 0; x < w; x++) {
+      const sample = (y) => tmp[edge(y, h) * w + x];
+      let sum = 0;
+      for (let i = -radius; i <= radius; i++) sum += sample(i);
+      for (let y = 0; y < h; y++) {
+        pixels[(y * w + x) * 4 + 3] = sum / size;
+        sum += sample(y + radius + 1) - sample(y - radius);
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+  }
+  function stencil(mask, w, h) {
+    const key = JSON.stringify([w, h, mask.points, mask.feather]);
+    const entry = masks.get(mask);
+    if (entry?.key === key) return entry.image;
+    const image = canvas(w, h),
+      ctx = image.getContext('2d');
+    trace(ctx, mask.points, w, h);
+    ctx.fill('evenodd');
+    if (mask.feather)
+      feather(ctx, w, h, Math.max(1, Math.round((mask.feather * Math.min(w, h)) / 1000)));
+    masks.set(mask, { key, image });
+    return image;
+  }
+  function warp(ctx, mesh, src, crop, w, h) {
+    const ref = grid(mesh.n);
+    const target = mesh.points.map(([x, y]) => [x * w, y * h]);
+    function triangle(i, j, k) {
+      const [x, y] = ref[i],
+        [u, v] = ref[j],
+        [r, s] = ref[k];
+      const [X, Y] = target[i],
+        [U, V] = target[j],
+        [R, S] = target[k];
+      const det = (u - x) * (s - y) - (r - x) * (v - y);
+      const a = ((U - X) * (s - y) - (R - X) * (v - y)) / det;
+      const b = ((V - Y) * (s - y) - (S - Y) * (v - y)) / det;
+      const c = ((R - X) * (u - x) - (U - X) * (r - x)) / det;
+      const d = ((S - Y) * (u - x) - (V - Y) * (r - x)) / det;
+      // Expand the clip by a fraction of a pixel to cover antialiased shared edges.
+      const p = Math.hypot(U - R, V - S),
+        q = Math.hypot(X - R, Y - S),
+        t = Math.hypot(X - U, Y - V);
+      const perimeter = p + q + t,
+        cx = (p * X + q * U + t * R) / perimeter,
+        cy = (p * Y + q * V + t * S) / perimeter;
+      const extra = Math.min(
+        0.25,
+        (0.85 * perimeter) / Math.abs((U - X) * (S - Y) - (V - Y) * (R - X)),
+      );
+      ctx.save();
+      ctx.beginPath();
+      for (const id of [i, j, k]) {
+        const [tx, ty] = target[id];
+        ctx.lineTo(tx + (tx - cx) * extra, ty + (ty - cy) * extra);
+      }
+      ctx.closePath();
+      ctx.clip();
+      ctx.setTransform(a, b, c, d, X - a * x - c * y, Y - b * x - d * y);
+      // Bound the source to this cell with a small sampling margin.
+      const [left, top, width, height] = crop;
+      const pad = 0.02 / mesh.n;
+      const x0 = Math.max(0, Math.min(x, u, r) - pad),
+        y0 = Math.max(0, Math.min(y, v, s) - pad);
+      const dx = Math.min(1, Math.max(x, u, r) + pad) - x0,
+        dy = Math.min(1, Math.max(y, v, s) + pad) - y0;
+      ctx.drawImage(
+        src,
+        left + x0 * width,
+        top + y0 * height,
+        dx * width,
+        dy * height,
+        x0,
+        y0,
+        dx,
+        dy,
+      );
+      ctx.restore();
+    }
+    cells(mesh.n, (a, b, c, d) => {
+      triangle(a, b, c);
+      triangle(a, c, d);
+    });
+  }
+  function draw(ctx, s, src, crop) {
+    const { width: w, height: h } = ctx.canvas;
+    if (s.outline) {
+      ctx.save();
+      trace(ctx, s.outline, w, h);
+      ctx.clip('evenodd');
+    }
+    if (s.mesh) warp(ctx, s.mesh, src, crop, w, h);
+    else ctx.drawImage(src, ...crop, 0, 0, w, h);
+    if (s.outline) ctx.restore();
+    if (s.mask) {
+      ctx.save();
+      ctx.globalCompositeOperation = s.mask.invert ? 'destination-in' : 'destination-out';
+      ctx.drawImage(stencil(s.mask, w, h), 0, 0);
+      ctx.restore();
+    }
+  }
+  return { draw };
+})();

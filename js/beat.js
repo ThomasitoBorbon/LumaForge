@@ -75,10 +75,7 @@ LumaForge.beat = (() => {
       taps.length = 0;
       manualPeriod = 0;
     }
-    function update(t, bands, sensitivity = 1) {
-      const dt = lastTime === null ? 1 / 60 : Math.max(0, t - lastTime);
-      if (dt === 0) return values;
-      lastTime = t;
+    function observe(t, bands, sensitivity, dt) {
       const [bass, mid, high] = bands;
       const rise = (x, i) => Math.max(0, x - prev[i]);
       // Use low-frequency attacks when available, otherwise follow louder mid/high transients.
@@ -100,8 +97,14 @@ LumaForge.beat = (() => {
       }
       noise += (flux - noise) * (1 - Math.exp(-dt / 0.48));
       peak = Math.max(flux, peak * Math.exp(-dt / 1.7));
+      for (let i = 0; i < 3; i++) prev[i] = bands[i];
+    }
+    function update(t, bands, sensitivity = 1, buffered = false) {
+      const dt = lastTime === null ? 1 / 60 : Math.max(0, t - lastTime);
+      if (dt === 0) return values;
+      lastTime = t;
+      if (!buffered) observe(t, bands, sensitivity, dt);
       for (const [i, key] of ['bass', 'mid', 'high'].entries()) {
-        prev[i] = bands[i];
         const target = clamp(bands[i] * sensitivity);
         values[key] +=
           (target - values[key]) * (1 - Math.exp(-dt / (target > values[key] ? 0.022 : 0.18)));
@@ -115,7 +118,7 @@ LumaForge.beat = (() => {
       return values;
     }
     // Convert logarithmic FFT bins to energy before combining them.
-    function sample(t, db, rate, sensitivity = 1) {
+    function sample(t, db, rate, sensitivity = 1, readTrack = null) {
       const binHz = rate / (2 * db.length),
         bands = [0, 0, 0],
         bars = values.spectrum;
@@ -129,9 +132,45 @@ LumaForge.beat = (() => {
         bars[j] = Math.max(bars[j], clamp(((db[i] + 78) / 70) * sensitivity));
       }
       for (let i = 0; i < 3; i++) bands[i] = clamp((Math.sqrt(bands[i]) * 2.8) ** 0.63);
-      return update(t, bands, sensitivity);
+      if (readTrack) readTrack(t, sensitivity);
+      return update(t, bands, sensitivity, !!readTrack);
     }
-    return { values, update, sample, tap, clearTap };
+    // Use fixed audio windows for looped buffers. A late render can cross multiple onsets.
+    // Microphones still use live analyser bins. Both paths feed the same onset detector.
+    function track(buffer, start) {
+      const rate = buffer.sampleRate,
+        step = Math.round(rate * 0.02);
+      const left = buffer.getChannelData(0),
+        right = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : left;
+      const lowAlpha = 1 - Math.exp((-2 * Math.PI * 200) / rate);
+      const midAlpha = 1 - Math.exp((-2 * Math.PI * 2000) / rate);
+      let cursor = 0,
+        low = 0,
+        mid = 0;
+      return function readTrack(t, sensitivity = 1) {
+        const end = Math.floor(((t - start) * rate) / step) * step;
+        // Bound work when restoring a background tab.
+        if (end - cursor > rate * 3) cursor = end - 100 * step;
+        while (cursor + step <= end) {
+          let bass = 0,
+            mids = 0,
+            high = 0;
+          for (let j = 0; j < step; j++) {
+            const i = (cursor + j) % left.length;
+            const x = (left[i] + right[i]) * 0.5;
+            low += lowAlpha * (x - low);
+            mid += midAlpha * (x - mid);
+            bass += low * low;
+            mids += (mid - low) ** 2;
+            high += (x - mid) ** 2;
+          }
+          cursor += step;
+          const bands = [bass, mids, high].map((v) => clamp(Math.sqrt(v / step) * 2.5));
+          observe(start + cursor / rate, bands, sensitivity, step / rate);
+        }
+      };
+    }
+    return { values, update, sample, tap, clearTap, track };
   }
   return { create, empty, tempo };
 })();

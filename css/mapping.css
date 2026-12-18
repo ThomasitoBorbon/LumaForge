@@ -1,0 +1,183 @@
+#mapToggle {
+  border: 1px solid var(--edge);
+  gap: 7px;
+  color: #dadde5;
+  font-weight: 550;
+  padding-inline: 10px;
+  margin-right: 4px;
+}
+#mapToggle svg {
+  color: var(--accent);
+}
+#mapToggle.on {
+  color: var(--accent);
+  border-color: #287064;
+}
+#side.mapping > :not(#mapPanel) {
+  display: none;
+}
+#mapGuide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--accent);
+}
+#mapGuide * {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.4;
+}
+#mapGuide circle {
+  fill: #10232c;
+  stroke-width: 2;
+  cursor: crosshair;
+  pointer-events: all;
+}
+#mapGuide circle:hover,
+#mapGuide .active {
+  fill: var(--accent);
+  stroke: white;
+}
+#mapGuide .control {
+  stroke: #ffc775;
+  fill: #38220f;
+}
+#mapGuide .control.active {
+  fill: #ffc775;
+}
+#mapGuide .helper {
+  stroke: #ffcf88;
+  stroke-dasharray: 4 4;
+}
+#mapGuide .lattice {
+  stroke: #b6fff6;
+  stroke-width: 1;
+  filter: drop-shadow(0 1px 1px #07121f);
+}
+#mapGuide .cut {
+  stroke: #ffc775;
+  fill: #ffad4b18;
+}
+#mapGuide .draft {
+  stroke-dasharray: 5 3;
+  fill: #60efd816;
+}
+#drawBar {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 9px;
+  border: 1px solid var(--edge);
+  background: #191b22;
+  box-shadow: 0 3px 16px #0008;
+  gap: 4px;
+  padding: 5px 6px 5px 12px;
+  white-space: nowrap;
+  font-size: 0.92rem;
+  cursor: default;
+}
+#drawBar button {
+  height: 28px;
+  padding: 0 9px;
+}
+.mapPart,
+#maskControls,
+#meshControls,
+#maskSettings,
+#pathControls {
+  display: grid;
+  gap: 11px;
+  min-width: 0;
+}
+.mapPart p {
+  margin: 0;
+  color: var(--dim);
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+.mapPart .row {
+  gap: 6px;
+}
+.mapPart .row button,
+.mapPart .row .select {
+  flex: 1;
+}
+.mapPart .row button {
+  font-size: 0.91rem;
+  padding: 0 4px;
+}
+.mapPart .select {
+  min-width: 0;
+  width: 100%;
+}
+.mapPart input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  margin: 0;
+}
+.modes {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border: 1px solid var(--line);
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--low);
+}
+.modes button {
+  gap: 5px;
+  font-size: 0.95rem;
+}
+#groupList {
+  display: grid;
+  gap: 3px;
+  max-height: 155px;
+  overflow: auto;
+}
+#groupList label {
+  gap: 9px;
+  min-height: 28px;
+  cursor: pointer;
+  min-width: 0;
+}
+.groupId {
+  font-size: 0.78rem;
+  color: var(--accent);
+  margin-left: auto;
+}
+#side #newPolygon {
+  color: var(--accent);
+  border-color: #277568;
+}
+@media (max-width: 1120px) {
+  #mapToggle span,
+  #miniBpm {
+    display: none;
+  }
+  #mapToggle {
+    width: 32px;
+    padding: 0;
+  }
+}
+@media (max-width: 610px) {
+  #mapToggle {
+    margin-right: 0;
+  }
+  .toolbar .vline {
+    display: none;
+  }
+  .toolbar {
+    gap: 1px;
+  }
+}
+@media (max-width: 415px) {
+  .toolbar #minus,
+  .toolbar #plus {
+    display: none;
+  }
+}

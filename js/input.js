@@ -1,7 +1,7 @@
 'use strict';
-LumaForge.bindInput = function bindInput(project, renderer, editor, files, output) {
+LumaForge.bindInput = function bindInput(project, renderer, editor, files, output, tools) {
   const { $, q, tell, closeDrawer } = LumaForge.dom;
-  const { W, H, valid, moved, clamp, hit: surfaceAt } = LumaForge.geometry;
+  const { W, H, valid, clamp, hit: surfaceAt } = LumaForge.geometry;
   const { clone } = LumaForge.project;
   const { state, surface } = project;
   const { layout, place, scaleView, toggle } = renderer;
@@ -12,12 +12,17 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
     snap = false,
     drag = null;
   function tool(on) {
+    if (on) tools.exit();
     pan = on;
     $('workspace').classList.toggle('hand', on);
     $('pointer').classList.toggle('on', !on);
     $('pan').classList.toggle('on', on);
   }
-  $('pointer').onclick = () => tool(false);
+  $('pointer').onclick = () => {
+    tools.exit();
+    tool(false);
+  };
+  tools.pointer = () => tool(false);
   $('pan').onclick = () => tool(true);
   $('snap').onclick = () => {
     snap = !snap;
@@ -43,7 +48,9 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
   function hit(point) {
     return surfaceAt(state.surfaces, point);
   }
+  const quant = (n) => (snap ? 20 * Math.round(n / 20) : Math.round(n));
   area.onpointerdown = (e) => {
+    if (e.target.closest('#drawBar')) return;
     if (drag || e.button === 2) return;
     e.preventDefault();
     let point = pos(e),
@@ -51,12 +58,28 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
     if (pan || e.button === 1) {
       drag = { pan: true, x: e.clientX, y: e.clientY, ...renderer.offset };
       area.classList.add('grabbing');
-    } else {
+    } else if (tools.down(e, point, quant)) return;
+    else {
       const i = id != null ? state.selected : hit(point);
       if (i < 0) return;
-      if (i !== state.selected) selectSurface(i);
-      if (surface().locked) return;
-      drag = { point, p: clone(surface().p), at: id == null ? -1 : +id };
+      if (e.shiftKey && id == null) {
+        selectSurface(i, true);
+        return;
+      }
+      if (i !== state.selected && !project.selection().includes(state.surfaces[i]))
+        selectSurface(i);
+      const selected = id == null ? project.selection() : [surface()];
+      if (selected.some((s) => s.locked)) {
+        tell('Unlock the selection before moving it.');
+        return;
+      }
+      drag = {
+        point,
+        selected,
+        frames: selected.map((s) => s.p),
+        p: clone(surface().p),
+        at: id == null ? -1 : +id,
+      };
       if (id != null) {
         e.target.classList.add('dragging');
         e.target.focus({ preventScroll: true });
@@ -67,6 +90,7 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
   };
   area.onpointermove = (e) => {
     if (!drag) {
+      if (tools.move(e, pos(e), quant)) return;
       area.style.cursor = pan ? 'grab' : hit(pos(e)) >= 0 ? 'move' : '';
       return;
     }
@@ -76,13 +100,15 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
       return;
     }
     const [x, y] = pos(e),
-      d = drag,
-      quant = (n) => (snap ? 20 * Math.round(n / 20) : Math.round(n));
+      d = drag;
     let dx = x - d.point[0],
       dy = y - d.point[1],
       next = clone(d.p);
-    if (d.at === -1) next = moved(next, quant(dx), quant(dy));
-    else
+    if (d.at === -1) {
+      const shifted = LumaForge.mapping.translate(d.frames, quant(dx), quant(dy));
+      d.selected.forEach((s, i) => (s.p = shifted[i]));
+      next = surface().p;
+    } else
       next[d.at] = [clamp(quant(d.p[d.at][0] + dx), 0, W), clamp(quant(d.p[d.at][1] + dy), 0, H)];
     if (!valid(next)) return;
     surface().p = next;
@@ -93,7 +119,7 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
     $('position').textContent = 'X ' + Math.round(pt[0]) + '   Y ' + Math.round(pt[1]);
   };
   function finishDrag(e) {
-    if (!drag || e.pointerId !== drag.id) return;
+    if (tools.up(e) || !drag || e.pointerId !== drag.id) return;
     const d = drag;
     drag = null;
     area.classList.remove('grabbing');
@@ -101,7 +127,7 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
     q('.knob.dragging')?.classList.remove('dragging');
     if (!d.pan) {
       if (e.type === 'pointercancel') {
-        surface().p = d.p;
+        d.selected.forEach((s, i) => (s.p = d.frames[i]));
         place();
         pins();
       }
@@ -112,8 +138,10 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
   new ResizeObserver(layout).observe(area);
 
   window.onkeydown = (e) => {
-    if (e.target.matches('input,select,textarea') || $('modal').open || drag) return;
+    if ($('modal').open || drag) return;
+    if (e.target.matches('input,select,textarea') && e.key !== 'Escape') return;
     let k = e.key.toLowerCase();
+    if (tools.key(e, k)) return;
     if (e.ctrlKey || e.metaKey) {
       if (k === 'z' || k === 'y') {
         e.preventDefault();
@@ -144,7 +172,17 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
       if (i != null) {
         p[i][0] += dx;
         p[i][1] += dy;
-      } else p = moved(p, dx, dy);
+      } else {
+        const selected = project.selection();
+        if (selected.some((s) => s.locked)) return;
+        const shifted = LumaForge.mapping.translate(
+          selected.map((s) => s.p),
+          dx,
+          dy,
+        );
+        selected.forEach((s, i) => (s.p = shifted[i]));
+        p = surface().p;
+      }
       if (valid(p)) {
         surface().p = p;
         place();

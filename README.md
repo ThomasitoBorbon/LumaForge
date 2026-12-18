@@ -1,6 +1,6 @@
 # LumaForge
 
-LumaForge is a browser-based projection mapping editor. Fit images, video, or generated visuals to four-corner surfaces and switch scenes without moving the mapping. The editor and projector output run on the same computer.
+LumaForge is a browser-based projection mapping editor. Fit images, video, or generated visuals to four-corner frames and custom outlines and switch scenes without moving the mapping. The editor and projector output run on the same computer.
 
 ## Open on a Mac
 
@@ -16,6 +16,18 @@ The app runs offline with JavaScript enabled. No installation, Terminal commands
 2. Pick a visual under **Media**, or choose **Import** for a local image or video. Video playback is muted and depends on browser codec support.
 3. Use **New scene** to copy a scene, then change the media. Geometry, visibility, and locks are shared across scenes. Media and appearance are saved per scene.
 4. For a single flat screen, choose **New blank project** from the project menu. It opens with a calibration grid.
+
+## Shape a projection
+
+Open **Map** in the toolbar or press **M**. The panel edits the selected surface across all scenes. Close it to return to the regular inspector.
+
+- **Draw polygon** creates a new surface. Click at least three points, then click the first point again or press **Enter**. Use Backspace to remove the last point or Esc to cancel. The new surface starts with a test grid. Choose a source under Media.
+- **Pins** adjusts perspective. Each surface keeps a four-corner frame. The outline, mask and mesh move with the frame. **Outline** lets you move individual vertices inside it. Pull the gold handle on an edge to create a quadratic Bézier curve. Select a vertex to add a point along the next edge, straighten that edge or delete the vertex. Each path supports up to 256 vertices.
+- **Mesh** divides the frame into 2 × 2, 3 × 3, 4 × 4 or 6 × 6 cells. Move interior points to warp the image. Boundary points slide along the frame. Use Pins to move the corners. The editor rejects folds. Changing the grid size resets the mesh. Undo restores the previous grid.
+- **Mask → Draw mask** cuts a hole in the surface. Use **Invert mask** to keep the inside and hide the outside. **Feather** softens the edge. Each surface has one editable mask. Redrawing replaces it. The mask stays in place while the image warps underneath.
+- Shift-click surfaces or check their names under **Move together**. Drag inside the selection or use the arrow keys to move everything by the same amount. A locked member prevents the move. **Group** saves the selection as a group in the layout. **Ungroup** separates the members. Pins, appearance and media still target one surface at a time.
+
+Use **Save layout and scenes** before opening projects in another version. Older layouts work without conversion. Older builds can ignore new mapping fields and show the full frame. Preview the layout before enabling the projector.
 
 ## Make a scene react to music
 
@@ -51,6 +63,8 @@ Layouts and media use local browser storage when available. Storage can vary by 
 | Recall scene | 1–9 |
 | Play or pause | Space |
 | Edit or pan | V or H |
+| Mapping tools | M |
+| Finish or cancel drawing | Enter or Esc |
 | Toggle grid or snapping | G or S |
 | Preview or exit | F or Esc |
 | Blackout or restore output | B |
@@ -73,6 +87,7 @@ The default address is loopback. To serve on a trusted network, set `LUMAFORGE_B
 - `js/geometry.js` implements perspective transforms and surface bounds. `js/project.js` owns layout validation, storage and undo history.
 - `js/visuals.js` generates the built-in sources. `js/media.js` loads and caches imported files.
 - `js/audio.js` manages Web Audio inputs. `js/beat.js` analyzes levels and timing. `js/audio-panel.js` connects the controls, and `js/reactive.js` draws the spectrum-based visuals.
+- `js/mapping.js` handles coordinates and validation. `js/map-tools.js` handles drawing and point edits. `js/warp.js` renders mesh cells, outlines and masks.
 - `js/renderer.js` draws the shared frame. `js/output.js` manages preview and the projector window.
 - `js/dom.js`, `js/scenes.js`, `js/editor.js`, `js/input.js` and `js/files.js` handle controls, scene cues, editing, shortcuts and file operations.
 
@@ -80,6 +95,6 @@ Deferred scripts run in document order and register their interfaces on `LumaFor
 
 ### Checks
 
-With Node.js 20 or later, run `node --test tests/*.test.cjs` from the repository root. The tests cover asset references, perspective mapping, layout validation, storage, undo history, tempo estimation, audio cleanup and legacy projects. Node.js is only needed for the tests.
+With Node.js 20 or later, run `node --test tests/*.test.cjs` from the repository root. The tests cover asset references, perspective mapping, layout validation, storage, undo history, masks, meshes, grouping, tempo estimation, audio cleanup and legacy projects. Node.js is only needed for the tests.
 
 For a browser check, open the extracted folder's HTML file, move a corner and switch scenes. The corner should stay in place. Try undo and redo, then open the output window and verify that blackout affects only the output.

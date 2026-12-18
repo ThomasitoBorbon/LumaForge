@@ -9,7 +9,9 @@
     <link rel="stylesheet" href="css/editor.css" />
     <link rel="stylesheet" href="css/responsive.css" />
     <link rel="stylesheet" href="css/audio.css" />
+    <link rel="stylesheet" href="css/mapping.css" />
     <script defer src="js/geometry.js"></script>
+    <script defer src="js/mapping.js"></script>
     <script defer src="js/project.js"></script>
     <script defer src="js/dom.js"></script>
     <script defer src="js/reactive.js"></script>
@@ -18,6 +20,8 @@
     <script defer src="js/beat.js"></script>
     <script defer src="js/audio.js"></script>
     <script defer src="js/audio-panel.js"></script>
+    <script defer src="js/warp.js"></script>
+    <script defer src="js/map-tools.js"></script>
     <script defer src="js/renderer.js"></script>
     <script defer src="js/scenes.js"></script>
     <script defer src="js/editor.js"></script>
@@ -230,6 +234,17 @@
           ></button>
           <i class="vline"></i>
           <button
+            id="mapToggle"
+            aria-expanded="false"
+            aria-controls="mapPanel"
+            title="Mapping tools (M)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 7 18 4 20 18 5 20Z M5 13 19 11M11 6 12 19" />
+            </svg>
+            <span>Map</span>
+          </button>
+          <button
             id="audioToggle"
             aria-expanded="false"
             aria-controls="audioPanel"
@@ -266,6 +281,18 @@
             <div id="art"></div>
             <svg id="guide" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
             <div id="knobs"></div>
+            <svg id="mapGuide" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+          </div>
+          <div id="drawBar" class="row" hidden>
+            <span id="drawCount" role="status"></span>
+            <button
+              id="backPoint"
+              class="icon small"
+              title="Remove last point"
+              data-i="undo"
+            ></button>
+            <button id="cancelDraw">Cancel</button>
+            <button id="finishDraw" class="primary">Finish</button>
           </div>
           <div id="position" class="dragHint" hidden></div>
         </div>
@@ -294,6 +321,86 @@
         </section>
       </main>
       <aside id="side" aria-label="Surface inspector">
+        <section id="mapPanel" hidden>
+          <div class="sectionHead">
+            <h2>Mapping</h2>
+            <button
+              id="hideMap"
+              class="icon right"
+              title="Return to inspector"
+              data-i="close"
+            ></button>
+          </div>
+          <div class="part mapPart">
+            <button class="wide outline" id="newPolygon">
+              <i data-i="plus"></i>
+              Draw polygon
+            </button>
+            <div class="select">
+              <select id="mapTarget" aria-label="Map surface"></select>
+              <i data-i="down"></i>
+            </div>
+            <div class="modes">
+              <button id="frameTool">Pins</button>
+              <button id="outlineTool">Outline</button>
+              <button id="meshTool">Mesh</button>
+              <button id="maskTool">Mask</button>
+            </div>
+            <p id="mapHint"></p>
+            <div id="meshControls" hidden>
+              <div class="row">
+                <label for="meshSize">Grid</label>
+                <div class="select">
+                  <select id="meshSize">
+                    <option value="2">2 × 2</option>
+                    <option value="3">3 × 3</option>
+                    <option value="4">4 × 4</option>
+                    <option value="6">6 × 6</option>
+                  </select>
+                  <i data-i="down"></i>
+                </div>
+              </div>
+              <button class="wide outline" id="resetMesh">Remove mesh</button>
+            </div>
+            <div id="maskControls" hidden>
+              <button id="drawMask" class="wide outline">Draw mask</button>
+              <div id="maskSettings" hidden>
+                <label class="row">
+                  <input id="invertMask" type="checkbox" />
+                  Invert mask
+                </label>
+                <div class="prop">
+                  <div class="row">
+                    <label for="feather">Feather</label>
+                    <output id="featherVal" for="feather"></output>
+                  </div>
+                  <input type="range" id="feather" min="0" max="100" value="0" />
+                </div>
+                <button class="wide outline" id="clearMask">Remove mask</button>
+              </div>
+            </div>
+            <div id="pathControls" hidden>
+              <div class="row">
+                <button id="splitEdge" class="outline">Add point</button>
+                <button id="dropPoint" class="outline">Delete point</button>
+              </div>
+              <button class="wide outline" id="straighten">Straighten edge</button>
+              <button class="wide outline" id="clearOutline">Reset outline</button>
+            </div>
+          </div>
+          <div class="part mapPart">
+            <div class="row">
+              <h3>Move together</h3>
+              <span id="selectedCount" class="count"></span>
+            </div>
+            <div id="groupList"></div>
+            <div class="row">
+              <button class="outline" id="makeGroup">Group</button>
+              <button class="outline" id="breakGroup">Ungroup</button>
+            </div>
+            <p>Shift-click surfaces to select several. Drag inside to move them together.</p>
+          </div>
+        </section>
         <div class="sectionHead">
           <h2>Inspector</h2>
           <div class="grow"></div>

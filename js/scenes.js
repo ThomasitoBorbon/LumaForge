@@ -32,6 +32,15 @@ LumaForge.createScenes = function createScenes(project, library, refresh, commit
       ctx.globalAlpha = l.opacity / 100;
       if (l.hue || l.bright !== 100)
         ctx.filter = 'brightness(' + l.bright + '%) hue-rotate(' + l.hue + 'deg)';
+      if (s.outline || s.mesh || s.mask) {
+        const thumb = canvas(160, 90);
+        LumaForge.warp.draw(thumb.getContext('2d'), s, n, [a * w, 0, (b - a) * w, h]);
+        n = thumb;
+        w = 160;
+        h = 90;
+        a = 0;
+        b = 1;
+      }
       ctx.drawImage(
         n,
         a * w,
