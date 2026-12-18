@@ -1,0 +1,27 @@
+# LumaForge changelog
+
+Download a snapshot, extract the ZIP and open `LumaForge.html` in a desktop browser. Keep each version in its own folder. To compare versions, try the same sample scene in each one. Export a backup before using an older build with an existing layout. Early versions can display the full frame when they encounter newer masks.
+
+## v0.4.0 — Advanced mapping
+
+Open Map or press M to draw polygons, bend edges with Bézier handles, warp a mesh, feather or invert a mask, and move grouped surfaces. The beat detector now follows decoded audio time when rendering slows down. Each surface supports one mask.
+
+[Release notes](https://github.com/ThomasitoBorbon/LumaForge/releases/tag/v0.4.0) · [Download ZIP](https://github.com/ThomasitoBorbon/LumaForge/archive/refs/tags/v0.4.0.zip) · [View commit `16fd259`](https://github.com/ThomasitoBorbon/LumaForge/commit/16fd2590c82913ddced2a7138b12f97e63cc26fe)
+
+## v0.3.0 — Audio-reactive visuals
+
+Try Audio → Demo to see beat detection, a frequency spectrum and per-surface reactions. Pulse Halo and Bass Terrain also work with local tracks or an optional microphone. For irregular rhythms, use Tap tempo.
+
+[Release notes](https://github.com/ThomasitoBorbon/LumaForge/releases/tag/v0.3.0) · [Download ZIP](https://github.com/ThomasitoBorbon/LumaForge/archive/refs/tags/v0.3.0.zip) · [View commit `5b4ef3b`](https://github.com/ThomasitoBorbon/LumaForge/commit/5b4ef3b42eb2c4708b8f3e140b1c549afbcde485)
+
+## v0.2.0 — Modular architecture
+
+HTML, CSS and JavaScript now live in separate files. The editor still opens offline. Keep the js and css folders beside LumaForge.html. This milestone also introduces tests for perspective and saved layouts.
+
+[Release notes](https://github.com/ThomasitoBorbon/LumaForge/releases/tag/v0.2.0) · [Download ZIP](https://github.com/ThomasitoBorbon/LumaForge/archive/refs/tags/v0.2.0.zip) · [View commit `7f25a99`](https://github.com/ThomasitoBorbon/LumaForge/commit/7f25a9921dc6ddf74561ca0472a24d5624432116)
+
+## v0.1.0 — Original prototype
+
+Map still images, muted video and built-in visuals to four-corner surfaces. Switch scenes without moving the mapping and open a separate projector window. This is the first runnable snapshot. All editor code lives in LumaForge.html.
+
+[Release notes](https://github.com/ThomasitoBorbon/LumaForge/releases/tag/v0.1.0) · [Download ZIP](https://github.com/ThomasitoBorbon/LumaForge/archive/refs/tags/v0.1.0.zip) · [View commit `7aca6c7`](https://github.com/ThomasitoBorbon/LumaForge/commit/7aca6c73a260652015aa9a7c2d17c4fb74c5754d)
