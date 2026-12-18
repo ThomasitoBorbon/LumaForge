@@ -1,0 +1,16 @@
+.local/
+outputs/
+*.log
+.openai/
+.env
+.env.*
+.DS_Store
+._*
+__MACOSX/
+*.lumaforge.json
+*.zip
+*.tar.gz
+*.pem
+*.key
+*.p12
+*.pfx
