@@ -8,11 +8,16 @@
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/editor.css" />
     <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/audio.css" />
     <script defer src="js/geometry.js"></script>
     <script defer src="js/project.js"></script>
     <script defer src="js/dom.js"></script>
+    <script defer src="js/reactive.js"></script>
     <script defer src="js/visuals.js"></script>
     <script defer src="js/media.js"></script>
+    <script defer src="js/beat.js"></script>
+    <script defer src="js/audio.js"></script>
+    <script defer src="js/audio-panel.js"></script>
     <script defer src="js/renderer.js"></script>
     <script defer src="js/scenes.js"></script>
     <script defer src="js/editor.js"></script>
@@ -82,6 +87,125 @@
             Drop image or video
           </button>
         </section>
+        <section id="audioPanel" hidden aria-label="Audio controls">
+          <div class="sectionHead">
+            <h2>Audio</h2>
+            <button
+              id="hideAudio"
+              class="icon right"
+              data-i="close"
+              title="Back to surfaces and media"
+            ></button>
+          </div>
+          <div class="audioSection">
+            <div class="audioSources">
+              <button id="demoAudio" title="Play the built-in 120 BPM loop">Demo</button>
+              <button id="loadAudio" title="Load a local audio file">File</button>
+              <button id="micAudio" title="Enable microphone">Mic</button>
+            </div>
+            <input type="file" id="audioFile" hidden accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" />
+            <div class="row sourceLine">
+              <span class="ellipsis" role="status" id="audioName">Choose an input</span>
+              <button id="stopAudio" disabled title="Stop and release audio">Stop</button>
+            </div>
+            <div class="audioScope">
+              <div class="row tempoLine">
+                <i id="beatLamp"></i>
+                <strong id="bpmReadout">—</strong>
+                <span>BPM</span>
+                <span id="confidence" class="right">Idle</span>
+              </div>
+              <canvas
+                id="frequencyPlot"
+                width="440"
+                height="130"
+                aria-label="Live frequency spectrum"
+              ></canvas>
+              <div class="row bandLabels">
+                <span>Bass</span>
+                <span>Mids</span>
+                <span>Highs</span>
+              </div>
+            </div>
+            <div class="row tempoControls">
+              <button
+                class="outline"
+                id="tapTempo"
+                disabled
+                title="Tap along at least twice to override detected tempo"
+              >
+                Tap tempo
+              </button>
+              <button disabled id="autoTempo" class="on" title="Use detected beats">Auto</button>
+            </div>
+            <div class="prop">
+              <div class="row">
+                <label class="fieldname" for="sensitivity">Sensitivity</label>
+                <output id="senseVal" for="sensitivity"></output>
+              </div>
+              <input type="range" min="30" max="250" step="5" value="100" id="sensitivity" />
+            </div>
+            <div class="prop" id="volumeRow">
+              <div class="row">
+                <label class="fieldname" for="audioLevel">Volume</label>
+                <output id="volumeVal" for="audioLevel"></output>
+              </div>
+              <input type="range" min="0" max="100" value="25" id="audioLevel" />
+            </div>
+          </div>
+          <div class="audioSection">
+            <h3>Reactive visuals</h3>
+            <div class="audioPresets" id="audioPresets"></div>
+            <small class="muted">Choose a visual to span this scene.</small>
+          </div>
+          <div class="audioSection">
+            <h3>Surface reaction</h3>
+            <div class="select">
+              <select id="audioTarget" aria-label="Target surface"></select>
+              <i data-i="down"></i>
+            </div>
+            <div class="row inline">
+              <label for="audioBand" class="fieldname">Signal</label>
+              <div class="select">
+                <select id="audioBand">
+                  <option value="beat">Beat</option>
+                  <option value="bass">Bass</option>
+                  <option value="mid">Mids</option>
+                  <option value="high">Highs</option>
+                  <option value="level">Level</option>
+                </select>
+                <i data-i="down"></i>
+              </div>
+            </div>
+            <div class="row inline">
+              <label for="audioEffect" class="fieldname">Effect</label>
+              <div class="select">
+                <select id="audioEffect">
+                  <option value="pulse">Pulse</option>
+                  <option value="zoom">Zoom</option>
+                  <option value="hue">Hue</option>
+                  <option value="glow">Glow</option>
+                  <option value="off">Off</option>
+                </select>
+                <i data-i="down"></i>
+              </div>
+            </div>
+            <div class="prop">
+              <div class="row">
+                <label class="fieldname" for="audioAmount">Amount</label>
+                <output id="amountVal" for="audioAmount"></output>
+              </div>
+              <input id="audioAmount" type="range" min="0" max="100" value="65" />
+            </div>
+            <button
+              id="copyReaction"
+              class="wide outline"
+              title="Copy this reaction to every surface in this scene"
+            >
+              Apply to all surfaces
+            </button>
+          </div>
+        </section>
       </aside>
       <main>
         <div class="toolbar row">
@@ -104,6 +228,19 @@
             title="Snap to a 20 pixel grid (S)"
             data-i="magnet"
           ></button>
+          <i class="vline"></i>
+          <button
+            id="audioToggle"
+            aria-expanded="false"
+            aria-controls="audioPanel"
+            title="Audio and beat detection"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 10v4m4-8v12m4-15v18m4-13v8m4-11v14m4-9v4" />
+            </svg>
+            <span>Audio</span>
+            <span id="miniBpm" hidden></span>
+          </button>
           <div class="grow"></div>
           <button id="minus" class="icon small" title="Zoom out" data-i="minus"></button>
           <button id="zoom" title="Fit canvas to view">Fit</button>

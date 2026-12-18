@@ -196,6 +196,7 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
     pins();
     ranges();
     media();
+    editor.onSelection?.();
   }
   function refresh() {
     $('title').textContent = state.title;
@@ -285,5 +286,6 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
     closeDrawer();
   };
 
-  return { commit, refresh, pins, assign, selectSurface, switchTo, newScene, reveal };
+  const editor = { commit, refresh, pins, assign, selectSurface, switchTo, newScene, reveal };
+  return editor;
 };

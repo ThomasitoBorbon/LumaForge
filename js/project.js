@@ -13,6 +13,7 @@ LumaForge.project = (() => {
     visible: true,
     locked: false,
   });
+  const defaultReaction = () => ({ band: 'beat', effect: 'pulse', amount: 65 });
   const look = (src, fit = 'fill') => ({
     src,
     fit,
@@ -20,6 +21,7 @@ LumaForge.project = (() => {
     bright: 100,
     hue: 0,
     blend: 'normal',
+    reaction: defaultReaction(),
   });
   function example() {
     const surfaces = [
@@ -99,7 +101,18 @@ LumaForge.project = (() => {
     for (const sc of x.scenes) {
       if (!str(sc.name) || !Array.isArray(sc.looks) || sc.looks.length !== x.surfaces.length)
         throw Error();
-      for (const l of sc.looks)
+      for (const l of sc.looks) {
+        // Version 1 layouts predate audio. Audio is always off on launch.
+        if (l.reaction === undefined) l.reaction = defaultReaction();
+        const { band, effect, amount } = l.reaction;
+        if (
+          !['beat', 'bass', 'mid', 'high', 'level'].includes(band) ||
+          !['pulse', 'zoom', 'glow', 'hue', 'off'].includes(effect) ||
+          !Number.isFinite(amount) ||
+          amount < 0 ||
+          amount > 100
+        )
+          throw Error();
         if (
           !str(l.src) ||
           !['span', 'fill'].includes(l.fit) ||
@@ -112,6 +125,7 @@ LumaForge.project = (() => {
           !['normal', 'lighten', 'screen', 'multiply', 'overlay', 'difference'].includes(l.blend)
         )
           throw Error();
+      }
     }
     return x;
   }

@@ -9,8 +9,12 @@
   }
   const project = LumaForge.project.createProject(storage);
   const library = LumaForge.createLibrary(LumaForge.createVisuals());
-  const renderer = LumaForge.createRenderer(project, library);
+  const audio = LumaForge.createAudio();
+  const renderer = LumaForge.createRenderer(project, library, audio);
   const editor = LumaForge.createEditor(project, library, renderer);
+  const deck = LumaForge.bindAudioPanel(project, editor, library, renderer, audio);
+  editor.onSelection = deck.sync;
+  audio.onframe = deck.monitor;
   const files = LumaForge.bindFiles(project, library, editor);
   const output = LumaForge.bindOutput(project, renderer, editor.switchTo);
   LumaForge.bindInput(project, renderer, editor, files, output);

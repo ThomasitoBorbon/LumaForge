@@ -45,11 +45,11 @@ LumaForge.createVisuals = function createVisuals() {
     c.fillStyle = '#040516';
     c.fillRect(0, 0, 1280, 640);
     base(c);
-    const draw = (t) => {
+    const draw = (t, levels) => {
       p.drawImage(bg, 0, 0);
       p.save();
       p.globalCompositeOperation = 'lighter';
-      animate(p, t);
+      animate(p, t, levels);
       p.restore();
     };
     draw(0);
@@ -313,5 +313,6 @@ LumaForge.createVisuals = function createVisuals() {
     () => {},
   );
 
+  LumaForge.addReactiveVisuals(artSource, { dust, glow, stops });
   return paints;
 };

@@ -1,6 +1,6 @@
 'use strict';
 // One render loop serves the editor, preview and optional projector window.
-LumaForge.createRenderer = function createRenderer(project, library) {
+LumaForge.createRenderer = function createRenderer(project, library, audio) {
   const { $, icon, tell } = LumaForge.dom;
   const { W, H, clamp, matrix } = LumaForge.geometry;
   const { state, scene, surface } = project;
@@ -83,10 +83,6 @@ LumaForge.createRenderer = function createRenderer(project, library) {
         if (c.height !== ch) c.height = ch;
         c.style.transform = matrix(item.p, cw, ch, s);
         c.style.opacity = l.opacity / 100;
-        c.style.filter =
-          l.hue || l.bright !== 100
-            ? 'brightness(' + l.bright + '%) hue-rotate(' + l.hue + 'deg)'
-            : 'none';
         c.style.mixBlendMode = l.blend;
         c.style.display = item.visible ? '' : 'none';
       });
@@ -114,11 +110,12 @@ LumaForge.createRenderer = function createRenderer(project, library) {
     });
     dirty = true;
   }
+  let levels = LumaForge.beat.empty();
   function paint() {
     const srcs = new Set(scene().looks.map((l) => l.src));
     for (const id of srcs) {
       const x = sourceOf(id);
-      if (x?.draw && id !== 'Test Grid') x.draw(elapsed);
+      if (x?.draw && id !== 'Test Grid') x.draw(elapsed, levels);
     }
     const views = targets();
     state.surfaces.forEach((s, i) => {
@@ -127,12 +124,38 @@ LumaForge.createRenderer = function createRenderer(project, library) {
         src = sourceOf(l.src)?.node,
         c = editor.planes[i],
         ctx = c.getContext('2d');
+      const { effect, band, amount } = l.reaction;
+      const strength = (levels[band] * amount) / 100;
+      const zoom =
+        effect === 'pulse' || effect === 'zoom'
+          ? 1 + (effect === 'pulse' ? 0.145 : 0.34) * strength
+          : 1;
+      const bright =
+        l.bright * (1 + (effect === 'pulse' ? 0.32 : effect === 'glow' ? 0.75 : 0) * strength);
+      const hue = l.hue + (effect === 'hue' ? 125 * strength : 0);
+      const filter =
+        bright === 100 && hue === 0
+          ? 'none'
+          : 'brightness(' + Number(bright.toFixed(1)) + '%) hue-rotate(' + Number(hue.toFixed(1)) + 'deg)';
+      for (const view of views)
+        if (view.planes[i].style.filter !== filter) view.planes[i].style.filter = filter;
       ctx.clearRect(0, 0, c.width, c.height);
       if (src && (!(src.tagName === 'VIDEO') || src.readyState >= 2)) {
         let w = src.videoWidth || src.naturalWidth || src.width,
           h = src.videoHeight || src.naturalHeight || src.height,
           [a, b] = l.fit === 'span' ? s.span : [0, 1];
-        ctx.drawImage(src, w * a, 0, w * (b - a), h, 0, 0, c.width, c.height);
+        // Zoom in source space so matching panorama slices stay continuous.
+        ctx.drawImage(
+          src,
+          w * (0.5 + (a - 0.5) / zoom),
+          (h * (1 - 1 / zoom)) / 2,
+          (w * (b - a)) / zoom,
+          h / zoom,
+          0,
+          0,
+          c.width,
+          c.height,
+        );
       }
       for (const v of views)
         if (v !== editor) {
@@ -151,8 +174,10 @@ LumaForge.createRenderer = function createRenderer(project, library) {
     let now = performance.now();
     if (playing) elapsed += (now - stamp) * 0.001 * Number($('speed').value);
     stamp = now;
+    levels = audio.sample();
     if (dirty || (playing && now - drawTime >= 32)) {
       drawTime = now;
+      audio.onframe(levels);
       paint();
       let secs = Math.floor(elapsed),
         clock =
@@ -178,6 +203,7 @@ LumaForge.createRenderer = function createRenderer(project, library) {
   }
   function toggle() {
     playing = !playing;
+    audio.setPlaying(playing);
     $('play').innerHTML = icon(playing ? 'pause' : 'play');
     $('play').title = playing ? 'Pause (Space)' : 'Play (Space)';
     $('play').setAttribute('aria-label', $('play').title);
@@ -218,6 +244,9 @@ LumaForge.createRenderer = function createRenderer(project, library) {
     host.cancelAnimationFrame(raf);
   }
   return {
+    invalidate: () => {
+      dirty = true;
+    },
     layout,
     place,
     paint,

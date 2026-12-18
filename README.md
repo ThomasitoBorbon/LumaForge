@@ -17,6 +17,21 @@ The app runs offline with JavaScript enabled. No installation, Terminal commands
 3. Use **New scene** to copy a scene, then change the media. Geometry, visibility, and locks are shared across scenes. Media and appearance are saved per scene.
 4. For a single flat screen, choose **New blank project** from the project menu. It opens with a calibration grid.
 
+## Make a scene react to music
+
+1. Choose **New scene** to keep a copy of the current look. Open **Audio** in the toolbar and press **Demo**. The studio loop plays at 120 BPM. The pulse indicator follows individual hits, and a tempo estimate appears after several consistent hits.
+2. Choose **Pulse Halo** or **Bass Terrain** under **Reactive visuals** to span the current scene. To change just one surface, close the audio panel and select the visual in **Media**.
+3. Under **Surface reaction**, select a surface, a signal and an effect. Try **Bass → Zoom** on Center stage and **Highs → Hue** on the wings. **Amount** scales the effect. **Apply to all surfaces** copies these settings within the current scene. Zoom crops inside the existing corners.
+4. Choose **File** for a local audio loop, or **Mic** to request the browser's default audio input. Use **Stop** to release the input. Closing the panel keeps it active. Space pauses playback and analysis but keeps the microphone connected.
+
+**Beat** follows detected attacks. **Bass**, **Mids**, **Highs** and **Level** continuously follow the sound. **Sensitivity** changes the response independently of playback volume. The two reactive visuals also use the spectrum internally, even with the extra surface effect set to **Off**. The transport speed control affects visuals and video only.
+
+Automatic tempo estimation works best with a steady pulse around 60–190 BPM. The fit percentage describes how consistently recent hits match the estimated spacing. Syncopation, background noise or slow rendering can produce missed beats or a half- or double-time reading. Tap **Tap tempo** in time at least twice to set the beat pulse manually. Choose **Auto** to return to detection.
+
+Audio stays in the browser. The app never plays microphone input through the speakers or saves recordings. Audio files are decoded in memory, so start with a short WAV or MP3. File support depends on the browser. If a local file or plain HTTP page cannot request microphone access, open the app on localhost or over HTTPS and check browser permissions. Demo and File work without a microphone.
+
+Layouts save each surface's reaction per scene. The live input, soundtrack, volume and tap tempo are session-only. Reopen the soundtrack after loading a project on another computer.
+
 ## Connect a projector
 
 Set the projector up as an extended display. Choose **Open output**, allow the pop-up if prompted, and move the new window onto the projector. Double-click inside it to enter full screen. If the browser declines the request, use its full-screen menu. Keep the editor open. Press **B** to black out the output or restore it.
@@ -57,6 +72,7 @@ The default address is loopback. To serve on a trusted network, set `LUMAFORGE_B
 - `js/main.js` creates the project, media library, renderer and interface, then restores local media.
 - `js/geometry.js` implements perspective transforms and surface bounds. `js/project.js` owns layout validation, storage and undo history.
 - `js/visuals.js` generates the built-in sources. `js/media.js` loads and caches imported files.
+- `js/audio.js` manages Web Audio inputs. `js/beat.js` analyzes levels and timing. `js/audio-panel.js` connects the controls, and `js/reactive.js` draws the spectrum-based visuals.
 - `js/renderer.js` draws the shared frame. `js/output.js` manages preview and the projector window.
 - `js/dom.js`, `js/scenes.js`, `js/editor.js`, `js/input.js` and `js/files.js` handle controls, scene cues, editing, shortcuts and file operations.
 
@@ -64,6 +80,6 @@ Deferred scripts run in document order and register their interfaces on `LumaFor
 
 ### Checks
 
-With Node.js 20 or later, run `node --test tests/core.test.cjs` from the repository root. The tests cover asset references, perspective mapping, layout validation, storage and undo history. Node.js is only needed for the tests.
+With Node.js 20 or later, run `node --test tests/*.test.cjs` from the repository root. The tests cover asset references, perspective mapping, layout validation, storage, undo history, tempo estimation, audio cleanup and legacy projects. Node.js is only needed for the tests.
 
 For a browser check, open the extracted folder's HTML file, move a corner and switch scenes. The corner should stay in place. Try undo and redo, then open the output window and verify that blackout affects only the output.
