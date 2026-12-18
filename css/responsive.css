@@ -1,0 +1,411 @@
+@media (max-height: 800px) {
+  #app {
+    grid-template-rows: 55px minmax(0, 1fr) 29px;
+  }
+  .part {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .sectionHead {
+    height: 47px;
+  }
+  .part > .row + .row,
+  .part > .row + .prop,
+  .part > .prop + .prop {
+    margin-top: 10px;
+  }
+  .layer {
+    height: 36px;
+  }
+  .mediaTiles {
+    row-gap: 10px;
+  }
+  #scenes {
+    padding-bottom: 12px;
+  }
+  .transport {
+    height: 43px;
+  }
+  .cue,
+  .newCue {
+    max-width: 130px;
+  }
+  #pinBox {
+    gap: 6px;
+    margin: 4px 0 10px;
+  }
+}
+@media (max-width: 1199px) {
+  :root {
+    --pad: 14px;
+    --l: 201px;
+    --r: 236px;
+  }
+  .vline {
+    margin-inline: 5px;
+  }
+  .toolbar {
+    padding: 0 9px;
+  }
+  .layer .icon {
+    width: 24px;
+  }
+  .layer button.name {
+    padding: 0 4px;
+    gap: 7px;
+  }
+  #pinBox {
+    gap: 6px;
+  }
+  .cue,
+  .newCue {
+    flex-basis: clamp(94px, (100% - 40px)/5, 126px);
+  }
+  #sceneList {
+    gap: 9px;
+  }
+  #black kbd {
+    display: none;
+  }
+  header {
+    gap: 4px;
+    padding: 0 16px;
+  }
+  header .vline {
+    margin: 0 8px;
+  }
+}
+@media (max-width: 950px) {
+  :root {
+    --pad: 16px;
+  }
+  #app {
+    grid-template-areas: 'head' 'main' 'foot';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 55px minmax(0, 1fr) 31px;
+  }
+  #left,
+  #side {
+    display: none;
+    position: fixed;
+    top: 55px;
+    bottom: 0;
+    z-index: 12;
+    width: min(83vw, 292px);
+    box-shadow: 0 8px 24px #0008;
+  }
+  #left {
+    left: 0;
+  }
+  #side {
+    right: 0;
+  }
+  #app.drawer-left #left,
+  #app.drawer-side #side {
+    display: block;
+  }
+  .drawer-left #shade,
+  .drawer-side #shade {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #0008;
+    z-index: 11;
+  }
+  .mobile {
+    display: inline-flex;
+  }
+  #hint {
+    display: none;
+  }
+  #project {
+    max-width: 21vw;
+  }
+  .toolbar {
+    padding: 0 13px;
+  }
+  #tabs {
+    gap: 4px;
+  }
+  #scenes {
+    padding-inline: 15px;
+  }
+  #black span {
+    display: none;
+  }
+  header .brand {
+    font-size: 1.21rem;
+  }
+  .cue,
+  .newCue {
+    flex-basis: clamp(103px, 20vw, 145px);
+  }
+  #layers {
+    max-height: none;
+  }
+  .mobile.close {
+    color: var(--accent);
+  }
+  #pinBox input {
+    height: 35px;
+    font-size: 1.15rem;
+  }
+  header .icon {
+    width: 29px;
+  }
+  header .brand svg {
+    width: 26px;
+  }
+}
+@media (max-width: 700px) {
+  .hideSm,
+  #black kbd,
+  header .vline,
+  #project span,
+  .toolbar .vline {
+    display: none;
+  }
+  #project {
+    padding: 0 1px 0 4px;
+  }
+  .toolbar {
+    gap: 1px;
+    padding: 0 6px;
+  }
+  .toolbar .icon {
+    width: 30px;
+  }
+  header {
+    padding: 0 10px;
+    gap: 2px;
+  }
+  header .brand {
+    gap: 6px;
+  }
+  #output,
+  #black {
+    padding: 0 8px;
+    margin-left: 2px;
+  }
+  footer {
+    padding: 0 12px;
+  }
+  #sceneList {
+    gap: 11px;
+  }
+  #scenes {
+    padding-inline: 13px;
+  }
+  #zoom {
+    min-width: 36px;
+    padding: 0 1px;
+  }
+  .transport {
+    gap: 2px;
+  }
+  .transport #clock {
+    margin-inline: 4px;
+  }
+  .toolbar #openSide {
+    margin-left: 2px;
+  }
+  .toolbar button.mobile {
+    font-size: 0.95rem;
+    padding: 0 8px;
+    color: var(--accent);
+    background: var(--active);
+  }
+  #scenes .transport .icon {
+    width: 25px;
+  }
+  .speed {
+    margin-left: 3px;
+    width: 68px;
+  }
+  .speed select {
+    padding-right: 20px;
+  }
+  .transport h2 {
+    font-size: 1rem;
+  }
+  header .brand {
+    font-size: 1.17rem;
+  }
+  .knob {
+    width: 38px;
+    height: 38px;
+  }
+  #app {
+    grid-template-rows: 55px minmax(0, 1fr) 30px;
+  }
+  #openSide span {
+    display: none;
+  }
+  #output span {
+    display: none;
+  }
+  .cue,
+  .newCue {
+    flex-basis: 106px;
+  }
+  #saveStatus {
+    font-size: 0.86rem;
+  }
+  .newCue .thumb,
+  .cue .thumb {
+    aspect-ratio: 1.6;
+  }
+  .newCue .ellipsis,
+  .cue .row {
+    font-size: 0.88rem;
+  }
+  #workspace:before {
+    background-size: 16px 16px;
+  }
+}
+@media (max-width: 490px) {
+  #openLeft span,
+  #help,
+  .toolbar #grid,
+  .toolbar #snap,
+  .transport #previous,
+  .transport #next,
+  footer .vline,
+  footer #resolution {
+    display: none;
+  }
+  .toolbar button.mobile {
+    padding: 0 7px;
+  }
+  #project {
+    margin-right: 4px;
+  }
+  .transport .vline {
+    margin: 0 2px;
+  }
+  .transport #clock {
+    font-size: 0.88rem;
+  }
+  .transport h2 {
+    margin-right: 1px;
+  }
+  #undo,
+  #redo {
+    width: 26px;
+  }
+  #sceneMenu {
+    margin-right: 2px;
+  }
+  #output {
+    padding-inline: 10px;
+  }
+  .toolbar .icon {
+    width: 29px;
+  }
+  #scenes {
+    padding-bottom: 13px;
+  }
+}
+@media (max-height: 550px) {
+  #app {
+    grid-template-rows: 45px minmax(0, 1fr) 0;
+  }
+  main {
+    grid-template-rows: 38px minmax(0, 1fr) auto;
+  }
+  #left,
+  #side {
+    top: 45px;
+  }
+  footer {
+    display: none;
+  }
+  #scenes {
+    display: flex;
+    padding: 6px;
+    gap: 9px;
+    align-items: center;
+  }
+  .transport {
+    height: 35px;
+  }
+  .transport h2,
+  .transport #clock,
+  .transport .speed,
+  .transport .vline,
+  .transport #previous,
+  .transport #next {
+    display: none;
+  }
+  #sceneList {
+    flex: 1;
+  }
+  .cue,
+  .newCue {
+    flex-basis: 91px;
+  }
+  .cue .thumb,
+  .newCue .thumb {
+    display: none;
+  }
+  .newCue .ellipsis:before {
+    content: '+ ';
+  }
+  .cue,
+  .newCue {
+    border: 1px solid var(--line);
+    padding: 6px;
+  }
+  .cue.chosen {
+    border-color: var(--accent);
+  }
+}
+@media (min-width: 951px) and (max-width: 1260px) {
+  #sourceThumb {
+    display: none;
+  }
+  .select > img + select {
+    padding-left: 9px;
+  }
+}
+@media (min-width: 951px) and (max-height: 755px) {
+  .part {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+  .part > .row + .row,
+  .part > .row + .prop,
+  .part > .prop + .prop {
+    margin-top: 8px;
+  }
+  .prop + .row {
+    margin-top: 11px;
+  }
+  #pinBox {
+    row-gap: 5px;
+  }
+  #pinBox input {
+    height: 27px;
+  }
+  .part > .row {
+    min-height: 24px;
+  }
+}
+@media (max-width: 950px) {
+  .layer .icon.lock:not(.locked) {
+    opacity: 0.65;
+  }
+}
+@media (max-width: 440px) {
+  #toast {
+    bottom: auto;
+    top: 110px;
+    width: max-content;
+  }
+  #app .speed {
+    width: 63px;
+  }
+  #app #clock {
+    margin: 0;
+  }
+}

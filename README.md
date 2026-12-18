@@ -5,10 +5,10 @@ LumaForge is a browser-based projection mapping editor. Fit images, video, or ge
 ## Open on a Mac
 
 1. On GitHub, choose **Code → Download ZIP**.
-2. Extract the ZIP in Finder. Keep the extracted folder somewhere you can reuse it.
+2. Extract the ZIP in Finder. Keep the extracted folder together. The HTML file loads its styles and scripts from the adjacent `css` and `js` folders.
 3. Double-click `LumaForge.html`. If it opens in an editor, use **Open With** and choose Safari, Chrome, or Firefox.
 
-The app runs offline with JavaScript enabled. No installation, Terminal commands, or internet connection are required after downloading. The same file works in a desktop browser on Windows or Linux.
+The app runs offline with JavaScript enabled. No installation, Terminal commands, or internet connection are required after downloading. The same folder works in a desktop browser on Windows or Linux.
 
 ## Map a surface
 
@@ -49,3 +49,21 @@ Use Ctrl in place of ⌘ on Windows and Linux. The project menu also provides fi
 With Docker and Compose v2, run `docker compose up --build --detach --wait` from the repository directory and open <http://127.0.0.1:8787/>. Stop the server with `docker compose down`.
 
 The default address is loopback. To serve on a trusted network, set `LUMAFORGE_BIND_IP` to a specific address assigned to the host before starting Compose. Use `LUMAFORGE_PORT` to change the port. The server uses plain HTTP without authentication. Anyone who can reach the published port can load the application. Browsers keep separate workspaces. The server stores no project data.
+
+## Source layout
+
+- `LumaForge.html` defines the editor markup and lists its local dependencies.
+- `css/` contains shared styles, the editor layout, and responsive rules.
+- `js/main.js` creates the project, media library, renderer and interface, then restores local media.
+- `js/geometry.js` implements perspective transforms and surface bounds. `js/project.js` owns layout validation, storage and undo history.
+- `js/visuals.js` generates the built-in sources. `js/media.js` loads and caches imported files.
+- `js/renderer.js` draws the shared frame. `js/output.js` manages preview and the projector window.
+- `js/dom.js`, `js/scenes.js`, `js/editor.js`, `js/input.js` and `js/files.js` handle controls, scene cues, editing, shortcuts and file operations.
+
+Deferred scripts run in document order and register their interfaces on `LumaForge`. Keep `main.js` last. This lets the editor open directly from disk without a module server or build step.
+
+### Checks
+
+With Node.js 20 or later, run `node --test tests/core.test.cjs` from the repository root. The tests cover asset references, perspective mapping, layout validation, storage and undo history. Node.js is only needed for the tests.
+
+For a browser check, open the extracted folder's HTML file, move a corner and switch scenes. The corner should stay in place. Try undo and redo, then open the output window and verify that blackout affects only the output.

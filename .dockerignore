@@ -1,2 +1,8 @@
 **
 !LumaForge.html
+!css/
+css/**
+!css/*.css
+!js/
+js/**
+!js/*.js

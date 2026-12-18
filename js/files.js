@@ -1,0 +1,266 @@
+'use strict';
+LumaForge.bindFiles = function bindFiles(project, library, editor) {
+  const { $, el, btn, tell, modKey, closeDrawer } = LumaForge.dom;
+  const { shape, example, clone, look } = LumaForge.project;
+  const { rect, clamp } = LumaForge.geometry;
+  const { state, scene, style, needed } = project;
+  const { newScene, assign, commit, refresh, reveal } = editor;
+  const { loadAsset, sourceOf } = library;
+  const area = $('workspace');
+  function promptBox(title, body, ok, action, initial) {
+    $('question').textContent = title;
+    $('message').replaceChildren();
+    if (body) $('message').append(el('p', '', body));
+    $('answer').hidden = initial === undefined;
+    $('answer').value = initial || '';
+    $('ok').textContent = ok;
+    $('cancel').hidden = !action;
+    $('cancel').onclick = () => $('modal').close();
+    $('form').onsubmit = (e) => {
+      e.preventDefault();
+      $('modal').close();
+      action?.($('answer').value.trim());
+    };
+    $('modal').showModal();
+    if (initial !== undefined) $('answer').select();
+  }
+  function help() {
+    promptBox(
+      'Using LumaForge',
+      'Select a surface, then choose a visual in Media. Drag any corner to line it up. Geometry is shared across scenes. Use New scene to copy a look and change its media.',
+      'Got it',
+    );
+    for (const [a, b] of [
+      ['Switch scenes', '1 – 9'],
+      ['Play or pause', 'Space'],
+      ['Edit or pan', 'V / H'],
+      ['Nudge by 1 or 10 px', 'Arrows / Shift'],
+      ['Grid and snapping', 'G / S'],
+      ['Blackout output', 'B'],
+      ['Preview or exit', 'F / Esc'],
+      ['Undo / redo', modKey + 'Z / Shift ' + modKey + 'Z'],
+      ['Save / open layout', modKey + 'S / ' + modKey + 'O'],
+    ]) {
+      let r = el('div', 'shortcut', a);
+      r.append(el('kbd', '', b));
+      $('message').append(r);
+    }
+    $('message').append(
+      el(
+        'p',
+        '',
+        'Open output, move the new window to the projector and double-click for fullscreen. Select a surface and choose Fit to output for a single flat screen. Video plays muted. Imported files stay in this browser.',
+      ),
+    );
+  }
+  $('help').onclick = help;
+  function menu(anchor, list) {
+    let box = $('menu');
+    if (!box.hidden && box.anchor === anchor) {
+      box.hidden = true;
+      return;
+    }
+    box.anchor = anchor;
+    box.replaceChildren();
+    for (const x of list) {
+      if (!x) {
+        box.append(el('hr'));
+        continue;
+      }
+      let [symbol, name, run] = x,
+        b = btn(
+          '',
+          name,
+          () => {
+            box.hidden = true;
+            run();
+          },
+          symbol,
+        );
+      b.append(name);
+      box.append(b);
+    }
+    let r = anchor.getBoundingClientRect();
+    box.hidden = false;
+    box.style.left = clamp(r.left, 6, innerWidth - box.offsetWidth - 6) + 'px';
+    box.style.top =
+      (innerHeight - r.bottom > box.offsetHeight + 10
+        ? r.bottom + 4
+        : Math.max(4, r.top - box.offsetHeight - 6)) + 'px';
+  }
+  document.addEventListener('pointerdown', (e) => {
+    let b = $('menu');
+    if (!b.contains(e.target) && !b.anchor?.contains(e.target)) b.hidden = true;
+  });
+  function sceneMenu() {
+    let opts = [
+      [
+        'edit',
+        'Rename scene',
+        () =>
+          promptBox(
+            'Rename scene',
+            '',
+            'Rename',
+            (v) => {
+              if (v) {
+                scene().name = v;
+                commit();
+              }
+            },
+            scene().name,
+          ),
+      ],
+      ['copy', 'Duplicate scene', newScene],
+      [
+        'layers',
+        'Span source across stage',
+        () => {
+          let src = style().src;
+          scene().looks.forEach((l) => {
+            l.src = src;
+            l.fit = 'span';
+          });
+          commit();
+          tell('Source applied across this scene.');
+        },
+      ],
+    ];
+    if (state.scenes.length > 1)
+      opts.push(null, [
+        'trash',
+        'Delete scene',
+        () => {
+          state.scenes.splice(state.current, 1);
+          state.current = Math.min(state.current, state.scenes.length - 1);
+          commit();
+          reveal();
+        },
+      ]);
+    menu($('sceneMenu'), opts);
+  }
+  $('sceneMenu').onclick = sceneMenu;
+  function download() {
+    const a = el('a'),
+      url = URL.createObjectURL(
+        new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }),
+      );
+    a.href = url;
+    a.download = state.title.replace(/[^\w-]/g, '_') + '.lumaforge.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    tell('Layout and scenes saved. Keep imported media files separately.');
+  }
+  function replace(next) {
+    project.replace(next);
+    commit();
+    $('zoom').click();
+    reveal();
+    if ([...needed()].some((k) => !sourceOf(k)))
+      tell('Reimport missing media with its original filename.');
+  }
+  $('project').onclick = () =>
+    menu($('project'), [
+      [
+        'edit',
+        'Rename project',
+        () =>
+          promptBox(
+            'Rename project',
+            '',
+            'Rename',
+            (v) => {
+              if (v) {
+                state.title = v;
+                commit();
+              }
+            },
+            state.title,
+          ),
+      ],
+      [
+        'plus',
+        'New blank project',
+        () =>
+          promptBox(
+            'Start a new project?',
+            'This replaces the current layout. You can undo the change.',
+            'Create',
+            () => {
+              const s = shape('Surface 1', clone(rect));
+              replace({
+                version: 1,
+                title: 'Untitled project',
+                surfaces: [s],
+                scenes: [{ name: 'Scene 1', looks: [look('Test Grid')] }],
+                selected: 0,
+                current: 0,
+              });
+            },
+          ),
+      ],
+      [
+        'reset',
+        'Restore demo stage',
+        () =>
+          promptBox(
+            'Restore demo stage?',
+            'Replace the current layout with the original three panels and four scenes.',
+            'Restore',
+            () => replace(example()),
+          ),
+      ],
+      null,
+      ['download', 'Save layout and scenes', download],
+      ['upload', 'Open layout file', () => $('mapFile').click()],
+      null,
+      ['help', 'Help and shortcuts', help],
+    ]);
+  $('mapFile').onchange = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      if (file.size > 2000000) throw Error();
+      replace(JSON.parse(await file.text()));
+    } catch {
+      tell('Choose a valid LumaForge layout file.');
+    }
+  };
+
+  async function addFiles(files) {
+    let first;
+    for (let f of files) {
+      const key = 'local:' + f.name;
+      try {
+        let relink = needed().has(key);
+        await loadAsset(f, key);
+        if (!first && !relink) first = key;
+      } catch {
+        tell('Could not open ' + f.name + '. Try a browser-compatible image or video.');
+      }
+    }
+    if (first) assign(first);
+    else refresh();
+    closeDrawer();
+  }
+  $('import').onclick = $('importBox').onclick = () => $('mediaFile').click();
+  $('mediaFile').onchange = (e) => {
+    addFiles([...e.target.files]);
+    e.target.value = '';
+  };
+  document.ondragover = (e) => {
+    e.preventDefault();
+    area.classList.add('drop');
+  };
+  document.ondragleave = (e) => {
+    if (!e.relatedTarget) area.classList.remove('drop');
+  };
+  document.ondrop = (e) => {
+    e.preventDefault();
+    area.classList.remove('drop');
+    addFiles([...e.dataTransfer.files]);
+  };
+
+  return { help, download };
+};

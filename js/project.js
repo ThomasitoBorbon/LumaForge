@@ -1,0 +1,183 @@
+'use strict';
+// Layout serialization and undo history share the same versioned schema.
+LumaForge.project = (() => {
+  const { valid } = LumaForge.geometry;
+  const clone = (value) => JSON.parse(JSON.stringify(value));
+  // Geometry belongs to the stage. Each cue only stores its surface treatments.
+  const shape = (name, p, span = [0, 1], glyph = 'quad') => ({
+    name,
+    p,
+    home: clone(p),
+    span,
+    glyph,
+    visible: true,
+    locked: false,
+  });
+  const look = (src, fit = 'fill') => ({
+    src,
+    fit,
+    opacity: 100,
+    bright: 100,
+    hue: 0,
+    blend: 'normal',
+  });
+  function example() {
+    const surfaces = [
+      shape(
+        'Center stage',
+        [
+          [505, 151],
+          [1415, 151],
+          [1415, 929],
+          [505, 929],
+        ],
+        [0.235, 0.765],
+      ),
+      shape(
+        'Left wing',
+        [
+          [89, 286],
+          [470, 157],
+          [470, 923],
+          [89, 794],
+        ],
+        [0, 0.235],
+        'leftWing',
+      ),
+      shape(
+        'Right wing',
+        [
+          [1450, 157],
+          [1831, 286],
+          [1831, 794],
+          [1450, 923],
+        ],
+        [0.765, 1],
+        'rightWing',
+      ),
+    ];
+    const scenes = ['Silk Wave', 'Solar Flare', 'Portal', 'Contours'].map((src, i) => ({
+      name: ['Aurora', 'Eclipse', 'Tunnel', 'Terrain'][i],
+      looks: surfaces.map(() => look(src, 'span')),
+    }));
+    return { version: 1, title: 'Prism Stage', surfaces, scenes, selected: 0, current: 0 };
+  }
+
+  function validate(x) {
+    const str = (v) => typeof v === 'string' && v.length > 0 && v.length < 300;
+    if (
+      x.version !== 1 ||
+      !str(x.title) ||
+      !Array.isArray(x.surfaces) ||
+      !x.surfaces.length ||
+      x.surfaces.length > 16 ||
+      !Array.isArray(x.scenes) ||
+      !x.scenes.length ||
+      x.scenes.length > 24 ||
+      !Number.isInteger(x.current) ||
+      !Number.isInteger(x.selected) ||
+      !x.scenes[x.current] ||
+      !x.surfaces[x.selected]
+    )
+      throw Error();
+    for (const s of x.surfaces)
+      if (
+        !str(s.name) ||
+        !valid(s.p) ||
+        !valid(s.home) ||
+        !Array.isArray(s.span) ||
+        s.span.length !== 2 ||
+        !s.span.every(Number.isFinite) ||
+        s.span[0] < 0 ||
+        s.span[1] > 1 ||
+        s.span[0] >= s.span[1] ||
+        !['quad', 'leftWing', 'rightWing'].includes(s.glyph) ||
+        typeof s.visible !== 'boolean' ||
+        typeof s.locked !== 'boolean'
+      )
+        throw Error();
+    for (const sc of x.scenes) {
+      if (!str(sc.name) || !Array.isArray(sc.looks) || sc.looks.length !== x.surfaces.length)
+        throw Error();
+      for (const l of sc.looks)
+        if (
+          !str(l.src) ||
+          !['span', 'fill'].includes(l.fit) ||
+          ![l.opacity, l.bright, l.hue].every(Number.isFinite) ||
+          l.opacity < 0 ||
+          l.opacity > 100 ||
+          l.bright < 0 ||
+          l.bright > 200 ||
+          Math.abs(l.hue) > 180 ||
+          !['normal', 'lighten', 'screen', 'multiply', 'overlay', 'difference'].includes(l.blend)
+        )
+          throw Error();
+    }
+    return x;
+  }
+
+  const KEY = 'lumaforge.stage.v1';
+  function createProject(storage) {
+    const state = example(),
+      past = [],
+      future = [];
+    // Keep one stable state object for controllers across loads and history changes.
+    function replace(next) {
+      const { version, title, surfaces, scenes, selected, current } = validate(next);
+      Object.assign(state, { version, title, surfaces, scenes, selected, current });
+    }
+    try {
+      const json = storage?.getItem(KEY);
+      if (json) replace(JSON.parse(json));
+    } catch {
+      /* A missing or unreadable cache starts with the sample stage. */
+    }
+    let saved = JSON.stringify(state);
+    const surface = () => state.surfaces[state.selected],
+      scene = () => state.scenes[state.current],
+      style = () => scene().looks[state.selected];
+
+    const needed = () => new Set(state.scenes.flatMap((s) => s.looks.map((l) => l.src)));
+
+    function save() {
+      saved = JSON.stringify(state);
+      if (!storage) return false;
+      try {
+        storage.setItem(KEY, saved);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    function record() {
+      if (JSON.stringify(state) === saved) return;
+      past.push(saved);
+      if (past.length > 100) past.shift();
+      future.length = 0;
+    }
+    function step(from, to) {
+      if (!from.length) return;
+      to.push(JSON.stringify(state));
+      replace(JSON.parse(from.pop()));
+    }
+    return {
+      state,
+      scene,
+      surface,
+      style,
+      needed,
+      replace,
+      save,
+      record,
+      undo: () => step(past, future),
+      redo: () => step(future, past),
+      get canUndo() {
+        return !!past.length;
+      },
+      get canRedo() {
+        return !!future.length;
+      },
+    };
+  }
+  return { shape, look, example, clone, validate, createProject };
+})();

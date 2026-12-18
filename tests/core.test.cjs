@@ -1,0 +1,93 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root = path.resolve(__dirname, '..');
+const site = fs.existsSync(path.join(root, 'LumaForge.html')) ? root : path.join(root, 'dist');
+const entry = site === root ? 'LumaForge.html' : 'index.html';
+const read = (file) => fs.readFileSync(path.join(site, file), 'utf8');
+const context = vm.createContext({});
+for (const file of ['js/geometry.js', 'js/project.js'])
+  vm.runInContext(read(file), context, { filename: file });
+const { geometry, project } = vm.runInContext('LumaForge', context);
+
+test('the offline entry point loads each local asset once', () => {
+  const html = read(entry);
+  assert.doesNotMatch(html, /<style\b|<script(?![^>]*\bsrc=)|type="module"/i);
+  const assets = Array.from(html.matchAll(/(?:src|href)="([^"]+)"/g), (m) => m[1]);
+  const expected = ['css', 'js'].flatMap((folder) =>
+    fs
+      .readdirSync(path.join(site, folder))
+      .filter((name) => name.endsWith('.' + folder))
+      .map((name) => folder + '/' + name),
+  );
+  assert.deepEqual([...assets].sort(), expected.sort());
+  assert.equal(assets.at(-1), 'js/main.js');
+  for (const file of assets.filter((f) => f.endsWith('.js')))
+    new vm.Script(read(file), { filename: file });
+});
+
+test('all four source corners map onto an asymmetric surface at preview scale', () => {
+  const p = [
+    [29, 70],
+    [1630, 61],
+    [1880, 1023],
+    [190, 798],
+  ];
+  assert.ok(geometry.valid(p));
+  const w = 640,
+    h = 360,
+    scale = 0.53;
+  const m = geometry.matrix(p, w, h, scale).slice(9, -1).split(',').map(Number);
+  [
+    [0, 0],
+    [w, 0],
+    [w, h],
+    [0, h],
+  ].forEach(([x, y], i) => {
+    const divisor = m[3] * x + m[7] * y + m[15];
+    for (const axis of [0, 1]) {
+      const projected = (m[axis] * x + m[axis + 4] * y + m[axis + 12]) / divisor;
+      assert.ok(Math.abs(projected - p[i][axis] * scale) < 1e-6);
+    }
+  });
+  assert.equal(geometry.valid([p[0], p[2], p[1], p[3]]), false);
+  assert.ok(geometry.valid(geometry.moved(p, 3000, -3000)));
+});
+
+test('layouts round-trip through storage with shared geometry, per-scene looks and undo', () => {
+  const cache = new Map();
+  const storage = { getItem: (k) => cache.get(k), setItem: (k, v) => cache.set(k, v) };
+  const model = project.createProject(storage);
+  const initial = model.surface().p[0][0];
+  const stage = model.state;
+  model.surface().p[0][0] += 10;
+  model.style().opacity = 42;
+  model.record();
+  model.save();
+  assert.equal(JSON.parse(cache.get('lumaforge.stage.v1')).version, 1);
+  const restored = project.createProject(storage);
+  assert.equal(restored.style().opacity, 42);
+  restored.state.current = 1;
+  assert.equal(restored.style().opacity, 100);
+  assert.equal(restored.surface().p[0][0], initial + 10);
+  model.undo();
+  model.save();
+  assert.equal(model.surface().p[0][0], initial);
+  model.redo();
+  model.save();
+  assert.equal(model.state, stage);
+  assert.equal(model.style().opacity, 42);
+  assert.equal(model.surface().p[0][0], initial + 10);
+});
+
+test('invalid layouts leave the active project intact', () => {
+  const model = project.createProject();
+  const before = JSON.stringify(model.state);
+  const broken = project.example();
+  broken.scenes[0].looks.pop();
+  assert.throws(() => model.replace(broken));
+  assert.equal(JSON.stringify(model.state), before);
+  assert.equal(model.save(), false);
+});

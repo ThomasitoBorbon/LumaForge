@@ -1,0 +1,289 @@
+'use strict';
+LumaForge.createEditor = function createEditor(project, library, renderer) {
+  const { $, btn, el, icon, tell, closeDrawer } = LumaForge.dom;
+  const { W, H, moved, valid, rect } = LumaForge.geometry;
+  const { shape, look, clone } = LumaForge.project;
+  const { state, scene, surface, style, needed } = project;
+  const { sourceOf, sourceName } = library;
+  const { place, paint, syncVideo } = renderer;
+  const { drawCues, switchTo, newScene, reveal } = LumaForge.createScenes(
+    project,
+    library,
+    refresh,
+    commit,
+  );
+  // A completed gesture creates one undo step, regardless of the number of pointer events.
+  function save() {
+    const persisted = project.save();
+    $('saveStatus').lastElementChild.textContent =
+      library.status(needed()) || (persisted ? 'Saved locally' : 'Session only');
+    $('undo').disabled = !project.canUndo;
+    $('redo').disabled = !project.canRedo;
+  }
+  function commit(full = true) {
+    project.record();
+    if (full) refresh();
+    else {
+      save();
+      drawCues();
+    }
+  }
+  $('undo').onclick = () => {
+    project.undo();
+    refresh();
+  };
+  $('redo').onclick = () => {
+    project.redo();
+    refresh();
+  };
+  function layers() {
+    $('count').textContent = state.surfaces.length;
+    $('layers').replaceChildren();
+    state.surfaces.forEach((s, i) => {
+      const r = el(
+        'div',
+        'layer' + (i === state.selected ? ' selected' : '') + (s.visible ? '' : ' off'),
+      );
+      const n = btn(
+        'name',
+        s.name,
+        () => {
+          selectSurface(i);
+          closeDrawer();
+        },
+        s.glyph,
+      );
+      n.append(el('span', 'ellipsis', s.name));
+      r.append(
+        n,
+        btn(
+          'icon small lock' + (s.locked ? ' locked' : ''),
+          (s.locked ? 'Unlock ' : 'Lock ') + s.name,
+          () => {
+            s.locked = !s.locked;
+            commit();
+          },
+          s.locked ? 'lock' : 'unlock',
+        ),
+        btn(
+          'icon small',
+          (s.visible ? 'Hide ' : 'Show ') + s.name,
+          () => {
+            s.visible = !s.visible;
+            commit();
+          },
+          s.visible ? 'eye' : 'hide',
+        ),
+      );
+      $('layers').append(r);
+    });
+  }
+  function image(src) {
+    let x = el('img');
+    x.alt = '';
+    x.src = src;
+    x.draggable = false;
+    return x;
+  }
+  function media() {
+    const name = style().src;
+    $('media').replaceChildren();
+    $('source').replaceChildren();
+    for (const [key, item] of library.entries()) {
+      const label = sourceName(key),
+        b = btn(
+          'tile' + (name === key ? ' chosen' : ''),
+          'Apply ' + label + ' to ' + surface().name,
+          () => {
+            assign(key);
+            closeDrawer();
+          },
+        );
+      let th = el('span', 'thumb');
+      th.append(image(item.thumb));
+      if (name === key) {
+        const tag = el('span', 'check');
+        tag.innerHTML = icon('check');
+        th.append(tag);
+      }
+      b.append(th, el('span', 'ellipsis', label));
+      $('media').append(b);
+      $('source').add(new Option(label, key));
+    }
+    if (!sourceOf(name)) $('source').add(new Option('Missing · ' + sourceName(name), name));
+    $('source').value = name;
+    $('sourceThumb').hidden = !sourceOf(name);
+    if (sourceOf(name)) $('sourceThumb').src = sourceOf(name).thumb;
+  }
+  function assign(key) {
+    if (style().src === key && style().fit === 'fill' && surface().visible) {
+      refresh();
+      return;
+    }
+    style().src = key;
+    style().fit = 'fill';
+    surface().visible = true;
+    commit();
+  }
+
+  const pinNames = ['Top left', 'Top right', 'Bottom right', 'Bottom left'],
+    pinFields = [];
+  $('pinBox').append(el('span'), el('span', 'axis', 'X'), el('span', 'axis', 'Y'));
+  pinNames.forEach((name, i) => {
+    let knob = btn('knob', name + ' corner', null);
+    knob.dataset.id = i;
+    $('knobs').append(knob);
+    let label = el('label');
+    label.innerHTML = icon(['tl', 'tr', 'br', 'bl'][i]);
+    label.append(name);
+    $('pinBox').append(label);
+    let pair = [0, 1].map((j) => {
+      let box = el('input');
+      box.type = 'number';
+      box.min = '0';
+      box.max = j ? H : W;
+      box.setAttribute('aria-label', name + (j ? ' Y' : ' X'));
+      box.onchange = () => {
+        let p = clone(surface().p);
+        p[i][j] = Math.round(box.valueAsNumber);
+        if (valid(p) && !surface().locked) {
+          surface().p = p;
+          place();
+          commit(false);
+        } else tell('Keep all four corners inside the frame without crossing.');
+        pins();
+      };
+      $('pinBox').append(box);
+      return box;
+    });
+    pinFields.push(pair);
+  });
+  function pins() {
+    let s = surface();
+    pinFields.forEach((pair, i) =>
+      pair.forEach((b, j) => {
+        b.value = Math.round(s.p[i][j]);
+        b.disabled = s.locked;
+      }),
+    );
+    $('fitScreen').disabled = $('reset').disabled = s.locked;
+    $('hint').textContent = s.locked
+      ? 'Unlock this surface to adjust its corners'
+      : s.visible
+        ? 'Drag corners to warp · Drag inside to move'
+        : 'This surface is hidden';
+  }
+  function ranges() {
+    for (let [k, v] of [
+      ['opacity', 'opaVal'],
+      ['bright', 'briVal'],
+      ['hue', 'hueVal'],
+    ]) {
+      let inp = $(k);
+      inp.value = style()[k];
+      inp.style.setProperty('--fill', (100 * (+inp.value - inp.min)) / (inp.max - inp.min) + '%');
+      $(v).textContent = inp.value + (k === 'hue' ? '°' : '%');
+    }
+  }
+  function inspector() {
+    $('shapeIcon').innerHTML = icon(surface().glyph);
+    $('name').value = surface().name;
+    $('blend').value = style().blend;
+    $('fit').value = style().fit;
+    $('fit').options[0].disabled = surface().span[1] - surface().span[0] === 1;
+    $('delete').disabled = state.surfaces.length === 1 || surface().locked;
+    $('duplicate').disabled = $('add').disabled = state.surfaces.length >= 16;
+    pins();
+    ranges();
+    media();
+  }
+  function refresh() {
+    $('title').textContent = state.title;
+    layers();
+    inspector();
+    place();
+    paint();
+    drawCues();
+    syncVideo();
+    save();
+  }
+  function selectSurface(i) {
+    state.selected = i;
+    layers();
+    inspector();
+    place();
+    save();
+  }
+  function add(copy = false) {
+    if (state.surfaces.length >= 16) return;
+    let s = copy
+      ? clone(surface())
+      : shape('Surface ' + (state.surfaces.length + 1), [
+          [590, 290],
+          [1330, 290],
+          [1330, 790],
+          [590, 790],
+        ]);
+    if (copy) {
+      s.name = s.name.slice(0, 42) + ' copy';
+      s.visible = true;
+      s.locked = false;
+      s.p = moved(s.p, 44, 44);
+      s.home = clone(s.p);
+    }
+    state.scenes.forEach((sc) =>
+      sc.looks.unshift(copy ? clone(sc.looks[state.selected]) : look('Test Grid')),
+    );
+    state.surfaces.unshift(s);
+    state.selected = 0;
+    commit();
+    closeDrawer();
+    $('layers').scrollTop = 0;
+  }
+  $('add').onclick = () => add();
+  $('duplicate').onclick = () => add(true);
+  $('delete').onclick = () => {
+    if (!$('delete').disabled) {
+      state.surfaces.splice(state.selected, 1);
+      for (let sc of state.scenes) sc.looks.splice(state.selected, 1);
+      state.selected = 0;
+      commit();
+      tell('Surface removed from all scenes. Undo to restore.');
+    }
+  };
+  $('name').onchange = (e) => {
+    surface().name = e.target.value.trim() || surface().name;
+    commit();
+  };
+  $('source').onchange = (e) => assign(e.target.value);
+  for (let k of ['fit', 'blend'])
+    $(k).onchange = (e) => {
+      style()[k] = e.target.value;
+      commit();
+    };
+  for (let k of ['opacity', 'bright', 'hue']) {
+    $(k).oninput = (e) => {
+      style()[k] = Number(e.target.value);
+      ranges();
+      place();
+    };
+    $(k).onchange = () => commit(false);
+  }
+  $('resetLook').onclick = () => {
+    Object.assign(style(), look(style().src, style().fit));
+    commit();
+  };
+  $('reset').onclick = () => {
+    surface().p = clone(surface().home);
+    commit();
+    closeDrawer();
+  };
+  $('fitScreen').onclick = () => {
+    surface().p = clone(rect);
+    style().fit = 'fill';
+    commit();
+    closeDrawer();
+  };
+
+  return { commit, refresh, pins, assign, selectSurface, switchTo, newScene, reveal };
+};
