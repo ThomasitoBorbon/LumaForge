@@ -139,8 +139,14 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
 
   window.onkeydown = (e) => {
     if ($('modal').open || drag) return;
-    if (e.target.matches('input,select,textarea') && e.key !== 'Escape') return;
-    let k = e.key.toLowerCase();
+    const k = e.key.toLowerCase();
+    if ((k === ' ' || k === 'enter') && e.target.matches('button[aria-controls], .close')) return;
+    if (k === 'escape' && (!$('menu').hidden || $('app').matches('.drawer-left, .drawer-side'))) {
+      closeDrawer();
+      $('menu').hidden = true;
+      return;
+    }
+    if (e.target.matches('input,select,textarea')) return;
     if (tools.key(e, k)) return;
     if (e.ctrlKey || e.metaKey) {
       if (k === 'z' || k === 'y') {
@@ -157,8 +163,6 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
     }
     if (k === 'escape') {
       if (document.body.classList.contains('preview')) preview();
-      closeDrawer();
-      $('menu').hidden = true;
       return;
     }
     if (k.startsWith('arrow') && !document.body.classList.contains('preview')) {

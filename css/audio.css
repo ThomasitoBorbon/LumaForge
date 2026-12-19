@@ -1,10 +1,3 @@
-/* Audio deck occupies the library column without covering the stage. */
-#left.audio-mode > :not(#audioPanel) {
-  display: none;
-}
-#left.audio-mode {
-  display: block;
-}
 #audioToggle {
   border: 1px solid var(--edge);
   gap: 7px;
@@ -27,13 +20,13 @@
   font-variant-numeric: tabular-nums;
   color: var(--accent);
 }
-#audioPanel .sectionHead {
-  height: 49px;
-}
 .audioSection {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 15px var(--pad);
+}
+.audioSection + .audioSection {
   border-top: 1px solid var(--line);
 }
 .audioSources {
@@ -155,12 +148,7 @@
     height: 43px;
   }
 }
-@media (max-width: 950px) {
-  #left.audio-mode {
-    display: none;
-  }
-}
-@media (max-width: 610px) {
+@media (max-width: 610px), (min-width: 951px) and (max-width: 1060px) {
   #audioToggle {
     padding: 0;
     width: 31px;

@@ -14,6 +14,7 @@
     <script defer src="js/mapping.js"></script>
     <script defer src="js/project.js"></script>
     <script defer src="js/dom.js"></script>
+    <script defer src="js/panels.js"></script>
     <script defer src="js/reactive.js"></script>
     <script defer src="js/visuals.js"></script>
     <script defer src="js/media.js"></script>
@@ -69,38 +70,41 @@
         </button>
       </header>
       <div id="shade"></div>
-      <aside id="left" aria-label="Surfaces and media">
+      <aside id="left" aria-label="Surfaces, media and audio">
         <div class="sectionHead">
-          <h2>Surfaces</h2>
-          <span class="count" id="count"></span>
-          <button id="add" class="icon right" title="Add surface" data-i="plus"></button>
-          <button class="mobile close icon" title="Close panel" data-i="close"></button>
-        </div>
-        <div id="layers"></div>
-        <section id="library">
-          <div class="sectionHead">
-            <h2>Media</h2>
-            <button id="import" class="outline">
-              <i data-i="upload"></i>
-              Import
+          <h2>
+            <button aria-controls="layers" aria-expanded="true">
+              <i data-i="down"></i>Surfaces <span class="count" id="count"></span>
             </button>
-          </div>
+          </h2>
+          <button id="add" class="icon" title="Add surface" data-i="plus"></button>
+          <button class="mobile close icon" title="Close left panels" data-i="close"></button>
+        </div>
+        <div id="layers" class="panelBody"></div>
+        <div class="sectionHead">
+          <h2>
+            <button aria-controls="library" aria-expanded="true"><i data-i="down"></i>Media</button>
+          </h2>
+          <button id="import" class="outline">
+            <i data-i="upload"></i>
+            Import
+          </button>
+        </div>
+        <section id="library" class="panelBody" aria-label="Media">
           <div class="mediaTiles" id="media"></div>
           <button id="importBox">
             <i data-i="file"></i>
             Drop image or video
           </button>
         </section>
-        <section id="audioPanel" hidden aria-label="Audio controls">
-          <div class="sectionHead">
-            <h2>Audio</h2>
-            <button
-              id="hideAudio"
-              class="icon right"
-              data-i="close"
-              title="Back to surfaces and media"
-            ></button>
-          </div>
+        <div class="sectionHead">
+          <h2>
+            <button aria-controls="audioPanel" aria-expanded="true">
+              <i data-i="down"></i>Audio
+            </button>
+          </h2>
+        </div>
+        <section id="audioPanel" class="panelBody" aria-label="Audio controls">
           <div class="audioSection">
             <div class="audioSources">
               <button id="demoAudio" title="Play the built-in 120 BPM loop">Demo</button>
@@ -213,9 +217,11 @@
       </aside>
       <main>
         <div class="toolbar row">
-          <button class="mobile" id="openLeft" title="Surfaces and media">
-            <i data-i="layers"></i>
-            <span>Media</span>
+          <button class="icon sideToggle" id="openLeft" aria-controls="left" title="Left panels">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="M9 4v16" />
+            </svg>
           </button>
           <button id="pointer" class="icon on" title="Edit surfaces (V)" data-i="pointer"></button>
           <button id="pan" class="icon" title="Pan canvas (H)" data-i="pan"></button>
@@ -235,7 +241,7 @@
           <i class="vline"></i>
           <button
             id="mapToggle"
-            aria-expanded="false"
+            aria-expanded="true"
             aria-controls="mapPanel"
             title="Mapping tools (M)"
           >
@@ -246,7 +252,7 @@
           </button>
           <button
             id="audioToggle"
-            aria-expanded="false"
+            aria-expanded="true"
             aria-controls="audioPanel"
             title="Audio and beat detection"
           >
@@ -267,9 +273,11 @@
             title="Full screen preview (F)"
             data-i="expand"
           ></button>
-          <button class="mobile" id="openSide" title="Surface inspector">
-            <i data-i="settings"></i>
-            <span>Inspector</span>
+          <button class="icon sideToggle" id="openSide" aria-controls="side" title="Right panels">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="M15 4v16" />
+            </svg>
           </button>
         </div>
         <div
@@ -320,17 +328,14 @@
           <div id="sceneList"></div>
         </section>
       </main>
-      <aside id="side" aria-label="Surface inspector">
-        <section id="mapPanel" hidden>
-          <div class="sectionHead">
-            <h2>Mapping</h2>
-            <button
-              id="hideMap"
-              class="icon right"
-              title="Return to inspector"
-              data-i="close"
-            ></button>
-          </div>
+      <aside id="side" aria-label="Map and inspector">
+        <div class="sectionHead">
+          <h2>
+            <button aria-controls="mapPanel" aria-expanded="true"><i data-i="down"></i>Map</button>
+          </h2>
+          <button class="mobile close icon" title="Close right panels" data-i="close"></button>
+        </div>
+        <section id="mapPanel" class="panelBody" aria-label="Mapping tools">
           <div class="part mapPart">
             <button class="wide outline" id="newPolygon">
               <i data-i="plus"></i>
@@ -402,8 +407,11 @@
           </div>
         </section>
         <div class="sectionHead">
-          <h2>Inspector</h2>
-          <div class="grow"></div>
+          <h2>
+            <button aria-controls="inspectorPanel" aria-expanded="true">
+              <i data-i="down"></i>Inspector
+            </button>
+          </h2>
           <button
             id="duplicate"
             class="icon small"
@@ -416,92 +424,93 @@
             title="Delete surface"
             data-i="trash"
           ></button>
-          <button class="mobile close icon" title="Close panel" data-i="close"></button>
         </div>
-        <div class="part">
-          <div class="row">
-            <span id="shapeIcon" data-i="quad"></span>
-            <input id="name" maxlength="48" aria-label="Surface name" />
-          </div>
-          <div class="row inline">
-            <label class="fieldname" for="source">Source</label>
-            <div class="select">
-              <img alt="" id="sourceThumb" />
-              <select id="source"></select>
-              <i data-i="down"></i>
-            </div>
-          </div>
-          <div class="row inline">
-            <label class="fieldname" for="fit">Mapping</label>
-            <div class="select">
-              <select id="fit">
-                <option value="span">Panorama</option>
-                <option value="fill">Fill surface</option>
-              </select>
-              <i data-i="down"></i>
-            </div>
-          </div>
-        </div>
-        <div class="part">
-          <div class="row">
-            <h3>Appearance</h3>
-            <button
-              id="resetLook"
-              class="icon small reset"
-              title="Reset appearance"
-              data-i="reset"
-            ></button>
-          </div>
-          <div class="prop">
+        <section id="inspectorPanel" class="panelBody" aria-label="Surface inspector">
+          <div class="part">
             <div class="row">
-              <label class="fieldname" for="opacity">Opacity</label>
-              <output for="opacity" id="opaVal"></output>
+              <span id="shapeIcon" data-i="quad"></span>
+              <input id="name" maxlength="48" aria-label="Surface name" />
             </div>
-            <input id="opacity" type="range" min="0" max="100" />
+            <div class="row inline">
+              <label class="fieldname" for="source">Source</label>
+              <div class="select">
+                <img alt="" id="sourceThumb" />
+                <select id="source"></select>
+                <i data-i="down"></i>
+              </div>
+            </div>
+            <div class="row inline">
+              <label class="fieldname" for="fit">Mapping</label>
+              <div class="select">
+                <select id="fit">
+                  <option value="span">Panorama</option>
+                  <option value="fill">Fill surface</option>
+                </select>
+                <i data-i="down"></i>
+              </div>
+            </div>
           </div>
-          <div class="prop">
+          <div class="part">
             <div class="row">
-              <label class="fieldname" for="bright">Brightness</label>
-              <output for="bright" id="briVal"></output>
+              <h3>Appearance</h3>
+              <button
+                id="resetLook"
+                class="icon small reset"
+                title="Reset appearance"
+                data-i="reset"
+              ></button>
             </div>
-            <input id="bright" type="range" min="0" max="200" />
+            <div class="prop">
+              <div class="row">
+                <label class="fieldname" for="opacity">Opacity</label>
+                <output for="opacity" id="opaVal"></output>
+              </div>
+              <input id="opacity" type="range" min="0" max="100" />
+            </div>
+            <div class="prop">
+              <div class="row">
+                <label class="fieldname" for="bright">Brightness</label>
+                <output for="bright" id="briVal"></output>
+              </div>
+              <input id="bright" type="range" min="0" max="200" />
+            </div>
+            <div class="prop">
+              <div class="row">
+                <label class="fieldname" for="hue">Hue shift</label>
+                <output for="hue" id="hueVal"></output>
+              </div>
+              <input id="hue" type="range" min="-180" max="180" />
+            </div>
+            <div class="row inline">
+              <label class="fieldname" for="blend">Blend mode</label>
+              <div class="select">
+                <select id="blend">
+                  <option value="normal">Normal</option>
+                  <option value="screen">Screen</option>
+                  <option value="multiply">Multiply</option>
+                  <option value="lighten">Lighten</option>
+                  <option value="difference">Difference</option>
+                  <option value="overlay">Overlay</option>
+                </select>
+                <i data-i="down"></i>
+              </div>
+            </div>
           </div>
-          <div class="prop">
+          <div class="part">
             <div class="row">
-              <label class="fieldname" for="hue">Hue shift</label>
-              <output for="hue" id="hueVal"></output>
+              <h3>Corner pins</h3>
+              <button id="reset" class="reset" title="Reset this surface to its starting geometry">
+                <i data-i="reset"></i>
+                Reset
+              </button>
             </div>
-            <input id="hue" type="range" min="-180" max="180" />
-          </div>
-          <div class="row inline">
-            <label class="fieldname" for="blend">Blend mode</label>
-            <div class="select">
-              <select id="blend">
-                <option value="normal">Normal</option>
-                <option value="screen">Screen</option>
-                <option value="multiply">Multiply</option>
-                <option value="lighten">Lighten</option>
-                <option value="difference">Difference</option>
-                <option value="overlay">Overlay</option>
-              </select>
-              <i data-i="down"></i>
-            </div>
-          </div>
-        </div>
-        <div class="part">
-          <div class="row">
-            <h3>Corner pins</h3>
-            <button id="reset" class="reset" title="Reset this surface to its starting geometry">
-              <i data-i="reset"></i>
-              Reset
+            <div id="pinBox"></div>
+            <button class="wide outline" id="fitScreen">
+              <i data-i="fit"></i>
+              Fit to output
             </button>
           </div>
-          <div id="pinBox"></div>
-          <button class="wide outline" id="fitScreen">
-            <i data-i="fit"></i>
-            Fit to output
-          </button>
-        </div>
+        </section>
       </aside>
       <footer class="row">
         <div class="row">

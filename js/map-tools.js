@@ -164,18 +164,10 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
     guide.innerHTML = svg;
   }
   project.drawTools = draw;
-  function show(open) {
-    panel.hidden = !open;
-    $('side').classList.toggle('mapping', open);
-    $('mapToggle').classList.toggle('on', open);
-    $('mapToggle').setAttribute('aria-expanded', String(open));
-    $('side').scrollTop = 0;
+  function panelChanged(open) {
     draft = null;
     mode = 'frame';
-    if (open) {
-      api.pointer();
-      if (matchMedia('(max-width:950px)').matches) $('app').classList.add('drawer-side');
-    } else closeDrawer();
+    if (open) api.pointer();
     sync();
     renderer.place();
   }
@@ -192,6 +184,7 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
     if (!panel.hidden) choose('frame');
   }
   function start(mask) {
+    api.pointer();
     draft = { mask, points: [] };
     hover = null;
     closeDrawer();
@@ -326,17 +319,22 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
       if (!$('pathControls').hidden) $('dropPoint').click();
       return true;
     }
-    if (!panel.hidden && k === 'escape') {
-      show(false);
+    if (!panel.hidden && k === 'escape' && panel.getClientRects().length) {
+      $('mapToggle').click();
+      return true;
+    }
+    if (k === 'escape' && mode !== 'frame') {
+      exit();
       return true;
     }
     return false;
   }
-  $('mapToggle').onclick = () => show(panel.hidden || !$('side').getClientRects().length);
-  $('hideMap').onclick = () => show(false);
   $('mapTarget').onchange = (e) => selectSurface(Number(e.target.value));
   for (const name of ['frame', 'outline', 'mesh', 'mask'])
-    $(name + 'Tool').onclick = () => choose(name);
+    $(name + 'Tool').onclick = () => {
+      api.pointer();
+      choose(name);
+    };
   $('newPolygon').onclick = () => start(false);
   $('drawMask').onclick = () => start(true);
   $('cancelDraw').onclick = () => {
@@ -413,6 +411,6 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
     project.group(false);
     commit();
   };
-  const api = { sync, down, move, up, key, exit };
+  const api = { sync, down, move, up, key, exit, panelChanged };
   return api;
 };

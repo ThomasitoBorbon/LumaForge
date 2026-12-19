@@ -13,9 +13,6 @@
   color: var(--accent);
   border-color: #287064;
 }
-#side.mapping > :not(#mapPanel) {
-  display: none;
-}
 #mapGuide {
   position: absolute;
   inset: 0;

@@ -7,7 +7,7 @@
     padding-bottom: 12px;
   }
   .sectionHead {
-    height: 47px;
+    height: 41px;
   }
   .part > .row + .row,
   .part > .row + .prop,
@@ -102,7 +102,7 @@
   }
   #app.drawer-left #left,
   #app.drawer-side #side {
-    display: block;
+    display: flex;
   }
   .drawer-left #shade,
   .drawer-side #shade {
@@ -140,11 +140,11 @@
   .newCue {
     flex-basis: clamp(103px, 20vw, 145px);
   }
-  #layers {
-    max-height: none;
-  }
   .mobile.close {
     color: var(--accent);
+  }
+  .panelDivider {
+    flex-basis: 16px;
   }
   #pinBox input {
     height: 35px;
@@ -206,14 +206,8 @@
   .transport #clock {
     margin-inline: 4px;
   }
-  .toolbar #openSide {
-    margin-left: 2px;
-  }
-  .toolbar button.mobile {
-    font-size: 0.95rem;
-    padding: 0 8px;
-    color: var(--accent);
-    background: var(--active);
+  .toolbar .sideToggle {
+    margin: 0;
   }
   #scenes .transport .icon {
     width: 25px;
@@ -238,9 +232,6 @@
   #app {
     grid-template-rows: 55px minmax(0, 1fr) 30px;
   }
-  #openSide span {
-    display: none;
-  }
   #output span {
     display: none;
   }
@@ -264,7 +255,6 @@
   }
 }
 @media (max-width: 490px) {
-  #openLeft span,
   #help,
   .toolbar #grid,
   .toolbar #snap,
@@ -273,9 +263,6 @@
   footer .vline,
   footer #resolution {
     display: none;
-  }
-  .toolbar button.mobile {
-    padding: 0 7px;
   }
   #project {
     margin-right: 4px;
@@ -313,9 +300,11 @@
   main {
     grid-template-rows: 38px minmax(0, 1fr) auto;
   }
-  #left,
-  #side {
-    top: 45px;
+  .sectionHead {
+    height: 36px;
+  }
+  .panelBody {
+    flex-basis: 40px;
   }
   footer {
     display: none;
@@ -358,6 +347,12 @@
   }
   .cue.chosen {
     border-color: var(--accent);
+  }
+}
+@media (max-width: 950px) and (max-height: 550px) {
+  #left,
+  #side {
+    top: 45px;
   }
 }
 @media (min-width: 951px) and (max-width: 1260px) {

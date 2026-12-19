@@ -3,32 +3,19 @@ LumaForge.bindAudioPanel = function bindAudioPanel(project, editor, library, ren
   const { $, btn, el, tell, closeDrawer } = LumaForge.dom;
   const { state, scene, style } = project;
   const { commit, selectSurface } = editor;
-  const panel = $('audioPanel'),
-    toggle = $('audioToggle');
+  const toggle = $('audioToggle');
   const canvas = $('frequencyPlot'),
     plot = canvas.getContext('2d');
   const colors = plot.createLinearGradient(0, 0, canvas.width, 0);
   colors.addColorStop(0, '#60efd8');
   colors.addColorStop(0.5, '#62adff');
   colors.addColorStop(1, '#df84ff');
-  function show(open) {
-    panel.hidden = !open;
-    $('left').classList.toggle('audio-mode', open);
-    toggle.classList.toggle('on', open);
-    toggle.setAttribute('aria-expanded', String(open));
-    $('left').scrollTop = 0;
-    if (open && matchMedia('(max-width: 950px)').matches) $('app').classList.add('drawer-left');
+  function panelChanged(open) {
     if (open) {
       sync();
       renderer.invalidate();
     }
   }
-  toggle.onclick = () => show(panel.hidden || !$('left').getClientRects().length);
-  $('hideAudio').onclick = () => {
-    show(false);
-    closeDrawer();
-  };
-  $('openLeft').addEventListener('click', () => show(false));
   function slider(id, out) {
     const n = $(id);
     n.style.setProperty('--fill', ((n.valueAsNumber - n.min) * 100) / (n.max - n.min) + '%');
@@ -45,7 +32,7 @@ LumaForge.bindAudioPanel = function bindAudioPanel(project, editor, library, ren
     const live = ready && audio.playing;
     const mini = audio.mode === 'mic' ? 'Mic' : audio.playing ? bpm + ' BPM' : 'Paused';
     if ($('miniBpm').textContent !== mini) $('miniBpm').textContent = mini;
-    if (panel.hidden) return;
+    if (toggle.getAttribute('aria-expanded') !== 'true') return;
     $('beatLamp').style.opacity = 0.16 + 0.84 * data.beat;
     const info = !ready
       ? 'Idle'
@@ -139,5 +126,5 @@ LumaForge.bindAudioPanel = function bindAudioPanel(project, editor, library, ren
     $('audioPresets').append(b);
   }
   audio.onchange();
-  return { monitor, sync };
+  return { monitor, sync, panelChanged };
 };

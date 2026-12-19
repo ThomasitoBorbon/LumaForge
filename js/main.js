@@ -22,6 +22,7 @@
   const files = LumaForge.bindFiles(project, library, editor);
   const output = LumaForge.bindOutput(project, renderer, editor.switchTo);
   LumaForge.bindInput(project, renderer, editor, files, output, tools);
+  LumaForge.bindPanels(storage, { mapPanel: tools.panelChanged, audioPanel: deck.panelChanged });
   renderer.layout();
   editor.refresh();
   renderer.transfer(window);

@@ -103,8 +103,6 @@ LumaForge.dom = (() => {
   function closeDrawer() {
     $('app').classList.remove('drawer-left', 'drawer-side');
   }
-  $('openLeft').onclick = () => $('app').classList.add('drawer-left');
-  $('openSide').onclick = () => $('app').classList.add('drawer-side');
   $('shade').onclick = closeDrawer;
   all('.close').forEach((n) => (n.onclick = closeDrawer));
 

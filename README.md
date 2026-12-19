@@ -10,6 +10,16 @@ LumaForge is a browser-based projection mapping editor. Fit images, video, or ge
 
 The app runs offline with JavaScript enabled. No installation, Terminal commands, or internet connection are required after downloading. The same folder works in a desktop browser on Windows or Linux.
 
+## Arrange the workspace
+
+**Surfaces**, **Media** and **Audio** share the left side. **Map** and **Inspector** share the right. Each panel scrolls independently.
+
+- Click a panel title to collapse or expand it. The other panels share the space. For example, collapse **Media** to give **Surfaces** and **Audio** more room.
+- Drag a horizontal divider to resize the two open panels it separates. You can also focus it with Tab and press ↑ or ↓. Hold Shift for larger steps.
+- Use the buttons at either end of the canvas toolbar to hide or restore a whole side. On narrow screens, these buttons open drawers.
+
+The browser remembers panel sizes and visibility when local storage is available. These preferences stay separate from project files and undo history.
+
 ## Map a surface
 
 1. Select **Center stage** in the sample project. Drag its corners to align the image, or drag inside to move it. Use the arrow keys for fine adjustments. Hold Shift for ten-pixel steps.
@@ -19,7 +29,7 @@ The app runs offline with JavaScript enabled. No installation, Terminal commands
 
 ## Shape a projection
 
-Open **Map** in the toolbar or press **M**. The panel edits the selected surface across all scenes. Close it to return to the regular inspector.
+Use **Map** to edit the selected surface across all scenes. The **Map** toolbar button and **M** shortcut toggle the panel. Keep **Inspector** open alongside it to adjust the surface's appearance.
 
 - **Draw polygon** creates a new surface. Click at least three points, then click the first point again or press **Enter**. Use Backspace to remove the last point or Esc to cancel. The new surface starts with a test grid. Choose a source under Media.
 - **Pins** adjusts perspective. Each surface keeps a four-corner frame. The outline, mask and mesh move with the frame. **Outline** lets you move individual vertices inside it. Pull the gold handle on an edge to create a quadratic Bézier curve. Select a vertex to add a point along the next edge, straighten that edge or delete the vertex. Each path supports up to 256 vertices.
@@ -31,8 +41,8 @@ Use **Save layout and scenes** before opening projects in another version. Older
 
 ## Make a scene react to music
 
-1. Choose **New scene** to keep a copy of the current look. Open **Audio** in the toolbar and press **Demo**. The studio loop plays at 120 BPM. The pulse indicator follows individual hits, and a tempo estimate appears after several consistent hits.
-2. Choose **Pulse Halo** or **Bass Terrain** under **Reactive visuals** to span the current scene. To change just one surface, close the audio panel and select the visual in **Media**.
+1. Choose **New scene** to keep a copy of the current look. Press **Demo** in the **Audio** panel. The studio loop plays at 120 BPM. The pulse indicator follows individual hits, and a tempo estimate appears after several consistent hits.
+2. Choose **Pulse Halo** or **Bass Terrain** under **Reactive visuals** to span the current scene. To change just one surface, select the surface and choose its visual in **Media**.
 3. Under **Surface reaction**, select a surface, a signal and an effect. Try **Bass → Zoom** on Center stage and **Highs → Hue** on the wings. **Amount** scales the effect. **Apply to all surfaces** copies these settings within the current scene. Zoom crops inside the existing corners.
 4. Choose **File** for a local audio loop, or **Mic** to request the browser's default audio input. Use **Stop** to release the input. Closing the panel keeps it active. Space pauses playback and analysis but keeps the microphone connected.
 
@@ -84,6 +94,7 @@ The default address is loopback. To serve on a trusted network, set `LUMAFORGE_B
 - `LumaForge.html` defines the editor markup and lists its local dependencies.
 - `css/` contains shared styles, the editor layout, and responsive rules.
 - `js/main.js` creates the project, media library, renderer and interface, then restores local media.
+- `js/panels.js` handles the side panels, resizable dividers, toolbar toggles and local workspace preferences.
 - `js/geometry.js` implements perspective transforms and surface bounds. `js/project.js` owns layout validation, storage and undo history.
 - `js/visuals.js` generates the built-in sources. `js/media.js` loads and caches imported files.
 - `js/audio.js` manages Web Audio inputs. `js/beat.js` analyzes levels and timing. `js/audio-panel.js` connects the controls, and `js/reactive.js` draws the spectrum-based visuals.
