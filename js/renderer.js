@@ -100,7 +100,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
               '" class="' +
               (project.selection().includes(a) ? 'sel' : '') +
               '" stroke="' +
-              (project.selection().includes(a) ? (a.locked ? '#bbbbcd' : '#60efd8') : '#b4b5db52') +
+              (project.selection().includes(a) ? (a.locked ? '#bbbbcd' : '#e7485e') : '#b4b5db52') +
               '"/>',
         )
         .join('');
@@ -135,14 +135,17 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
       const bright =
         l.bright * (1 + (effect === 'pulse' ? 0.32 : effect === 'glow' ? 0.75 : 0) * strength);
       const hue = l.hue + (effect === 'hue' ? 125 * strength : 0);
+      const saturation = l.saturation;
       const filter =
-        bright === 100 && hue === 0
+        bright === 100 && hue === 0 && saturation === 100
           ? 'none'
           : 'brightness(' +
             Number(bright.toFixed(1)) +
             '%) hue-rotate(' +
             Number(hue.toFixed(1)) +
-            'deg)';
+            'deg) saturate(' +
+            Number(saturation.toFixed(1)) +
+            '%)';
       for (const view of views)
         if (view.planes[i].style.filter !== filter) view.planes[i].style.filter = filter;
       ctx.clearRect(0, 0, c.width, c.height);

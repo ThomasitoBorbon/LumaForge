@@ -3,9 +3,13 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
   const { $, btn, el, icon, tell, closeDrawer } = LumaForge.dom;
   const { W, H, moved, valid, rect } = LumaForge.geometry;
   const { shape, look, clone } = LumaForge.project;
+  const { translate } = LumaForge.mapping;
   const { state, scene, surface, style, needed } = project;
   const { sourceOf, sourceName } = library;
   const { place, paint, syncVideo } = renderer;
+  let clipboard = null,
+    pasteOffset = 0,
+    layerCloseTimer = null;
   const { drawCues, switchTo, newScene, reveal } = LumaForge.createScenes(
     project,
     library,
@@ -28,6 +32,64 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
       drawCues();
     }
   }
+  function updateLayerSelection() {
+    $('layers').querySelectorAll('.layer').forEach((row, i) => {
+      row.classList.toggle('selected', i === state.selected);
+    });
+  }
+  function scheduleLayerDrawerClose(event) {
+    if (!$('app').matches('.drawer-left, .drawer-side')) return;
+    clearTimeout(layerCloseTimer);
+    if (event.pointerType === 'touch') {
+      layerCloseTimer = null;
+      closeDrawer();
+      return;
+    }
+    layerCloseTimer = setTimeout(() => {
+      layerCloseTimer = null;
+      closeDrawer();
+    }, 500);
+  }
+  function renameLayer(i, row, button) {
+    clearTimeout(layerCloseTimer);
+    layerCloseTimer = null;
+    const item = state.surfaces[i];
+    const input = el('input', 'layerRename');
+    input.type = 'text';
+    input.maxLength = 48;
+    input.value = item.name;
+    input.setAttribute('aria-label', 'Rename surface: ' + item.name);
+    row.insertBefore(input, button);
+    button.hidden = true;
+    let done = false;
+    function finish(save, focusButton = false) {
+      if (done) return;
+      done = true;
+      const name = input.value.trim();
+      if (save && name && name !== item.name) {
+        item.name = name;
+        commit();
+        return;
+      }
+      input.remove();
+      button.hidden = false;
+      if (focusButton) button.focus();
+    }
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        event.stopPropagation();
+        finish(true);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        finish(false, true);
+      }
+    });
+    input.addEventListener('blur', () => finish(true));
+    input.focus();
+    input.select();
+  }
   $('undo').onclick = () => {
     project.undo();
     refresh();
@@ -38,7 +100,8 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
   };
   function layers() {
     $('count').textContent = state.surfaces.length;
-    $('layers').replaceChildren();
+    $('layers').replaceChildren($('surfaceActions'));
+    $('pasteSurface').disabled = !clipboard?.length || state.surfaces.length >= 16;
     state.surfaces.forEach((s, i) => {
       const r = el(
         'div',
@@ -49,10 +112,16 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
         s.name,
         (event) => {
           selectSurface(i, event.shiftKey);
-          closeDrawer();
+          scheduleLayerDrawerClose(event);
         },
         s.glyph,
       );
+      n.title = s.name + ' · double-click to rename';
+      n.ondblclick = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        renameLayer(i, r, n);
+      };
       n.append(el('span', 'ellipsis', s.name));
       if (s.group) n.append(el('span', 'groupId', 'G' + s.group));
       r.append(
@@ -179,6 +248,7 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
       ['opacity', 'opaVal'],
       ['bright', 'briVal'],
       ['hue', 'hueVal'],
+      ['saturation', 'satVal'],
     ]) {
       let inp = $(k);
       inp.value = style()[k];
@@ -211,7 +281,7 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
   }
   function selectSurface(i, extend = false) {
     project.select(i, extend);
-    layers();
+    updateLayerSelection();
     inspector();
     place();
     save();
@@ -249,6 +319,158 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
     closeDrawer();
     $('layers').scrollTop = 0;
   }
+  function copySelection() {
+    const selected = project.selection();
+    clipboard = selected.map((item) => {
+      const index = state.surfaces.indexOf(item);
+      const surfaceCopy = clone(item);
+      delete surfaceCopy.group;
+      return {
+        surface: surfaceCopy,
+        looks: state.scenes.map((sc) => clone(sc.looks[index])),
+      };
+    });
+    pasteOffset = 0;
+    $('pasteSurface').disabled = !clipboard.length || state.surfaces.length >= 16;
+    tell('Copied ' + clipboard.length + (clipboard.length === 1 ? ' surface.' : ' surfaces.'));
+  }
+  function pasteSelection() {
+    if (!clipboard?.length) return;
+    const room = 16 - state.surfaces.length;
+    if (room < 1) {
+      tell('A project can contain up to 16 surfaces.');
+      return;
+    }
+    const batch = clipboard.slice(0, room);
+    const translated = translate(
+      batch.map((item) => item.surface.p),
+      pasteOffset + 36,
+      pasteOffset + 36,
+    );
+    const occupied = new Set(state.surfaces.map((item) => item.name));
+    function uniqueName(source) {
+      let index = 1,
+        suffix = ' copy',
+        name = source.slice(0, 48 - suffix.length) + suffix;
+      while (occupied.has(name)) {
+        suffix = ' copy ' + ++index;
+        name = source.slice(0, 48 - suffix.length) + suffix;
+      }
+      occupied.add(name);
+      return name;
+    }
+    const copies = batch.map((item, index) => {
+      const surfaceCopy = clone(item.surface);
+      surfaceCopy.p = translated[index];
+      surfaceCopy.home = clone(surfaceCopy.p);
+      surfaceCopy.name = uniqueName(surfaceCopy.name);
+      surfaceCopy.visible = true;
+      surfaceCopy.locked = false;
+      return surfaceCopy;
+    });
+    const insertAt = Math.max(...project.selection().map((item) => state.surfaces.indexOf(item))) + 1;
+    state.surfaces.splice(insertAt, 0, ...copies);
+    state.scenes.forEach((sc, sceneIndex) =>
+      sc.looks.splice(insertAt, 0, ...batch.map((item) => clone(item.looks[sceneIndex]))),
+    );
+    project.select(insertAt);
+    for (let index = 1; index < copies.length; index++) project.select(insertAt + index, true);
+    pasteOffset += 36;
+    const skipped = batch.length < clipboard.length;
+    commit();
+    closeDrawer();
+    tell(
+      'Pasted ' +
+        copies.length +
+        (copies.length === 1 ? ' surface' : ' surfaces') +
+        (skipped ? '. The project is full.' : '.'),
+    );
+  }
+  function transformSelection(edit, action) {
+    const selected = project.selection();
+    if (selected.some((item) => item.locked)) {
+      tell('Unlock every selected surface before ' + action + '.');
+      return;
+    }
+    const next = selected.map((item) => edit(item.p, item));
+    if (next.some((frame) => !valid(frame))) {
+      tell('Keep the selection inside the output frame while transforming it.');
+      return;
+    }
+    selected.forEach((item, index) => (item.p = next[index]));
+    commit();
+  }
+  function rotateSelection(degrees) {
+    const selected = project.selection();
+    const points = selected.flatMap((item) => item.p);
+    const center = [
+      (Math.min(...points.map((point) => point[0])) +
+        Math.max(...points.map((point) => point[0]))) /
+        2,
+      (Math.min(...points.map((point) => point[1])) +
+        Math.max(...points.map((point) => point[1]))) /
+        2,
+    ];
+    const angle = (degrees * Math.PI) / 180;
+    const cos = Math.cos(angle),
+      sin = Math.sin(angle);
+    transformSelection((frame) =>
+      frame.map(([x, y]) => {
+        const dx = x - center[0],
+          dy = y - center[1];
+        return [
+          Math.round((center[0] + dx * cos - dy * sin) * 100) / 100,
+          Math.round((center[1] + dx * sin + dy * cos) * 100) / 100,
+        ];
+      }),
+    'rotating');
+  }
+  function alignSelection(axis, edge) {
+    const selected = project.selection();
+    if (selected.length < 2) {
+      tell('Select at least two surfaces to align them.');
+      return;
+    }
+    const bounds = selected.map((item) => {
+      const xs = item.p.map((point) => point[0]),
+        ys = item.p.map((point) => point[1]);
+      return {
+        left: Math.min(...xs),
+        right: Math.max(...xs),
+        top: Math.min(...ys),
+        bottom: Math.max(...ys),
+        centerX: (Math.min(...xs) + Math.max(...xs)) / 2,
+        centerY: (Math.min(...ys) + Math.max(...ys)) / 2,
+      };
+    });
+    const start = axis === 'x' ? 0 : 1;
+    const first = axis === 'x' ? 'left' : 'top';
+    const last = axis === 'x' ? 'right' : 'bottom';
+    const center = axis === 'x' ? 'centerX' : 'centerY';
+    const target =
+      edge === 'start'
+        ? Math.min(...bounds.map((box) => box[first]))
+        : edge === 'end'
+          ? Math.max(...bounds.map((box) => box[last]))
+          : (Math.min(...bounds.map((box) => box[first])) +
+              Math.max(...bounds.map((box) => box[last]))) /
+            2;
+    transformSelection(
+      (frame, item) => {
+        const index = selected.indexOf(item);
+        const value = edge === 'start' ? bounds[index][first] : edge === 'end' ? bounds[index][last] : bounds[index][center];
+        const delta = target - value;
+        return frame.map((point) => {
+          const next = point.slice();
+          next[start] = Math.round((next[start] + delta) * 100) / 100;
+          return next;
+        });
+      },
+      'aligning',
+    );
+  }
+  $('copySurface').onclick = copySelection;
+  $('pasteSurface').onclick = pasteSelection;
   $('add').onclick = () => add();
   $('duplicate').onclick = () => add(true);
   $('delete').onclick = () => {
@@ -275,7 +497,7 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
       style()[k] = e.target.value;
       commit();
     };
-  for (let k of ['opacity', 'bright', 'hue']) {
+  for (let k of ['opacity', 'bright', 'hue', 'saturation']) {
     $(k).oninput = (e) => {
       style()[k] = Number(e.target.value);
       ranges();
@@ -299,6 +521,20 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
     closeDrawer();
   };
 
-  const editor = { add, commit, refresh, pins, assign, selectSurface, switchTo, newScene, reveal };
+  const editor = {
+    add,
+    commit,
+    refresh,
+    pins,
+    assign,
+    selectSurface,
+    switchTo,
+    newScene,
+    reveal,
+    copySelection,
+    pasteSelection,
+    rotateSelection,
+    alignSelection,
+  };
   return editor;
 };

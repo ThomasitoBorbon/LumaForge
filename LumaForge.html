@@ -74,16 +74,25 @@
         <div class="sectionHead">
           <h2>
             <button aria-controls="layers" aria-expanded="true">
-              <i data-i="down"></i>Surfaces <span class="count" id="count"></span>
+              <i data-i="down"></i><i data-i="surfaces"></i>Surfaces <span class="count" id="count"></span>
             </button>
           </h2>
-          <button id="add" class="icon" title="Add surface" data-i="plus"></button>
+          <button id="add" class="icon small" title="Add surface" data-i="plus"></button>
           <button class="mobile close icon" title="Close left panels" data-i="close"></button>
         </div>
-        <div id="layers" class="panelBody"></div>
+        <div id="layers" class="panelBody">
+          <div id="surfaceActions" class="surfaceActions">
+            <button class="outline" id="copySurface" title="Copy selected surfaces">
+              <i data-i="copy"></i>Copy
+            </button>
+            <button class="outline" id="pasteSurface" title="Paste copied surfaces">
+              <i data-i="paste"></i>Paste
+            </button>
+          </div>
+        </div>
         <div class="sectionHead">
           <h2>
-            <button aria-controls="library" aria-expanded="true"><i data-i="down"></i>Media</button>
+            <button aria-controls="library" aria-expanded="true"><i data-i="down"></i><i data-i="media"></i>Media</button>
           </h2>
           <button id="import" class="outline">
             <i data-i="upload"></i>
@@ -99,8 +108,8 @@
         </section>
         <div class="sectionHead">
           <h2>
-            <button aria-controls="audioPanel" aria-expanded="true">
-              <i data-i="down"></i>Audio
+            <button id="audioPanelToggle" aria-controls="audioPanel" aria-expanded="true">
+              <i data-i="down"></i><i data-i="audio"></i>Audio<span id="miniBpm" hidden></span>
             </button>
           </h2>
         </div>
@@ -238,30 +247,6 @@
             title="Snap to a 20 pixel grid (S)"
             data-i="magnet"
           ></button>
-          <i class="vline"></i>
-          <button
-            id="mapToggle"
-            aria-expanded="true"
-            aria-controls="mapPanel"
-            title="Mapping tools (M)"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 7 18 4 20 18 5 20Z M5 13 19 11M11 6 12 19" />
-            </svg>
-            <span>Map</span>
-          </button>
-          <button
-            id="audioToggle"
-            aria-expanded="true"
-            aria-controls="audioPanel"
-            title="Audio and beat detection"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 10v4m4-8v12m4-15v18m4-13v8m4-11v14m4-9v4" />
-            </svg>
-            <span>Audio</span>
-            <span id="miniBpm" hidden></span>
-          </button>
           <div class="grow"></div>
           <button id="minus" class="icon small" title="Zoom out" data-i="minus"></button>
           <button id="zoom" title="Fit canvas to view">Fit</button>
@@ -331,7 +316,7 @@
       <aside id="side" aria-label="Map and inspector">
         <div class="sectionHead">
           <h2>
-            <button aria-controls="mapPanel" aria-expanded="true"><i data-i="down"></i>Map</button>
+            <button id="mapPanelToggle" aria-controls="mapPanel" aria-expanded="true"><i data-i="down"></i><i data-i="map"></i>Map</button>
           </h2>
           <button class="mobile close icon" title="Close right panels" data-i="close"></button>
         </div>
@@ -346,10 +331,10 @@
               <i data-i="down"></i>
             </div>
             <div class="modes">
-              <button id="frameTool">Pins</button>
-              <button id="outlineTool">Outline</button>
-              <button id="meshTool">Mesh</button>
-              <button id="maskTool">Mask</button>
+              <button id="frameTool"><i data-i="pins"></i>Pins</button>
+              <button id="outlineTool"><i data-i="outline"></i>Outline</button>
+              <button id="meshTool"><i data-i="grid"></i>Mesh</button>
+              <button id="maskTool"><i data-i="mask"></i>Mask</button>
             </div>
             <p id="mapHint"></p>
             <div id="meshControls" hidden>
@@ -405,11 +390,36 @@
             </div>
             <p>Shift-click surfaces to select several. Drag inside to move them together.</p>
           </div>
+          <div class="part mapPart transformPart">
+            <div class="row">
+              <h3>Transform selection</h3>
+              <span id="transformCount" class="count"></span>
+            </div>
+            <div class="row rotateControls">
+              <button class="outline" id="rotateLeft" title="Rotate selection 15 degrees counterclockwise">
+                <i data-i="rotateLeft"></i>
+                −15°
+              </button>
+              <button class="outline" id="rotateRight" title="Rotate selection 15 degrees clockwise">
+                <i data-i="rotateRight"></i>
+                +15°
+              </button>
+            </div>
+            <div class="alignGrid" aria-label="Align selected surfaces">
+              <button class="outline" id="alignLeft" title="Align left edges" data-i="alignLeft"></button>
+              <button class="outline" id="alignCenterX" title="Align horizontal centers" data-i="alignCenterX"></button>
+              <button class="outline" id="alignRight" title="Align right edges" data-i="alignRight"></button>
+              <button class="outline" id="alignTop" title="Align top edges" data-i="alignTop"></button>
+              <button class="outline" id="alignCenterY" title="Align vertical centers" data-i="alignCenterY"></button>
+              <button class="outline" id="alignBottom" title="Align bottom edges" data-i="alignBottom"></button>
+            </div>
+            <small class="muted">Align uses the bounds of the selected surfaces.</small>
+          </div>
         </section>
         <div class="sectionHead">
           <h2>
             <button aria-controls="inspectorPanel" aria-expanded="true">
-              <i data-i="down"></i>Inspector
+              <i data-i="down"></i><i data-i="inspector"></i>Inspector
             </button>
           </h2>
           <button
@@ -480,6 +490,13 @@
                 <output for="hue" id="hueVal"></output>
               </div>
               <input id="hue" type="range" min="-180" max="180" />
+            </div>
+            <div class="prop">
+              <div class="row">
+                <label class="fieldname" for="saturation">Saturation</label>
+                <output for="saturation" id="satVal"></output>
+              </div>
+              <input id="saturation" type="range" min="0" max="200" />
             </div>
             <div class="row inline">
               <label class="fieldname" for="blend">Blend mode</label>

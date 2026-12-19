@@ -1,16 +1,19 @@
 :root {
   color-scheme: dark;
-  --bg: #101114;
-  --surface: #17181c;
-  --low: #111216;
-  --input: #222429;
-  --line: #2c2e34;
-  --edge: #393c43;
-  --accent: #60efd8;
-  --active: #183331;
-  --dim: #a1a5b0;
-  --light: #e9ebf0;
-  --danger: #ff828c;
+  --bg: #111214;
+  --surface: #191a1e;
+  --low: #131417;
+  --input: #222327;
+  --line: #2c2d31;
+  --edge: #3b3c41;
+  --accent: #e7485e;
+  --accent-hover: #f05c70;
+  --action: #a83a4b;
+  --action-hover: #bf4355;
+  --active: #321c22;
+  --dim: #a4a3a6;
+  --light: #f0eff0;
+  --danger: #f27a87;
   --l: clamp(220px, 17.3vw, 278px);
   --r: clamp(254px, 19vw, 306px);
   --pad: 18px;
@@ -22,7 +25,7 @@
     Arial,
     sans-serif;
   color: var(--light);
-  background: #0a0a0e;
+  background: #0d0e10;
 }
 * {
   box-sizing: border-box;
@@ -54,7 +57,7 @@ select {
 }
 button {
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   display: inline-flex;
   align-items: center;
@@ -87,14 +90,14 @@ input:focus-visible,
   outline-offset: 2px;
 }
 button.primary {
-  background: var(--accent);
-  color: #062823;
+  background: var(--action);
+  color: #fff8f8;
   font-weight: 650;
   padding-inline: 15px;
 }
 button.primary:hover:not(:disabled) {
-  background: #90ffed;
-  color: #071c1b;
+  background: var(--action-hover);
+  color: white;
 }
 button.outline {
   border: 1px solid var(--edge);

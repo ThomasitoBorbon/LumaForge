@@ -22,17 +22,19 @@ The browser remembers panel sizes and visibility when local storage is available
 
 ## Map a surface
 
-1. Select **Center stage** in the sample project. Drag its corners to align the image, or drag inside to move it. Use the arrow keys for fine adjustments. Hold Shift for ten-pixel steps.
+1. Select **Center stage** in the sample project. Double-click a surface name in **Surfaces** to rename it. Drag its corners to align the image, or drag inside to move it. Use the arrow keys for fine adjustments. Hold Shift for ten-pixel steps.
 2. Pick a visual under **Media**, or choose **Import** for a local image or video. Video playback is muted and depends on browser codec support.
 3. Use **New scene** to copy a scene, then change the media. Geometry, visibility, and locks are shared across scenes. Media and appearance are saved per scene.
 4. For a single flat screen, choose **New blank project** from the project menu. It opens with a calibration grid.
 
+Select one or more surfaces and use the **Copy** and **Paste** buttons in the **Surfaces** panel, or press **Ctrl+C** and **Ctrl+V**. On macOS, use **⌘C** and **⌘V**. Pasted surfaces keep their scene-specific media and appearance and are offset slightly so they are easy to find.
+
 ## Shape a projection
 
-Use **Map** to edit the selected surface across all scenes. The **Map** toolbar button and **M** shortcut toggle the panel. Keep **Inspector** open alongside it to adjust the surface's appearance.
+Use the **Map** panel to edit the selected surface across all scenes. Press **M** to collapse or expand it. Keep **Inspector** open alongside it to adjust the surface's appearance, including saturation. Under **Transform selection**, rotate in 15° steps or align multiple selected surfaces by their left, center or right edges and top, middle or bottom edges. Alignment targets the bounds of the selection.
 
 - **Draw polygon** creates a new surface. Click at least three points, then click the first point again or press **Enter**. Use Backspace to remove the last point or Esc to cancel. The new surface starts with a test grid. Choose a source under Media.
-- **Pins** adjusts perspective. Each surface keeps a four-corner frame. The outline, mask and mesh move with the frame. **Outline** lets you move individual vertices inside it. Pull the gold handle on an edge to create a quadratic Bézier curve. Select a vertex to add a point along the next edge, straighten that edge or delete the vertex. Each path supports up to 256 vertices.
+- **Pins** adjusts perspective. Each surface keeps a four-corner frame. The outline, mask and mesh move with the frame. **Outline** lets you move individual vertices inside it. Pull a handle on an edge to create a quadratic Bézier curve. Select a vertex to add a point along the next edge, straighten that edge or delete the vertex. Each path supports up to 256 vertices.
 - **Mesh** divides the frame into 2 × 2, 3 × 3, 4 × 4 or 6 × 6 cells. Move interior points to warp the image. Boundary points slide along the frame. Use Pins to move the corners. The editor rejects folds. Changing the grid size resets the mesh. Undo restores the previous grid.
 - **Mask → Draw mask** cuts a hole in the surface. Use **Invert mask** to keep the inside and hide the outside. **Feather** softens the edge. Each surface has one editable mask. Redrawing replaces it. The mask stays in place while the image warps underneath.
 - Shift-click surfaces or check their names under **Move together**. Drag inside the selection or use the arrow keys to move everything by the same amount. A locked member prevents the move. **Group** saves the selection as a group in the layout. **Ungroup** separates the members. Pins, appearance and media still target one surface at a time.
@@ -73,6 +75,8 @@ Layouts and media use local browser storage when available. Storage can vary by 
 | Recall scene | 1–9 |
 | Play or pause | Space |
 | Edit or pan | V or H |
+| Copy or paste surfaces | ⌘C or ⌘V |
+| Delete selected surface | Delete |
 | Mapping tools | M |
 | Finish or cancel drawing | Enter or Esc |
 | Toggle grid or snapping | G or S |
@@ -94,7 +98,7 @@ The default address is loopback. To serve on a trusted network, set `LUMAFORGE_B
 - `LumaForge.html` defines the editor markup and lists its local dependencies.
 - `css/` contains shared styles, the editor layout, and responsive rules.
 - `js/main.js` creates the project, media library, renderer and interface, then restores local media.
-- `js/panels.js` handles the side panels, resizable dividers, toolbar toggles and local workspace preferences.
+- `js/panels.js` handles the side panels, resizable dividers, workspace controls and local preferences.
 - `js/geometry.js` implements perspective transforms and surface bounds. `js/project.js` owns layout validation, storage and undo history.
 - `js/visuals.js` generates the built-in sources. `js/media.js` loads and caches imported files.
 - `js/audio.js` manages Web Audio inputs. `js/beat.js` analyzes levels and timing. `js/audio-panel.js` connects the controls, and `js/reactive.js` draws the spectrum-based visuals.

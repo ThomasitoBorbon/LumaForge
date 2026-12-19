@@ -1,19 +1,5 @@
-#audioToggle {
-  border: 1px solid var(--edge);
-  gap: 7px;
-  color: #dadde5;
-  padding-inline: 10px;
-  font-weight: 550;
-}
-#audioToggle svg {
+#audioPanelToggle.active > svg:not(.chev) {
   color: var(--accent);
-}
-#audioToggle.on {
-  color: var(--accent);
-  border-color: #287064;
-}
-#audioToggle.active svg {
-  filter: drop-shadow(0 0 5px #52ffcd70);
 }
 #miniBpm {
   font-size: 0.88rem;
@@ -81,12 +67,12 @@
   height: 9px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 10px #53f9d9;
+  box-shadow: 0 0 7px #e7485e55;
   opacity: 0.2;
   margin-right: 4px;
 }
 #confidence {
-  color: var(--accent);
+  color: var(--dim);
   font-size: 0.86rem;
 }
 #frequencyPlot {
@@ -148,22 +134,13 @@
     height: 43px;
   }
 }
-@media (max-width: 610px), (min-width: 951px) and (max-width: 1060px) {
-  #audioToggle {
-    padding: 0;
-    width: 31px;
-  }
-  #audioToggle span {
-    display: none;
-  }
-}
 @media (max-width: 375px) {
   .toolbar #pan {
     display: none;
   }
 }
 
-#audioToggle.recording svg {
+#audioPanelToggle.recording > svg:not(.chev) {
   color: var(--danger);
   filter: none;
 }

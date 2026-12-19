@@ -20,6 +20,7 @@ LumaForge.project = (() => {
     opacity: 100,
     bright: 100,
     hue: 0,
+    saturation: 100,
     blend: 'normal',
     reaction: defaultReaction(),
   });
@@ -103,8 +104,9 @@ LumaForge.project = (() => {
       if (!str(sc.name) || !Array.isArray(sc.looks) || sc.looks.length !== x.surfaces.length)
         throw Error();
       for (const l of sc.looks) {
-        // Version 1 layouts predate audio. Audio is always off on launch.
+        // Older Version 1 layouts predate audio and saturation.
         if (l.reaction === undefined) l.reaction = defaultReaction();
+        if (l.saturation === undefined) l.saturation = 100;
         const { band, effect, amount } = l.reaction;
         if (
           !['beat', 'bass', 'mid', 'high', 'level'].includes(band) ||
@@ -117,12 +119,14 @@ LumaForge.project = (() => {
         if (
           !str(l.src) ||
           !['span', 'fill'].includes(l.fit) ||
-          ![l.opacity, l.bright, l.hue].every(Number.isFinite) ||
+          ![l.opacity, l.bright, l.hue, l.saturation].every(Number.isFinite) ||
           l.opacity < 0 ||
           l.opacity > 100 ||
           l.bright < 0 ||
           l.bright > 200 ||
           Math.abs(l.hue) > 180 ||
+          l.saturation < 0 ||
+          l.saturation > 200 ||
           !['normal', 'lighten', 'screen', 'multiply', 'overlay', 'difference'].includes(l.blend)
         )
           throw Error();

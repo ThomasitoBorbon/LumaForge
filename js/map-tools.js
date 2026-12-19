@@ -5,7 +5,7 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
   const { unit, frame, inside, bound, middle, flatten, polygon, grid, validPath, validMesh } =
     LumaForge.mapping;
   const { state, surface, selection } = project;
-  const { commit, selectSurface } = editor;
+  const { commit, selectSurface, rotateSelection, alignSelection } = editor;
   const panel = $('mapPanel'),
     area = $('workspace'),
     guide = $('mapGuide');
@@ -51,10 +51,10 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
     if (mode !== 'mesh' && (!pts || index >= pts.length)) index = 0;
     const tips = {
       frame: 'Drag the four pins for perspective. Drag inside to move the selection.',
-      outline: 'Drag a vertex to reshape. Pull a gold handle to bend its edge.',
+      outline: 'Drag a vertex to reshape. Pull a handle to bend its edge.',
       mesh: 'Drag a grid point to warp the image. Changing grid size resets the mesh.',
       mask: s.mask
-        ? 'Gold handles bend the edges. Invert keeps only the area inside.'
+        ? 'Handles bend the edges. Invert keeps only the area inside.'
         : 'Draw a closed shape to block part of this surface.',
     };
     $('mapHint').textContent = draft
@@ -79,6 +79,18 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
     $('splitEdge').disabled = !pts || pts.length >= 256;
     const list = selection();
     $('selectedCount').textContent = list.length;
+    $('transformCount').textContent = list.length;
+    const locked = list.some((item) => item.locked);
+    $('rotateLeft').disabled = $('rotateRight').disabled = locked;
+    for (const id of [
+      'alignLeft',
+      'alignCenterX',
+      'alignRight',
+      'alignTop',
+      'alignCenterY',
+      'alignBottom',
+    ])
+      $(id).disabled = locked || list.length < 2;
     $('makeGroup').disabled =
       list.length < 2 || (!!s.group && list.every((v) => v.group === s.group));
     $('breakGroup').disabled = !list.some((v) => v.group);
@@ -304,7 +316,7 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
     if (draft) {
       if (k === 'escape') $('cancelDraw').click();
       if (k === 'enter' && !e.repeat) $('finishDraw').click();
-      if (k === 'backspace' || k === 'delete' || (k === 'z' && (e.ctrlKey || e.metaKey)))
+      if (k === 'backspace' || (k === 'z' && (e.ctrlKey || e.metaKey)))
         $('backPoint').click();
       if (k === 'b' && !e.repeat) $('black').click();
       e.preventDefault();
@@ -312,15 +324,21 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return false;
     if (k === 'm' && !e.repeat) {
-      $('mapToggle').click();
+      $('mapPanelToggle').click();
       return true;
     }
-    if (!panel.hidden && mode !== 'frame' && k === 'delete') {
-      if (!$('pathControls').hidden) $('dropPoint').click();
+    if (
+      !panel.hidden &&
+      mode !== 'frame' &&
+      k === 'backspace' &&
+      !$('pathControls').hidden
+    ) {
+      if (!e.repeat) $('dropPoint').click();
+      e.preventDefault();
       return true;
     }
     if (!panel.hidden && k === 'escape' && panel.getClientRects().length) {
-      $('mapToggle').click();
+      $('mapPanelToggle').click();
       return true;
     }
     if (k === 'escape' && mode !== 'frame') {
@@ -330,6 +348,17 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
     return false;
   }
   $('mapTarget').onchange = (e) => selectSurface(Number(e.target.value));
+  $('rotateLeft').onclick = () => rotateSelection(-15);
+  $('rotateRight').onclick = () => rotateSelection(15);
+  for (const [id, axis, edge] of [
+    ['alignLeft', 'x', 'start'],
+    ['alignCenterX', 'x', 'center'],
+    ['alignRight', 'x', 'end'],
+    ['alignTop', 'y', 'start'],
+    ['alignCenterY', 'y', 'center'],
+    ['alignBottom', 'y', 'end'],
+  ])
+    $(id).onclick = () => alignSelection(axis, edge);
   for (const name of ['frame', 'outline', 'mesh', 'mask'])
     $(name + 'Tool').onclick = () => {
       api.pointer();

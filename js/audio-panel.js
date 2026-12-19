@@ -3,13 +3,13 @@ LumaForge.bindAudioPanel = function bindAudioPanel(project, editor, library, ren
   const { $, btn, el, tell, closeDrawer } = LumaForge.dom;
   const { state, scene, style } = project;
   const { commit, selectSurface } = editor;
-  const toggle = $('audioToggle');
+  const toggle = $('audioPanelToggle');
   const canvas = $('frequencyPlot'),
     plot = canvas.getContext('2d');
   const colors = plot.createLinearGradient(0, 0, canvas.width, 0);
-  colors.addColorStop(0, '#60efd8');
-  colors.addColorStop(0.5, '#62adff');
-  colors.addColorStop(1, '#df84ff');
+  colors.addColorStop(0, '#8d3442');
+  colors.addColorStop(0.5, '#c4475a');
+  colors.addColorStop(1, '#e89aa5');
   function panelChanged(open) {
     if (open) {
       sync();

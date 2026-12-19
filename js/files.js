@@ -27,13 +27,15 @@ LumaForge.bindFiles = function bindFiles(project, library, editor) {
   function help() {
     promptBox(
       'Using LumaForge',
-      'Select a surface, then choose a visual in Media. Drag any corner to line it up. Geometry is shared across scenes. Use New scene to copy a look and change its media.',
+      'Select a surface, then choose a visual in Media. Drag any corner to line it up. Shift-click to select several surfaces. Use Map to rotate or align the selection.',
       'Got it',
     );
     for (const [a, b] of [
       ['Switch scenes', '1 – 9'],
       ['Play or pause', 'Space'],
       ['Edit or pan', 'V / H'],
+      ['Copy or paste surfaces', modKey + 'C / ' + modKey + 'V'],
+      ['Delete selected surface', 'Delete'],
       ['Mapping tools', 'M'],
       ['Select multiple surfaces', 'Shift + click'],
       ['Finish or cancel drawing', 'Enter / Esc'],

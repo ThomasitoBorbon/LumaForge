@@ -146,9 +146,34 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
       $('menu').hidden = true;
       return;
     }
-    if (e.target.matches('input,select,textarea')) return;
+    if (
+      e.target.matches(
+        'input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),select,textarea,[contenteditable="true"]',
+      )
+    )
+      return;
+    if (
+      k === 'delete' &&
+      !e.repeat &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      !document.body.classList.contains('preview')
+    ) {
+      e.preventDefault();
+      $('delete').click();
+      return;
+    }
     if (tools.key(e, k)) return;
     if (e.ctrlKey || e.metaKey) {
+      if (k === 'c' || k === 'v') {
+        e.preventDefault();
+        if (!e.repeat) {
+          if (k === 'c') editor.copySelection();
+          else editor.pasteSelection();
+        }
+        return;
+      }
       if (k === 'z' || k === 'y') {
         e.preventDefault();
         $(e.shiftKey || k === 'y' ? 'redo' : 'undo').click();
@@ -207,7 +232,6 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
       if (k === 's') $('snap').click();
       if (k === 'v' || k === 'h') tool(k === 'h');
       if (k === '?') help();
-      if (k === 'delete') $('delete').click();
     }
   };
 };

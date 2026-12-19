@@ -128,6 +128,24 @@ aside {
   justify-content: flex-start;
   gap: 7px;
 }
+.sectionHead h2 button > svg:not(.chev) {
+  width: 16px;
+  height: 16px;
+  color: #a09da1;
+}
+.sectionHead h2 button[aria-expanded='false'] > svg:not(.chev) {
+  color: #77757a;
+}
+.sectionHead h2 button:hover > svg:not(.chev),
+.sectionHead h2 button:focus-visible > svg:not(.chev) {
+  color: var(--accent);
+}
+.sectionHead #audioPanelToggle {
+  gap: 8px;
+}
+#audioPanelToggle #miniBpm {
+  margin-left: auto;
+}
 .sectionHead .chev {
   color: var(--dim);
   stroke-width: 2.2;
@@ -187,6 +205,22 @@ aside {
 #layers {
   padding: 6px 10px 3px;
 }
+.surfaceActions {
+  display: flex;
+  gap: 7px;
+  padding: 0 3px 8px;
+}
+.surfaceActions button {
+  flex: 1;
+  height: 29px;
+  gap: 5px;
+  padding: 0 5px;
+  font-size: 0.88rem;
+}
+.surfaceActions svg {
+  width: 15px;
+  height: 15px;
+}
 .layer {
   display: flex;
   align-items: center;
@@ -211,6 +245,15 @@ aside {
   padding: 0 7px;
   height: 100%;
 }
+.layer input.layerRename {
+  flex: 1;
+  height: 30px;
+  padding: 0 7px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--input);
+  user-select: text;
+}
 .layer button.name:hover {
   background: none;
   color: inherit;
@@ -228,7 +271,7 @@ aside {
   opacity: 1;
 }
 .layer.selected .icon {
-  color: #8ebcb6;
+  color: #c76c79;
 }
 .layer button.name svg {
   width: 18px;
@@ -292,7 +335,7 @@ aside {
 }
 .tile .check {
   background: var(--accent);
-  color: #083230;
+  color: #fff8f8;
   border-radius: 50%;
   width: 16px;
   height: 16px;
@@ -370,10 +413,10 @@ main {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle, #383a42 1px, transparent 1.25px);
+  background-image: radial-gradient(circle, #333438 1px, transparent 1.25px);
   background-position: center;
   background-size: 20px 20px;
-  opacity: 0.7;
+  opacity: 0.45;
 }
 #workspace.nodots:before {
   display: none;
@@ -443,17 +486,17 @@ main {
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  background: #f4ffff;
+  background: #f3f1f2;
   border: 2px solid var(--accent);
   box-shadow:
-    0 0 0 1px #0a3539,
-    0 1px 7px #041719;
+    0 0 0 1px #361d22,
+    0 1px 5px #080809;
 }
 .knob:hover:before,
 .knob:focus-visible:before,
 .knob.dragging:before {
   background: var(--accent);
-  box-shadow: 0 0 0 5px #5ef8e33d;
+  box-shadow: 0 0 0 4px #e7485e30;
 }
 .knob:focus-visible {
   outline: none;
@@ -546,7 +589,7 @@ main {
   color: #afb2be;
 }
 .chosen .num {
-  background: #204540;
+  background: #382127;
   color: var(--accent);
 }
 .newCue .thumb {
