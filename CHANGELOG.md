@@ -1,6 +1,6 @@
 # LumaForge changelog
 
-## Unreleased
+## [v0.6.0](https://github.com/ThomasitoBorbon/LumaForge/tree/v0.6.0) — Mapping and SVG import
 
 - Numeric width, height, proportional scale and absolute rotation for selected surfaces and groups.
 - Snapping to visible surfaces and output guides, with a 20 px grid fallback and cyan alignment guides.
@@ -9,7 +9,15 @@
 - Fit and Cover media mapping, SVG proportion fixes and Shift-drag corner scaling.
 - Regression coverage for transforms, snapping, SVG imports, multiple masks and browser controls.
 
-Download a snapshot, extract the ZIP and open `LumaForge.html` in a desktop browser. Keep each version in its own folder. To compare versions, try the same sample scene in each one. Export a backup before using an older build with an existing layout. Early versions can display the full frame when they encounter newer masks.
+**Compatibility.** Existing layouts retain their saved mapping and single masks. Before switching versions, export a backup with **Save layout and scenes**. Earlier builds may reject Fit or Cover or ignore multiple masks. Preview the layout before enabling the projector.
+
+## [v0.5.0](https://github.com/ThomasitoBorbon/LumaForge/tree/v0.5.0) — Surface controls
+
+Adjust saturation, align selected surfaces and rename surfaces.
+
+## [v0.4.5](https://github.com/ThomasitoBorbon/LumaForge/tree/v0.4.5) — Interface refinements
+
+Updated editor controls.
 
 ## v0.4.0 — Advanced mapping
 
