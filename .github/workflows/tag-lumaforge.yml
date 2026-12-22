@@ -1,0 +1,30 @@
+name: Tag LumaForge versions through v0.6.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tag-lumaforge.yml']
+permissions:
+  contents: write
+jobs:
+  tag:
+    if: github.repository == 'ThomasitoBorbon/LumaForge' && github.event.before == '179f9e4a84b7301be85c185b1a52e46980e17222'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Publish the three verified versions together
+        shell: bash
+        run: |
+          set -euo pipefail
+          restore_tag() {
+            local object
+            object=$(echo "$3" | base64 -d | git mktag)
+            git update-ref "refs/tags/$1" "$object" ""
+            test "$(git rev-list -1 "$1")" = "$2"
+          }
+          restore_tag v0.4.5 262286fc20928a18a0fb97d52bc79388c6acbc1c b2JqZWN0IDI2MjI4NmZjMjA5MjhhMThhMGZiOTdkNTJiYzc5Mzg4YzZhY2JjMWMKdHlwZSBjb21taXQKdGFnIHYwLjQuNQp0YWdnZXIgVGhvbWFzIEJvcmJvbiA8dGhvbWFzaXRvYm9yYm9uMTJAZ21haWwuY29tPiAxNzk3NjUwODkwIC0wNzAwCgpWZXJzaW9uIDAuNC41Cg==
+          restore_tag v0.5.0 15b111812bc4efe09abf5adfd765f1e239d40b73 b2JqZWN0IDE1YjExMTgxMmJjNGVmZTA5YWJmNWFkZmQ3NjVmMWUyMzlkNDBiNzMKdHlwZSBjb21taXQKdGFnIHYwLjUuMAp0YWdnZXIgVGhvbWFzIEJvcmJvbiA8dGhvbWFzaXRvYm9yYm9uMTJAZ21haWwuY29tPiAxNzk3NjY4MDc5IC0wNzAwCgpWZXJzaW9uIDAuNS4wCg==
+          git tag v0.6.0 179f9e4a84b7301be85c185b1a52e46980e17222
+          git push --atomic origin refs/tags/v0.4.5 refs/tags/v0.5.0 refs/tags/v0.6.0
