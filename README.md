@@ -2,13 +2,13 @@
 
 LumaForge is a browser-based projection mapping editor. Fit images, video, or generated visuals to four-corner frames and custom outlines and switch scenes without moving the mapping. The editor and projector output run on the same computer.
 
-## Open on a Mac
+## Quick start
 
-1. On GitHub, choose **Code → Download ZIP**.
-2. Extract the ZIP in Finder. Keep the extracted folder together. The HTML file loads its styles and scripts from the adjacent `css` and `js` folders.
-3. Double-click `LumaForge.html`. If it opens in an editor, use **Open With** and choose Safari, Chrome, or Firefox.
+1. Download the project from GitHub using **Code → Download ZIP**.
+2. Extract the archive. Keep `LumaForge.html` alongside the `css` and `js` folders.
+3. Open `LumaForge.html` in a desktop browser with JavaScript enabled. The sample project opens on first launch.
 
-The app runs offline with JavaScript enabled. No installation, Terminal commands, or internet connection are required after downloading. The same folder works in a desktop browser on Windows or Linux.
+LumaForge runs offline after download. No installation or local server is required.
 
 ## Arrange the workspace
 
@@ -36,7 +36,7 @@ Choose **Inspector → Mapping** to control how the source fits the selected sur
 
 Fit and Cover apply before perspective pins, mesh edits, and masks. **Fit to output** changes the surface to the full 16:9 output and keeps Fit or Cover selected. Existing projects keep their saved mapping. To correct a stretched SVG in a saved scene, select its surface and choose **Fit**.
 
-Select one or more surfaces and use the **Copy** and **Paste** buttons in the **Surfaces** panel, or press **Ctrl+C** and **Ctrl+V**. On macOS, use **⌘C** and **⌘V**. Pasted surfaces keep their scene-specific media and appearance and are offset slightly so they are easy to find.
+Select one or more surfaces and use the **Copy** and **Paste** buttons in the **Surfaces** panel. Pasted surfaces keep their scene-specific media and appearance and are offset slightly so they are easy to find.
 
 ## Shape a projection
 
@@ -81,22 +81,24 @@ Layouts and media use local browser storage when available. Storage can vary by 
 
 ## Keyboard controls
 
+For shortcuts marked **Mod**, use your usual shortcut key (Ctrl or Command).
+
 | Action | Keys |
 | --- | --- |
 | Recall scene | 1–9 |
 | Play or pause | Space |
 | Edit or pan | V or H |
-| Copy or paste surfaces | ⌘C or ⌘V |
+| Copy or paste surfaces | Mod+C or Mod+V |
 | Delete selected surface | Delete |
 | Mapping tools | M |
 | Finish or cancel drawing | Enter or Esc |
 | Toggle grid or snapping | G or S |
 | Preview or exit | F or Esc |
 | Blackout or restore output | B |
-| Undo or redo | ⌘Z or ⇧⌘Z |
-| Save or open layout | ⌘S or ⌘O |
+| Undo or redo | Mod+Z or Mod+Shift+Z |
+| Save or open layout | Mod+S or Mod+O |
 
-Use Ctrl in place of ⌘ on Windows and Linux. The project menu also provides file controls when the browser reserves a shortcut.
+The project menu also provides file controls when the browser reserves a shortcut.
 
 ## Optional Docker Compose server
 
@@ -121,6 +123,6 @@ Deferred scripts run in document order and register their interfaces on `LumaFor
 
 ### Checks
 
-With Node.js 20 or later, run `node --test` from the repository root. The tests cover asset references, SVG imports, media proportions, numeric transforms, snapping, perspective mapping, layout validation, storage, undo history, masks, meshes, grouping, tempo estimation, audio cleanup and legacy projects. Browser integration checks run automatically when Chrome or Edge is found in a standard Windows installation; on other systems, set `LUMAFORGE_BROWSER` to the browser executable. They cover the actual controls, SVG picker, mask pixels and undo. Results and a screenshot are saved under `.local/`. Node.js is only needed for the tests.
+With Node.js 20 or later, run `node --test` from the repository root. The tests cover asset references, SVG imports, media proportions, numeric transforms, snapping, perspective mapping, layout validation, storage, undo history, masks, meshes, grouping, tempo estimation, audio cleanup and legacy projects. Browser integration checks run when the test runner detects a compatible browser. To specify one, set `LUMAFORGE_BROWSER` to the path of the Chrome or Edge executable. They cover the actual controls, SVG picker, mask pixels and undo. Results and a screenshot are saved under `.local/`. Node.js is only needed for the tests.
 
 For a browser check, open the extracted folder's HTML file, move a corner and switch scenes. The corner should stay in place. Try undo and redo, then open the output window and verify that blackout affects only the output.
