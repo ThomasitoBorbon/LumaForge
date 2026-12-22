@@ -15,16 +15,19 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
     drag = null,
     index = 0,
     control = false,
-    current = null;
+    current = null,
+    maskIndex = 0;
+  const masks = () => LumaForge.mapping.masksOf(surface());
+  const activeMask = () => masks()[maskIndex];
   const enabled = () => !panel.hidden && surface().visible && !surface().locked;
-  const path = () => (mode === 'outline' ? surface().outline || unit() : surface().mask?.points);
+  const path = () => (mode === 'outline' ? surface().outline || unit() : activeMask()?.points);
   const mesh = () => surface().mesh || { n: 3, points: grid(3) };
   function setPath(points) {
     if (!validPath(points)) {
       tell('Keep at least three distinct points around an area.');
       return false;
     }
-    if (mode === 'mask') surface().mask.points = points;
+    if (mode === 'mask') activeMask().points = points;
     else surface().outline = points;
     return true;
   }
@@ -35,6 +38,7 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
       index = 0;
       control = false;
       current = s;
+      maskIndex = 0;
     }
     $('drawBar').hidden = !draft;
     if (panel.hidden) return;
@@ -47,13 +51,14 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
       button.setAttribute('aria-pressed', String(name === mode));
       button.disabled = !enabled();
     }
+    maskIndex = Math.max(0, Math.min(maskIndex, masks().length - 1));
     const pts = path();
     if (mode !== 'mesh' && (!pts || index >= pts.length)) index = 0;
     const tips = {
-      frame: 'Drag the four pins for perspective. Drag inside to move the selection.',
+      frame: 'Drag a pin to warp. Shift-drag a pin to scale from the center. Drag inside to move.',
       outline: 'Drag a vertex to reshape. Pull a handle to bend its edge.',
       mesh: 'Drag a grid point to warp the image. Changing grid size resets the mesh.',
-      mask: s.mask
+      mask: activeMask()
         ? 'Handles bend the edges. Invert keeps only the area inside.'
         : 'Draw a closed shape to block part of this surface.',
     };
@@ -66,10 +71,14 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
     $('meshSize').value = mesh().n;
     $('resetMesh').disabled = !s.mesh;
     $('maskControls').hidden = !enabled() || mode !== 'mask';
-    $('maskSettings').hidden = !s.mask;
-    $('drawMask').textContent = s.mask ? 'Redraw mask' : 'Draw mask';
-    $('invertMask').checked = !!s.mask?.invert;
-    $('feather').value = s.mask?.feather || 0;
+    $('maskSelect').replaceChildren(...masks().map((_, i) => new Option('Mask ' + (i + 1), i)));
+    $('maskSelect').value = maskIndex;
+    $('maskSelect').disabled = !masks().length;
+    $('addMask').disabled = masks().length >= LumaForge.mapping.maxMasks;
+    $('maskSettings').hidden = !activeMask();
+    $('drawMask').textContent = activeMask() ? 'Redraw mask' : 'Draw mask';
+    $('invertMask').checked = !!activeMask()?.invert;
+    $('feather').value = activeMask()?.feather || 0;
     featherLabel();
     $('pathControls').hidden = !enabled() || !(mode === 'outline' || (mode === 'mask' && pts));
     $('clearOutline').hidden = mode !== 'outline';
@@ -82,6 +91,11 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
     $('transformCount').textContent = list.length;
     const locked = list.some((item) => item.locked);
     $('rotateLeft').disabled = $('rotateRight').disabled = locked;
+    const box = LumaForge.geometry.selectionBox(list.map((v) => v.p));
+    for (const [id, value] of [['transformWidth', box.width], ['transformHeight', box.height], ['transformRotation', box.angle], ['transformScale', 100]]) {
+      $(id).disabled = locked;
+      $(id).value = Number(value.toFixed(3));
+    }
     for (const id of [
       'alignLeft',
       'alignCenterX',
@@ -195,9 +209,10 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
   function exit() {
     if (!panel.hidden) choose('frame');
   }
-  function start(mask) {
+  function start(mask, append = false) {
+    if (mask && (!enabled() || (append && masks().length >= LumaForge.mapping.maxMasks))) return;
     api.pointer();
-    draft = { mask, points: [] };
+    draft = { mask, append, points: [] };
     hover = null;
     closeDrawer();
     sync();
@@ -206,17 +221,18 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
   }
   function finish() {
     if (!draft || draft.points.length < 3) return;
-    const { points, mask } = draft;
+    const { points, mask, append } = draft;
     if (mask) {
       if (!validPath(points)) {
         tell('Draw a mask with an area.');
         return;
       }
-      surface().mask = {
-        points,
-        invert: surface().mask?.invert || false,
-        feather: surface().mask?.feather || 0,
-      };
+      const list = LumaForge.project.clone(masks());
+      const value = { points, invert: append ? false : activeMask()?.invert || false, feather: append ? 0 : activeMask()?.feather || 0 };
+      if (append || !list.length) { maskIndex = list.length; list.push(value); }
+      else list[maskIndex] = value;
+      delete surface().mask;
+      surface().masks = list;
       draft = null;
       index = 0;
       mode = 'mask';
@@ -262,7 +278,7 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
     index = Number(id.slice(1));
     control = id[0] === 'c';
     const s = surface(),
-      field = mode === 'mesh' ? 'mesh' : mode === 'mask' ? 'mask' : 'outline';
+      field = mode === 'mesh' ? 'mesh' : mode === 'mask' ? (surface().masks ? 'masks' : 'mask') : 'outline';
     const original = s[field];
     drag = { id: e.pointerId, field, original: original && LumaForge.project.clone(original), s };
     area.focus({ preventScroll: true });
@@ -366,6 +382,10 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
     };
   $('newPolygon').onclick = () => start(false);
   $('drawMask').onclick = () => start(true);
+  $('addMask').onclick = () => start(true, true);
+  $('maskSelect').onchange = (e) => { maskIndex = Number(e.target.value); index = 0; sync(); renderer.place(); };
+  for (const [id, field] of [['transformWidth', 'width'], ['transformHeight', 'height'], ['transformScale', 'scale'], ['transformRotation', 'rotation']])
+    $(id).onchange = (e) => { editor.resizeSelection(field, e.target.valueAsNumber, $('linkDimensions').checked); sync(); };
   $('cancelDraw').onclick = () => {
     draft = null;
     sync();
@@ -387,7 +407,7 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
     commit();
   };
   $('invertMask').onchange = (e) => {
-    surface().mask.invert = e.target.checked;
+    activeMask().invert = e.target.checked;
     commit();
   };
   function featherLabel() {
@@ -395,13 +415,17 @@ LumaForge.bindMapping = function bindMapping(project, renderer, editor) {
     $('feather').style.setProperty('--fill', $('feather').value + '%');
   }
   $('feather').oninput = (e) => {
-    surface().mask.feather = e.target.valueAsNumber;
+    activeMask().feather = e.target.valueAsNumber;
     featherLabel();
     renderer.invalidate();
   };
   $('feather').onchange = () => commit();
   $('clearMask').onclick = () => {
+    const list = LumaForge.project.clone(masks());
+    list.splice(maskIndex, 1);
     delete surface().mask;
+    if (list.length) surface().masks = list;
+    else delete surface().masks;
     commit();
   };
   $('clearOutline').onclick = () => {

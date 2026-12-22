@@ -321,7 +321,7 @@ aside {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 .tile:hover .thumb {
   border-color: #878990;
@@ -572,9 +572,6 @@ main {
   width: 100%;
   background: #0b0c10;
 }
-.cue .thumb img {
-  object-fit: contain;
-}
 .cue .row {
   gap: 7px;
   font-size: 0.95rem;
@@ -674,7 +671,7 @@ option {
   border-radius: 3px;
   width: 33px;
   height: 21px;
-  object-fit: cover;
+  object-fit: contain;
   pointer-events: none;
 }
 .select > img + select {

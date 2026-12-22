@@ -2,33 +2,26 @@
 LumaForge.createScenes = function createScenes(project, library, refresh, commit) {
   const { $, q, canvas, btn, el, tell, icon } = LumaForge.dom;
   const { W, H } = LumaForge.geometry;
+  const { grid, frame, mediaRect } = LumaForge.mapping;
   const { clone } = LumaForge.project;
   const { state, scene } = project;
   const { sourceOf } = library;
+  const plane = canvas(320, 180),
+    planeCtx = plane.getContext('2d');
   function cueThumb(sc) {
-    const c = canvas(320, 160),
+    const c = canvas(320, 180),
       ctx = c.getContext('2d');
     ctx.fillStyle = '#08090d';
-    ctx.fillRect(0, 0, 320, 160);
-    ctx.scale(320 / W, 160 / H);
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.scale(c.width / W, c.height / H);
     for (let i = state.surfaces.length - 1; i >= 0; i--) {
       let s = state.surfaces[i],
         l = sc.looks[i],
         src = sourceOf(l.src);
       if (!src || !s.visible) continue;
-      let p = s.p,
-        x = p.map((a) => a[0]),
-        y = p.map((a) => a[1]),
-        xmin = Math.min(...x),
-        ymin = Math.min(...y),
-        [a, b] = l.fit === 'span' ? s.span : [0, 1];
-      let n = src.still || src.node,
-        w = n.naturalWidth || n.width,
-        h = n.naturalHeight || n.height;
+      planeCtx.clearRect(0, 0, plane.width, plane.height);
+      LumaForge.warp.draw(planeCtx, s, src.still || src.node, mediaRect(s, l.fit, src));
       ctx.save();
-      ctx.beginPath();
-      p.forEach((v) => ctx.lineTo(...v));
-      ctx.clip();
       ctx.globalAlpha = l.opacity / 100;
       if (l.hue || l.bright !== 100 || l.saturation !== 100)
         ctx.filter =
@@ -39,26 +32,19 @@ LumaForge.createScenes = function createScenes(project, library, refresh, commit
           'deg) saturate(' +
           l.saturation +
           '%)';
-      if (s.outline || s.mesh || s.mask) {
-        const thumb = canvas(160, 90);
-        LumaForge.warp.draw(thumb.getContext('2d'), s, n, [a * w, 0, (b - a) * w, h]);
-        n = thumb;
-        w = 160;
-        h = 90;
-        a = 0;
-        b = 1;
+      const [[x, y], [r, t], [u, v], [a, b]] = s.p;
+      if (Math.abs(x + u - r - a) < 0.01 && Math.abs(y + v - t - b) < 0.01) {
+        // A single affine transform also handles rotated rectangular surfaces.
+        ctx.transform(r - x, t - y, a - x, b - y, x, y);
+        ctx.drawImage(plane, 0, 0, 1, 1);
+      } else {
+        // Approximate the pinned perspective at thumbnail resolution.
+        const points = grid(2).map(frame(s.p).project).map(([x, y]) => [x / W, y / H]);
+        ctx.beginPath();
+        s.p.forEach((p) => ctx.lineTo(...p));
+        ctx.clip();
+        LumaForge.warp.draw(ctx, { mesh: { n: 2, points } }, plane);
       }
-      ctx.drawImage(
-        n,
-        a * w,
-        0,
-        (b - a) * w,
-        h,
-        xmin,
-        ymin,
-        Math.max(...x) - xmin,
-        Math.max(...y) - ymin,
-      );
       ctx.restore();
     }
     return c;

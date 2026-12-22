@@ -53,9 +53,15 @@ LumaForge.createVisuals = function createVisuals() {
       p.restore();
     };
     draw(0);
-    let th = canvas(240, 150);
-    th.getContext('2d').drawImage(out, 0, 0, 240, 150);
-    paints.set(name, { node: out, thumb: th.toDataURL('image/jpeg', 0.92), draw });
+    const th = canvas(240, 120);
+    th.getContext('2d').drawImage(out, 0, 0, th.width, th.height);
+    paints.set(name, {
+      node: out,
+      width: out.width,
+      height: out.height,
+      thumb: th.toDataURL('image/jpeg', 0.92),
+      draw,
+    });
   }
   artSource(
     'Silk Wave',

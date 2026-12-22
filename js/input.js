@@ -1,7 +1,7 @@
 'use strict';
 LumaForge.bindInput = function bindInput(project, renderer, editor, files, output, tools) {
   const { $, q, tell, closeDrawer } = LumaForge.dom;
-  const { W, H, valid, clamp, hit: surfaceAt } = LumaForge.geometry;
+  const { W, H, valid, clamp, scaleFromCorner, hit: surfaceAt } = LumaForge.geometry;
   const { clone } = LumaForge.project;
   const { state, surface } = project;
   const { layout, place, scaleView, toggle } = renderer;
@@ -27,7 +27,9 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
   $('snap').onclick = () => {
     snap = !snap;
     $('snap').classList.toggle('on', snap);
-    tell(snap ? 'Snapping to 20 px' : 'Snapping off');
+    $('snap').setAttribute('aria-pressed', String(snap));
+    clearGuides();
+    tell(snap ? 'Snapping to surfaces, output guides and grid' : 'Snapping off');
   };
   $('grid').onclick = () => {
     $('grid').classList.toggle('on');
@@ -48,7 +50,21 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
   function hit(point) {
     return surfaceAt(state.surfaces, point);
   }
-  const quant = (n) => (snap ? 20 * Math.round(n / 20) : Math.round(n));
+  const lines = [null, null];
+  const clearGuides = () => { lines.fill(null); $('snapGuides').innerHTML = ''; };
+  const targets = () => LumaForge.snapping.guides(state.surfaces, drag?.selected || project.selection());
+  const tolerance = () => 8 * W / Math.max(1, $('fitbox').getBoundingClientRect().width);
+  const quant = (n, axis = 0) => {
+    if (!snap) return Math.round(n);
+    const result = LumaForge.snapping.coordinate(n, axis, targets(), tolerance());
+    lines[axis] = result.guide;
+    return result.value;
+  };
+  function drawGuides() {
+    $('snapGuides').innerHTML = lines.map((n, axis) => n === null ? '' : axis === 0
+      ? '<line x1="' + n + '" x2="' + n + '" y1="0" y2="' + H + '"/>'
+      : '<line y1="' + n + '" y2="' + n + '" x1="0" x2="' + W + '"/>').join('');
+  }
   area.onpointerdown = (e) => {
     if (e.target.closest('#drawBar')) return;
     if (drag || e.button === 2) return;
@@ -58,7 +74,7 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
     if (pan || e.button === 1) {
       drag = { pan: true, x: e.clientX, y: e.clientY, ...renderer.offset };
       area.classList.add('grabbing');
-    } else if (tools.down(e, point, quant)) return;
+    } else if (tools.down(e, point, quant)) { drawGuides(); return; }
     else {
       const i = id != null ? state.selected : hit(point);
       if (i < 0) return;
@@ -90,7 +106,8 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
   };
   area.onpointermove = (e) => {
     if (!drag) {
-      if (tools.move(e, pos(e), quant)) return;
+      clearGuides();
+      if (tools.move(e, pos(e), quant)) { drawGuides(); return; }
       area.style.cursor = pan ? 'grab' : hit(pos(e)) >= 0 ? 'move' : '';
       return;
     }
@@ -101,27 +118,44 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
     }
     const [x, y] = pos(e),
       d = drag;
-    let dx = x - d.point[0],
-      dy = y - d.point[1],
-      next = clone(d.p);
+    const dx = x - d.point[0],
+      dy = y - d.point[1];
+    lines.fill(null);
+    let next, factor;
     if (d.at === -1) {
-      const shifted = LumaForge.mapping.translate(d.frames, quant(dx), quant(dy));
+      const match = snap ? LumaForge.snapping.translation(d.frames, dx, dy, targets(), tolerance()) : { delta: [Math.round(dx), Math.round(dy)], lines: [null, null] };
+      const shifted = LumaForge.mapping.translate(d.frames, ...match.delta);
+      // Boundary clamping takes precedence over alignment.
+      if (shifted[0].every((p, i) => p.every((n, axis) => Math.abs(n - d.frames[0][i][axis] - match.delta[axis]) < 1e-7)))
+        lines.splice(0, 2, ...match.lines);
       d.selected.forEach((s, i) => (s.p = shifted[i]));
       next = surface().p;
-    } else
-      next[d.at] = [clamp(quant(d.p[d.at][0] + dx), 0, W), clamp(quant(d.p[d.at][1] + dy), 0, H)];
-    if (!valid(next)) return;
+    } else if (e.shiftKey) {
+      ({ points: next, factor } = scaleFromCorner(d.p, d.at, dx, dy, snap ? quant : null));
+    } else {
+      next = clone(d.p);
+      next[d.at] = [clamp(quant(d.p[d.at][0] + dx), 0, W), clamp(quant(d.p[d.at][1] + dy, 1), 0, H)];
+    }
+    if (!valid(next)) { clearGuides(); return; }
+    if (factor !== undefined)
+      lines.forEach((line, axis) => { if (line !== null && Math.abs(next[d.at][axis] - line) > 1e-6) lines[axis] = null; });
+    drawGuides();
     surface().p = next;
     place();
     pins();
     const pt = next[Math.max(d.at, 0)];
     $('position').hidden = false;
-    $('position').textContent = 'X ' + Math.round(pt[0]) + '   Y ' + Math.round(pt[1]);
+    $('position').textContent =
+      factor === undefined
+        ? 'X ' + Math.round(pt[0]) + '   Y ' + Math.round(pt[1])
+        : 'Scale ' + Math.round(factor * 100) + '%';
   };
   function finishDrag(e) {
-    if (tools.up(e) || !drag || e.pointerId !== drag.id) return;
+    if (tools.up(e)) { clearGuides(); return; }
+    if (!drag || e.pointerId !== drag.id) return;
     const d = drag;
     drag = null;
+    clearGuides();
     area.classList.remove('grabbing');
     $('position').hidden = true;
     q('.knob.dragging')?.classList.remove('dragging');
@@ -132,13 +166,14 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
         pins();
       }
       commit(false);
+      tools.sync?.();
     }
   }
   area.onpointerup = area.onpointercancel = area.onlostpointercapture = finishDrag;
   new ResizeObserver(layout).observe(area);
 
   window.onkeydown = (e) => {
-    if ($('modal').open || drag) return;
+    if ($('modal').open || $('svgDialog').open || drag) return;
     const k = e.key.toLowerCase();
     if ((k === ' ' || k === 'enter') && e.target.matches('button[aria-controls], .close')) return;
     if (k === 'escape' && (!$('menu').hidden || $('app').matches('.drawer-left, .drawer-side'))) {
@@ -217,6 +252,7 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
         place();
         pins();
         commit(false);
+        tools.sync?.();
       }
       return;
     }

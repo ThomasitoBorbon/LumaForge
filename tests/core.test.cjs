@@ -82,6 +82,18 @@ test('layouts round-trip through storage with shared geometry, per-scene looks a
   assert.equal(model.surface().p[0][0], initial + 10);
 });
 
+test('layouts retain all four mapping modes and reject unknown ones', () => {
+  const model = project.createProject();
+  const layout = project.example();
+  for (const mode of ['contain', 'cover', 'fill', 'span']) {
+    layout.scenes[0].looks[0].fit = mode;
+    model.replace(project.clone(layout));
+    assert.equal(model.style().fit, mode);
+  }
+  layout.scenes[0].looks[0].fit = 'invalid';
+  assert.throws(() => model.replace(layout));
+});
+
 test('invalid layouts leave the active project intact', () => {
   const model = project.createProject();
   const before = JSON.stringify(model.state);

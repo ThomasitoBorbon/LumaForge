@@ -9,6 +9,29 @@ LumaForge.mapping = (() => {
     [1, 1],
     [0, 1],
   ];
+  // Average opposite edges so rotating a frame doesn't change its aspect ratio.
+  function frameSize([a, b, c, d]) {
+    const length = ([x, y], [u, v]) => Math.hypot(u - x, v - y);
+    return [(length(a, b) + length(d, c)) / 2, (length(a, d) + length(b, c)) / 2];
+  }
+  // Destination of the whole image in surface coordinates, before mesh and pins.
+  function mediaRect(surface, fit, { width, height }, zoom = 1) {
+    if (fit === 'span') {
+      // Zoom about the panorama center so neighboring slices stay continuous.
+      const [a, b] = surface.span;
+      return [((1 - zoom) / 2 - a) / (b - a), (1 - zoom) / 2, zoom / (b - a), zoom];
+    }
+    let w = zoom,
+      h = zoom;
+    if (fit === 'contain' || fit === 'cover') {
+      const [fw, fh] = frameSize(surface.p);
+      const scale =
+        fit === 'contain' ? Math.min(fw / width, fh / height) : Math.max(fw / width, fh / height);
+      w *= (width * scale) / fw;
+      h *= (height * scale) / fh;
+    }
+    return [(1 - w) / 2, (1 - h) / 2, w, h];
+  }
   function frame(p) {
     const [[x, y], [r, s], , [u, v]] = p;
     const [B, D] = LumaForge.geometry.weights(p);
@@ -65,12 +88,16 @@ LumaForge.mapping = (() => {
     }
     return hit;
   }
+  const maxMasks = 8;
+  // Version 1 layouts may have a single mask. Keep them unchanged until another is added.
+  const masksOf = (s) => s.masks || (s.mask ? [s.mask] : []);
   function accepts(s, p) {
-    if (!s.outline && !s.mask) return true;
+    const masks = masksOf(s);
+    if (!s.outline && !masks.length) return true;
     const uv = frame(s.p).local(p);
     return (
       (!s.outline || contains(s.outline, uv)) &&
-      (!s.mask || contains(s.mask.points, uv) === s.mask.invert)
+      masks.every((mask) => contains(mask.points, uv) === mask.invert)
     );
   }
   function validPath(p) {
@@ -143,16 +170,25 @@ LumaForge.mapping = (() => {
     });
     return ok;
   }
+  function validMask(mask) {
+    return (
+      !!mask &&
+      validPath(mask.points) &&
+      typeof mask.invert === 'boolean' &&
+      Number.isFinite(mask.feather) &&
+      mask.feather >= 0 &&
+      mask.feather <= 100
+    );
+  }
   function validate(s) {
     if (s.outline !== undefined && !validPath(s.outline)) return false;
+    if (s.mask !== undefined && !validMask(s.mask)) return false;
     if (
-      s.mask !== undefined &&
-      (!s.mask ||
-        !validPath(s.mask.points) ||
-        typeof s.mask.invert !== 'boolean' ||
-        !Number.isFinite(s.mask.feather) ||
-        s.mask.feather < 0 ||
-        s.mask.feather > 100)
+      s.masks !== undefined &&
+      (s.mask !== undefined ||
+        !Array.isArray(s.masks) ||
+        s.masks.length > maxMasks ||
+        !s.masks.every(validMask))
     )
       return false;
     if (s.mesh !== undefined && (!s.mesh || !validMesh(s.mesh))) return false;
@@ -168,11 +204,15 @@ LumaForge.mapping = (() => {
   }
   return {
     unit,
+    frameSize,
+    mediaRect,
     frame,
     inside,
     bound,
     middle,
     flatten,
+    maxMasks,
+    masksOf,
     accepts,
     validPath,
     polygon,

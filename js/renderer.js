@@ -3,6 +3,7 @@
 LumaForge.createRenderer = function createRenderer(project, library, audio) {
   const { $, icon, tell } = LumaForge.dom;
   const { W, H, clamp, matrix } = LumaForge.geometry;
+  const { frameSize, mediaRect } = LumaForge.mapping;
   const { state, scene, surface } = project;
   const { sourceOf } = library;
   let playing = true,
@@ -70,12 +71,18 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
           v.root.prepend(c);
           v.planes.push(c);
         }
-        let c = v.planes[i],
+        const c = v.planes[i],
           l = scene().looks[i],
-          src = sourceOf(l.src)?.node,
-          w = src?.videoWidth || src?.naturalWidth || src?.width || 1280,
-          h = src?.videoHeight || src?.naturalHeight || src?.height || 640;
-        let [start, end] = l.fit === 'span' ? item.span : [0, 1],
+          src = sourceOf(l.src)?.node;
+        // Reserve the whole frame, including any transparent margins around the image.
+        const [w, h] =
+          l.fit === 'contain' || l.fit === 'cover'
+            ? frameSize(item.p)
+            : [
+                src?.videoWidth || src?.naturalWidth || src?.width || 1280,
+                src?.videoHeight || src?.naturalHeight || src?.height || 640,
+              ];
+        const [start, end] = l.fit === 'span' ? item.span : [0, 1],
           factor = Math.min(1, W / w, H / h),
           cw = Math.max(1, Math.round(w * (end - start) * factor)),
           ch = Math.max(1, Math.round(h * factor));
@@ -123,7 +130,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
     state.surfaces.forEach((s, i) => {
       if (!s.visible) return;
       let l = scene().looks[i],
-        src = sourceOf(l.src)?.node,
+        src = sourceOf(l.src),
         c = editor.planes[i],
         ctx = c.getContext('2d');
       const { effect, band, amount } = l.reaction;
@@ -149,17 +156,8 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
       for (const view of views)
         if (view.planes[i].style.filter !== filter) view.planes[i].style.filter = filter;
       ctx.clearRect(0, 0, c.width, c.height);
-      if (src && (!(src.tagName === 'VIDEO') || src.readyState >= 2)) {
-        let w = src.videoWidth || src.naturalWidth || src.width,
-          h = src.videoHeight || src.naturalHeight || src.height,
-          [a, b] = l.fit === 'span' ? s.span : [0, 1];
-        // Zoom in source space so matching panorama slices stay continuous.
-        LumaForge.warp.draw(ctx, s, src, [
-          w * (0.5 + (a - 0.5) / zoom),
-          (h * (1 - 1 / zoom)) / 2,
-          (w * (b - a)) / zoom,
-          h / zoom,
-        ]);
+      if (src && (src.node.tagName !== 'VIDEO' || src.node.readyState >= 2)) {
+        LumaForge.warp.draw(ctx, s, src.node, mediaRect(s, l.fit, src, zoom));
       }
       for (const v of views)
         if (v !== editor) {
@@ -179,7 +177,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
     if (playing) elapsed += (now - stamp) * 0.001 * Number($('speed').value);
     stamp = now;
     levels = audio.sample();
-    if (dirty || (playing && now - drawTime >= 32)) {
+    if (dirty || (playing && now - drawTime >= 16)) {
       drawTime = now;
       audio.onframe(levels);
       paint();

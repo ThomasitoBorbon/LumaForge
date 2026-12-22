@@ -186,12 +186,11 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
     if (sourceOf(name)) $('sourceThumb').src = sourceOf(name).thumb;
   }
   function assign(key) {
-    if (style().src === key && style().fit === 'fill' && surface().visible) {
-      refresh();
-      return;
+    const current = style();
+    if (current.src !== key) {
+      current.src = key;
+      current.fit = sourceOf(key)?.defaultFit ?? 'fill';
     }
-    style().src = key;
-    style().fit = 'fill';
     surface().visible = true;
     commit();
   }
@@ -240,7 +239,7 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
     $('hint').textContent = s.locked
       ? 'Unlock this surface to adjust its corners'
       : s.visible
-        ? 'Drag corners to warp · Drag inside to move'
+        ? 'Drag corners to warp · Shift-drag to scale · Drag inside to move'
         : 'This surface is hidden';
   }
   function ranges() {
@@ -401,29 +400,22 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
     commit();
   }
   function rotateSelection(degrees) {
-    const selected = project.selection();
-    const points = selected.flatMap((item) => item.p);
-    const center = [
-      (Math.min(...points.map((point) => point[0])) +
-        Math.max(...points.map((point) => point[0]))) /
-        2,
-      (Math.min(...points.map((point) => point[1])) +
-        Math.max(...points.map((point) => point[1]))) /
-        2,
-    ];
-    const angle = (degrees * Math.PI) / 180;
-    const cos = Math.cos(angle),
-      sin = Math.sin(angle);
-    transformSelection((frame) =>
-      frame.map(([x, y]) => {
-        const dx = x - center[0],
-          dy = y - center[1];
-        return [
-          Math.round((center[0] + dx * cos - dy * sin) * 100) / 100,
-          Math.round((center[1] + dx * sin + dy * cos) * 100) / 100,
-        ];
-      }),
-    'rotating');
+    const box = LumaForge.geometry.selectionBox(project.selection().map((s) => s.p));
+    transformSelection((p) => LumaForge.geometry.transformFrame(p, box, 1, 1, degrees), 'rotating');
+  }
+  function resizeSelection(field, value, linked = true) {
+    if (!Number.isFinite(value) || (field !== 'rotation' && value <= 0)) {
+      tell('Enter a valid positive size or a finite rotation.');
+      return;
+    }
+    const box = LumaForge.geometry.selectionBox(project.selection().map((s) => s.p));
+    let x = 1, y = 1, angle = 0;
+    if (field === 'rotation') angle = value - box.angle;
+    else if (field === 'scale') x = y = value / 100;
+    else if (field === 'width') { x = value / box.width; y = linked ? x : 1; }
+    else if (field === 'height') { y = value / box.height; x = linked ? y : 1; }
+    else return;
+    transformSelection((p) => LumaForge.geometry.transformFrame(p, box, x, y, angle), 'resizing');
   }
   function alignSelection(axis, edge) {
     const selected = project.selection();
@@ -516,7 +508,7 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
   };
   $('fitScreen').onclick = () => {
     surface().p = clone(rect);
-    style().fit = 'fill';
+    if (style().fit === 'span') style().fit = 'fill';
     commit();
     closeDrawer();
   };
@@ -535,6 +527,7 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
     pasteSelection,
     rotateSelection,
     alignSelection,
+    resizeSelection,
   };
   return editor;
 };

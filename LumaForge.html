@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="css/mapping.css" />
     <script defer src="js/geometry.js"></script>
     <script defer src="js/mapping.js"></script>
+    <script defer src="js/snapping.js"></script>
+    <script defer src="js/svg-import.js"></script>
     <script defer src="js/project.js"></script>
     <script defer src="js/dom.js"></script>
     <script defer src="js/panels.js"></script>
@@ -27,6 +29,7 @@
     <script defer src="js/scenes.js"></script>
     <script defer src="js/editor.js"></script>
     <script defer src="js/files.js"></script>
+    <script defer src="js/svg-surfaces.js"></script>
     <script defer src="js/output.js"></script>
     <script defer src="js/input.js"></script>
     <script defer src="js/main.js"></script>
@@ -244,7 +247,8 @@
           <button
             id="snap"
             class="icon"
-            title="Snap to a 20 pixel grid (S)"
+            title="Snap to surfaces, output guides and the 20 px grid (S)"
+            aria-pressed="false"
             data-i="magnet"
           ></button>
           <div class="grow"></div>
@@ -268,13 +272,14 @@
         <div
           id="workspace"
           tabindex="0"
-          aria-label="Projection canvas. Drag a surface or one of its four corners. Arrow keys nudge the selection."
+          aria-label="Projection canvas. Drag a surface to move it. Drag a corner to warp or Shift-drag a corner to scale from the center. Arrow keys nudge the selection."
         >
           <div id="fitbox">
             <div id="art"></div>
             <svg id="guide" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
             <div id="knobs"></div>
             <svg id="mapGuide" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+            <svg id="snapGuides" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
           </div>
           <div id="drawBar" class="row" hidden>
             <span id="drawCount" role="status"></span>
@@ -322,10 +327,12 @@
         </div>
         <section id="mapPanel" class="panelBody" aria-label="Mapping tools">
           <div class="part mapPart">
-            <button class="wide outline" id="newPolygon">
-              <i data-i="plus"></i>
-              Draw polygon
-            </button>
+            <div class="row mapCreate">
+              <button class="outline" id="newPolygon"><i data-i="plus"></i>Draw polygon</button>
+              <button class="outline" id="importSvg" title="Import SVG shapes as editable surfaces">
+                <i data-i="upload"></i>Import SVG
+              </button>
+            </div>
             <div class="select">
               <select id="mapTarget" aria-label="Map surface"></select>
               <i data-i="down"></i>
@@ -353,6 +360,8 @@
               <button class="wide outline" id="resetMesh">Remove mesh</button>
             </div>
             <div id="maskControls" hidden>
+              <label>Active mask<select id="maskSelect" aria-label="Active mask"></select></label>
+              <button class="wide outline" id="addMask">Add mask</button>
               <button id="drawMask" class="wide outline">Draw mask</button>
               <div id="maskSettings" hidden>
                 <label class="row">
@@ -394,6 +403,28 @@
             <div class="row">
               <h3>Transform selection</h3>
               <span id="transformCount" class="count"></span>
+            </div>
+            <div class="transformFields">
+              <label>
+                Width (px)
+                <input type="number" id="transformWidth" min="0.01" step="any" />
+              </label>
+              <label>
+                Height (px)
+                <input type="number" id="transformHeight" min="0.01" step="any" />
+              </label>
+              <label class="row">
+                <input type="checkbox" id="linkDimensions" checked />
+                Keep proportions
+              </label>
+              <label title="Apply a percentage of the current size">
+                Scale by (%)
+                <input type="number" id="transformScale" min="0.01" step="any" />
+              </label>
+              <label title="Set the angle of the first selected surface’s top edge">
+                Rotation (°)
+                <input type="number" id="transformRotation" step="any" />
+              </label>
             </div>
             <div class="row rotateControls">
               <button class="outline" id="rotateLeft" title="Rotate selection 15 degrees counterclockwise">
@@ -454,7 +485,9 @@
               <div class="select">
                 <select id="fit">
                   <option value="span">Panorama</option>
-                  <option value="fill">Fill surface</option>
+                  <option value="contain">Fit</option>
+                  <option value="cover">Cover</option>
+                  <option value="fill">Stretch</option>
                 </select>
                 <i data-i="down"></i>
               </div>
@@ -539,7 +572,7 @@
             <span>Output closed</span>
           </span>
         </div>
-        <span id="hint">Drag corners to warp · Drag inside to move</span>
+        <span id="hint">Drag corners to warp · Shift-drag to scale · Drag inside to move</span>
         <span class="row" id="saveStatus">
           <i data-i="saved"></i>
           <span>Saved locally</span>
@@ -564,5 +597,27 @@
     </dialog>
     <input type="file" id="mediaFile" accept="image/*,video/*" hidden multiple />
     <input type="file" id="mapFile" accept=".json,application/json" hidden />
+    <input type="file" id="svgFile" accept=".svg,image/svg+xml" hidden />
+    <dialog id="svgDialog" aria-labelledby="svgHeading">
+      <form id="svgForm">
+        <h2 id="svgHeading">Import SVG surfaces</h2>
+        <p class="ellipsis" id="svgName"></p>
+        <div class="svgPicker">
+          <svg id="svgPreview" viewBox="0 0 1920 1080" aria-label="Surface layout preview"></svg>
+          <section>
+            <div class="row">
+              <strong id="svgCount" role="status"></strong>
+              <button type="button" id="svgToggle">Clear</button>
+            </div>
+            <div id="svgShapes" role="group" aria-label="Shapes to import"></div>
+          </section>
+        </div>
+        <p id="svgNote"></p>
+        <div class="actions row">
+          <button type="button" id="svgCancel">Cancel</button>
+          <button type="submit" class="primary" id="svgAdd">Add surfaces</button>
+        </div>
+      </form>
+    </dialog>
   </body>
 </html>

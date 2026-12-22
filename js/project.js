@@ -118,7 +118,7 @@ LumaForge.project = (() => {
           throw Error();
         if (
           !str(l.src) ||
-          !['span', 'fill'].includes(l.fit) ||
+          !['span', 'contain', 'cover', 'fill'].includes(l.fit) ||
           ![l.opacity, l.bright, l.hue, l.saturation].every(Number.isFinite) ||
           l.opacity < 0 ||
           l.opacity > 100 ||

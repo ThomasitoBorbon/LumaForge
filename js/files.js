@@ -37,6 +37,7 @@ LumaForge.bindFiles = function bindFiles(project, library, editor) {
       ['Copy or paste surfaces', modKey + 'C / ' + modKey + 'V'],
       ['Delete selected surface', 'Delete'],
       ['Mapping tools', 'M'],
+      ['Scale from center', 'Shift + drag a corner'],
       ['Select multiple surfaces', 'Shift + click'],
       ['Finish or cancel drawing', 'Enter / Esc'],
       ['Nudge by 1 or 10 px', 'Arrows / Shift'],

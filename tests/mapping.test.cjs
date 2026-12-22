@@ -13,6 +13,107 @@ for (const file of ['js/geometry.js', 'js/mapping.js', 'js/project.js'])
 
 const { geometry, project, mapping } = vm.runInContext('LumaForge', context);
 const { frame, unit, grid, validMesh, polygon, translate } = mapping;
+
+test('scaling from any pin keeps perspective and the projected center fixed', () => {
+  const p = [[500, 350], [1300, 240], [1450, 790], [450, 850]];
+  const center = frame(p).project([0.5, 0.5]);
+  p.forEach(([x, y], at) => {
+    for (const scale of [0.75, 1.25]) {
+      const dx = (x - center[0]) * (scale - 1);
+      const dy = (y - center[1]) * (scale - 1);
+      const { points, factor } = geometry.scaleFromCorner(p, at, dx, dy);
+      assert.ok(Math.abs(factor - scale) < 1e-9);
+      for (const uv of [...unit(), [0.5, 0.5], [0.35, 0.7]]) {
+        const before = frame(p).project(uv);
+        const after = frame(points).project(uv);
+        for (const axis of [0, 1])
+          assert.ok(Math.abs(after[axis] - center[axis] - scale * (before[axis] - center[axis])) < 1e-8);
+      }
+    }
+  });
+});
+
+test('corner scaling respects snapping, stops at the nearest edge and cannot flip', () => {
+  const p = [[100, 200], [500, 200], [500, 400], [100, 400]];
+  const snapped = geometry.scaleFromCorner(p, 2, 37, 18, (v) => 20 * Math.round(v / 20));
+  assert.equal(snapped.points[2][0], 540);
+  assert.equal(snapped.points[0][1], 180);
+  const large = geometry.scaleFromCorner(p, 2, 2000, 1000);
+  assert.equal(large.factor, 1.5);
+  assert.equal(large.points[0][0], 0);
+  assert.ok(geometry.valid(large.points));
+  const small = geometry.scaleFromCorner(p, 2, -2000, -1000);
+  assert.ok(small.factor > 0 && small.factor < 1);
+  assert.ok(geometry.valid(small.points));
+  assert.equal(geometry.scaleFromCorner(geometry.rect, 0, -100, -100).factor, 1);
+});
+
+test('Fit and Cover center media and preserve proportions on rotated and flat frames', () => {
+  const rotated = [
+    [800, 100],
+    [800, 900],
+    [350, 900],
+    [350, 100],
+  ];
+  for (const p of [geometry.rect, rotated]) {
+    const s = { p };
+    for (const [w, h] of [[400, 400], [360, 640], [1600, 900], [3000, 500]]) {
+      for (const fit of ['contain', 'cover']) {
+        const [x, y, width, height] = mapping.mediaRect(s, fit, { width: w, height: h });
+        assert.ok(Math.abs(x + width / 2 - 0.5) < 1e-9);
+        assert.ok(Math.abs(y + height / 2 - 0.5) < 1e-9);
+        assert.ok(Math.abs((width * 16) / (height * 9) - w / h) < 1e-9);
+        const edge = fit === 'contain' ? Math.max(width, height) : Math.min(width, height);
+        assert.ok(Math.abs(edge - 1) < 1e-9);
+      }
+    }
+  }
+});
+
+test('Stretch fills the frame and zoom keeps neighboring Panorama slices aligned', () => {
+  const s = { p: geometry.rect };
+  const source = { width: 100, height: 100 };
+  assert.deepEqual([...mapping.mediaRect(s, 'fill', source)], [0, 0, 1, 1]);
+  for (const zoom of [1, 1.25]) {
+    const left = mapping.mediaRect({ span: [0, 0.25] }, 'span', source, zoom);
+    const right = mapping.mediaRect({ span: [0.25, 1] }, 'span', source, zoom);
+    const seam = 0.5 - 0.25 / zoom;
+    assert.ok(Math.abs((1 - left[0]) / left[2] - seam) < 1e-9);
+    assert.ok(Math.abs(-right[0] / right[2] - seam) < 1e-9);
+    assert.equal(right[3], zoom);
+  }
+});
+
+test('an image is fitted once before the mesh samples it, leaving margins transparent', () => {
+  const draws = [];
+  function canvas(width, height) {
+    const canvas = { width, height, getContext: () => ctx };
+    const ctx = {
+      canvas,
+      drawImage: (...args) => draws.push(args),
+      clearRect() {},
+      save() {},
+      restore() {},
+      beginPath() {},
+      lineTo() {},
+      closePath() {},
+      clip() {},
+      setTransform() {},
+    };
+    return canvas;
+  }
+  const app = vm.runInContext('LumaForge', context);
+  app.dom = { canvas };
+  vm.runInContext(read('js/warp.js'), context);
+  const surface = { p: geometry.rect, mesh: { n: 2, points: grid(2) } };
+  const image = { tagName: 'IMG', width: 150, height: 150 };
+  const rect = mapping.mediaRect(surface, 'contain', image);
+  app.warp.draw(canvas(1920, 1080).getContext(), surface, image, rect);
+  assert.deepEqual(draws[0], [image, 420, 0, 1080, 1080]);
+  assert.equal(draws.length, 9);
+  assert.ok(draws.slice(1).every(([src]) => src !== image && src === draws[1][0]));
+});
+
 test('stage and surface coordinates match CSS perspective at every corner and inside', () => {
   const p = [
     [140, 250],

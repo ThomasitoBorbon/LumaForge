@@ -1,5 +1,14 @@
 # LumaForge changelog
 
+## Unreleased
+
+- Numeric width, height, proportional scale and absolute rotation for selected surfaces and groups.
+- Snapping to visible surfaces and output guides, with a 20 px grid fallback and cyan alignment guides.
+- SVG shape import with a preview, shape selection, preserved layout and one-step batch undo.
+- Up to eight independently editable, inverted or feathered masks per surface, retaining legacy single-mask layouts.
+- Fit and Cover media mapping, SVG proportion fixes and Shift-drag corner scaling.
+- Regression coverage for transforms, snapping, SVG imports, multiple masks and browser controls.
+
 Download a snapshot, extract the ZIP and open `LumaForge.html` in a desktop browser. Keep each version in its own folder. To compare versions, try the same sample scene in each one. Export a backup before using an older build with an existing layout. Early versions can display the full frame when they encounter newer masks.
 
 ## v0.4.0 — Advanced mapping

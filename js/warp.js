@@ -2,8 +2,9 @@
 // Render once in surface space, then copy the finished plane to every output.
 LumaForge.warp = (() => {
   const { canvas } = LumaForge.dom;
-  const { cells, grid } = LumaForge.mapping;
-  const masks = new WeakMap();
+  const { cells, grid, masksOf } = LumaForge.mapping;
+  const stencils = new WeakMap();
+  const meshImages = new WeakMap();
   function trace(ctx, path, w, h) {
     ctx.beginPath();
     ctx.moveTo(path[0][0] * w, path[0][1] * h);
@@ -41,22 +42,58 @@ LumaForge.warp = (() => {
     }
     ctx.putImageData(image, 0, 0);
   }
-  function stencil(mask, w, h) {
-    const key = JSON.stringify([w, h, mask.points, mask.feather]);
-    const entry = masks.get(mask);
+  // Combine all cutouts into one alpha image so playback needs one draw per surface.
+  function stencil(surface, masks, w, h) {
+    const key = JSON.stringify([w, h, masks]);
+    const entry = stencils.get(surface);
     if (entry?.key === key) return entry.image;
-    const image = canvas(w, h),
+    const image = entry?.image.width === w && entry.image.height === h ? entry.image : canvas(w, h),
       ctx = image.getContext('2d');
-    trace(ctx, mask.points, w, h);
-    ctx.fill('evenodd');
-    if (mask.feather)
-      feather(ctx, w, h, Math.max(1, Math.round((mask.feather * Math.min(w, h)) / 1000)));
-    masks.set(mask, { key, image });
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillRect(0, 0, w, h);
+    let soft;
+    for (const mask of masks) {
+      ctx.globalCompositeOperation = mask.invert ? 'destination-in' : 'destination-out';
+      if (mask.feather) {
+        // Blur this edge alone. Earlier cutouts must retain their own feather settings.
+        soft ??= canvas(w, h).getContext('2d');
+        soft.clearRect(0, 0, w, h);
+        trace(soft, mask.points, w, h);
+        soft.fill('evenodd');
+        feather(soft, w, h, Math.max(1, Math.round((mask.feather * Math.min(w, h)) / 1000)));
+        ctx.drawImage(soft.canvas, 0, 0);
+      } else {
+        trace(ctx, mask.points, w, h);
+        ctx.fill('evenodd');
+      }
+    }
+    stencils.set(surface, { key, image });
     return image;
   }
-  function warp(ctx, mesh, src, crop, w, h) {
+  function drawImage(ctx, src, [x, y, width, height]) {
+    const { width: w, height: h } = ctx.canvas;
+    ctx.drawImage(src, x * w, y * h, width * w, height * h);
+  }
+  function warp(ctx, mesh, src, rect, w, h) {
+    if (src.tagName === 'IMG') {
+      // Draw once before sampling cells. Cropping a viewBox-only SVG directly can
+      // give it a different viewport, and would redraw the vector for every triangle.
+      let image = meshImages.get(ctx);
+      if (!image || image.width !== w || image.height !== h) {
+        image = canvas(w, h);
+        meshImages.set(ctx, image);
+      }
+      const buffer = image.getContext('2d');
+      buffer.clearRect(0, 0, w, h);
+      drawImage(buffer, src, rect);
+      src = image;
+      rect = [0, 0, 1, 1];
+    }
     const ref = grid(mesh.n);
     const target = mesh.points.map(([x, y]) => [x * w, y * h]);
+    const [left, top, width, height] = rect;
+    const sx = (src.videoWidth || src.width) / width,
+      sy = (src.videoHeight || src.height) / height;
     function triangle(i, j, k) {
       const [x, y] = ref[i],
         [u, v] = ref[j],
@@ -89,24 +126,14 @@ LumaForge.warp = (() => {
       ctx.closePath();
       ctx.clip();
       ctx.setTransform(a, b, c, d, X - a * x - c * y, Y - b * x - d * y);
-      // Bound the source to this cell with a small sampling margin.
-      const [left, top, width, height] = crop;
+      // Bound sampling to the part of this cell that intersects the image.
       const pad = 0.02 / mesh.n;
-      const x0 = Math.max(0, Math.min(x, u, r) - pad),
-        y0 = Math.max(0, Math.min(y, v, s) - pad);
-      const dx = Math.min(1, Math.max(x, u, r) + pad) - x0,
-        dy = Math.min(1, Math.max(y, v, s) + pad) - y0;
-      ctx.drawImage(
-        src,
-        left + x0 * width,
-        top + y0 * height,
-        dx * width,
-        dy * height,
-        x0,
-        y0,
-        dx,
-        dy,
-      );
+      const x0 = Math.max(left, 0, Math.min(x, u, r) - pad),
+        y0 = Math.max(top, 0, Math.min(y, v, s) - pad);
+      const dx = Math.min(left + width, 1, Math.max(x, u, r) + pad) - x0,
+        dy = Math.min(top + height, 1, Math.max(y, v, s) + pad) - y0;
+      if (dx > 0 && dy > 0)
+        ctx.drawImage(src, (x0 - left) * sx, (y0 - top) * sy, dx * sx, dy * sy, x0, y0, dx, dy);
       ctx.restore();
     }
     cells(mesh.n, (a, b, c, d) => {
@@ -114,22 +141,23 @@ LumaForge.warp = (() => {
       triangle(a, c, d);
     });
   }
-  function draw(ctx, s, src, crop) {
+  function draw(ctx, s, src, rect = [0, 0, 1, 1]) {
     const { width: w, height: h } = ctx.canvas;
     if (s.outline) {
       ctx.save();
       trace(ctx, s.outline, w, h);
       ctx.clip('evenodd');
     }
-    if (s.mesh) warp(ctx, s.mesh, src, crop, w, h);
-    else ctx.drawImage(src, ...crop, 0, 0, w, h);
+    if (s.mesh) warp(ctx, s.mesh, src, rect, w, h);
+    else drawImage(ctx, src, rect);
     if (s.outline) ctx.restore();
-    if (s.mask) {
+    const masks = masksOf(s);
+    if (masks.length) {
       ctx.save();
-      ctx.globalCompositeOperation = s.mask.invert ? 'destination-in' : 'destination-out';
-      ctx.drawImage(stencil(s.mask, w, h), 0, 0);
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.drawImage(stencil(s, masks, w, h), 0, 0);
       ctx.restore();
-    }
+    } else stencils.delete(s);
   }
   return { draw };
 })();

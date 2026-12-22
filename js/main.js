@@ -14,6 +14,7 @@
   const editor = LumaForge.createEditor(project, library, renderer);
   const deck = LumaForge.bindAudioPanel(project, editor, library, renderer, audio);
   const tools = LumaForge.bindMapping(project, renderer, editor);
+  LumaForge.bindSvgSurfaces(project, editor);
   editor.onSelection = () => {
     deck.sync();
     tools.sync();

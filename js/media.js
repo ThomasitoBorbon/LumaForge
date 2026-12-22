@@ -27,11 +27,29 @@ LumaForge.createLibrary = function createLibrary(paints) {
       t.onabort = t.onerror = reject;
     });
   }
+  function imageSize(node, svg) {
+    if (svg) {
+      // For a viewBox without fixed dimensions naturalWidth/Height are rounded
+      // (e.g. 267 × 150 for 16:9). Measure the browser's fractional size once.
+      node.style.cssText = 'position:fixed;visibility:hidden;max-width:100vw;max-height:100vh';
+      document.body.append(node);
+      const { width, height } = node.getBoundingClientRect();
+      node.remove();
+      node.removeAttribute('style');
+      if (width && height) return [width, height];
+    }
+    return [node.videoWidth || node.naturalWidth, node.videoHeight || node.naturalHeight];
+  }
   async function loadAsset(f, key, restore = false) {
-    if (!f || !/^((image)|(video))\//.test(f.type)) throw Error();
-    let movie = f.type.startsWith('video'),
+    if (!f) throw Error();
+    const svgType = /^image\/svg\+xml(?:;|$)/i.test(f.type);
+    const svg = svgType || /\.svg$/i.test(f.name || key);
+    if (!svg && !/^(image|video)\//.test(f.type)) throw Error();
+    // Some file pickers omit the SVG MIME type. Keep the original file for storage.
+    const source = svg && !svgType ? f.slice(0, f.size, 'image/svg+xml') : f;
+    const movie = !svg && f.type.startsWith('video/'),
       node = el(movie ? 'video' : 'img'),
-      url = URL.createObjectURL(f);
+      url = URL.createObjectURL(source);
     if (movie) {
       node.muted = true;
       node.playsInline = true;
@@ -51,9 +69,21 @@ LumaForge.createLibrary = function createLibrary(paints) {
         };
         node.src = url;
       });
-      const still = canvas(240, 150);
-      still.getContext('2d').drawImage(node, 0, 0, 240, 150);
-      const asset = { node, still, thumb: still.toDataURL('image/jpeg', 0.9), url };
+      // Cue previews need the whole source without any thumbnail padding.
+      const [w, h] = imageSize(node, svg);
+      if (!w || !h) throw Error();
+      const scale = Math.min(240 / w, 150 / h);
+      const still = canvas(Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)));
+      still.getContext('2d').drawImage(node, 0, 0, still.width, still.height);
+      const asset = {
+        node,
+        width: w,
+        height: h,
+        still,
+        thumb: still.toDataURL('image/jpeg', 0.9),
+        url,
+        defaultFit: svg ? 'contain' : 'fill',
+      };
       let old = imports.get(key);
       if (old) {
         old.node.pause?.();

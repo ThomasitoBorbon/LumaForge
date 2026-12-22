@@ -22,24 +22,35 @@ The browser remembers panel sizes and visibility when local storage is available
 
 ## Map a surface
 
-1. Select **Center stage** in the sample project. Double-click a surface name in **Surfaces** to rename it. Drag its corners to align the image, or drag inside to move it. Use the arrow keys for fine adjustments. Hold Shift for ten-pixel steps.
+1. Select **Center stage** in the sample project. Double-click a surface name in **Surfaces** to rename it. Drag a corner to adjust perspective or drag inside to move the surface. Hold **Shift** and drag any corner outward or inward to scale the whole surface around its center while keeping its proportions. Use the arrow keys for fine adjustments or Shift with the arrow keys for ten-pixel steps.
 2. Pick a visual under **Media**, or choose **Import** for a local image or video. Video playback is muted and depends on browser codec support.
 3. Use **New scene** to copy a scene, then change the media. Geometry, visibility, and locks are shared across scenes. Media and appearance are saved per scene.
 4. For a single flat screen, choose **New blank project** from the project menu. It opens with a calibration grid.
+
+Choose **Inspector → Mapping** to control how the source fits the selected surface in this scene.
+
+- **Fit** centers the whole image and leaves any unused space transparent. New SVGs use Fit by default.
+- **Cover** keeps the same proportions and crops the edges to fill the frame.
+- **Stretch** fills the frame by scaling each axis independently. This was previously called **Fill surface** and remains the default for other media.
+- **Panorama** shows the surface's assigned slice of a wider image, as on the sample stage.
+
+Fit and Cover apply before perspective pins, mesh edits, and masks. **Fit to output** changes the surface to the full 16:9 output and keeps Fit or Cover selected. Existing projects keep their saved mapping. To correct a stretched SVG in a saved scene, select its surface and choose **Fit**.
 
 Select one or more surfaces and use the **Copy** and **Paste** buttons in the **Surfaces** panel, or press **Ctrl+C** and **Ctrl+V**. On macOS, use **⌘C** and **⌘V**. Pasted surfaces keep their scene-specific media and appearance and are offset slightly so they are easy to find.
 
 ## Shape a projection
 
-Use the **Map** panel to edit the selected surface across all scenes. Press **M** to collapse or expand it. Keep **Inspector** open alongside it to adjust the surface's appearance, including saturation. Under **Transform selection**, rotate in 15° steps or align multiple selected surfaces by their left, center or right edges and top, middle or bottom edges. Alignment targets the bounds of the selection.
+Use the **Map** panel to edit the selected surface across all scenes. Press **M** to collapse or expand it. Keep **Inspector** open alongside it to adjust the surface's appearance, including saturation. Under **Transform selection**, enter width, height, a scale percentage, or an absolute rotation angle. **Keep proportions** links width and height. Dimensions follow the first selected surface's top edge, so they remain stable when rotated. Group transforms share a center; a locked member or a transform outside the output prevents the whole edit. You can also rotate in 15° steps or align multiple selected surfaces by their left, center or right edges and top, middle or bottom edges. Alignment targets the bounds of the selection.
 
 - **Draw polygon** creates a new surface. Click at least three points, then click the first point again or press **Enter**. Use Backspace to remove the last point or Esc to cancel. The new surface starts with a test grid. Choose a source under Media.
+- **Import SVG** previews closed shapes as editable surfaces. Choose the shapes to add, then select **Add surfaces**. The importer preserves their relative placement, fits the SVG viewBox within the output, and adds the batch in one undo step. Rectangles, circles, ellipses, polygons and single closed paths are supported; curves become sampled outline points. Open or compound paths, clipping, nested SVG viewports, text and images are skipped. Convert text to paths and simplify unsupported geometry first. Imports are limited to 2 MB, 256 candidate shapes, and the project's remaining slots (16 surfaces total).
+- **Snap (S)** aligns dragged corners and selections to visible surfaces and output edges or center lines within eight screen pixels. Cyan guides show the alignment. Away from those guides, snapping uses the 20 px grid. Hidden surfaces and the moving selection are excluded.
 - **Pins** adjusts perspective. Each surface keeps a four-corner frame. The outline, mask and mesh move with the frame. **Outline** lets you move individual vertices inside it. Pull a handle on an edge to create a quadratic Bézier curve. Select a vertex to add a point along the next edge, straighten that edge or delete the vertex. Each path supports up to 256 vertices.
 - **Mesh** divides the frame into 2 × 2, 3 × 3, 4 × 4 or 6 × 6 cells. Move interior points to warp the image. Boundary points slide along the frame. Use Pins to move the corners. The editor rejects folds. Changing the grid size resets the mesh. Undo restores the previous grid.
-- **Mask → Draw mask** cuts a hole in the surface. Use **Invert mask** to keep the inside and hide the outside. **Feather** softens the edge. Each surface has one editable mask. Redrawing replaces it. The mask stays in place while the image warps underneath.
+- **Mask → Draw mask** cuts a hole in the surface. **Add mask** adds another, up to eight per surface. Choose the active mask to edit, redraw or remove it. **Invert mask** keeps its inside and hides the outside; multiple inverted masks keep their shared area. **Feather** softens only that mask's edge. Masks stay in place while the image warps underneath. Existing single-mask layouts remain supported.
 - Shift-click surfaces or check their names under **Move together**. Drag inside the selection or use the arrow keys to move everything by the same amount. A locked member prevents the move. **Group** saves the selection as a group in the layout. **Ungroup** separates the members. Pins, appearance and media still target one surface at a time.
 
-Use **Save layout and scenes** before opening projects in another version. Older layouts work without conversion. Older builds can ignore new mapping fields and show the full frame. Preview the layout before enabling the projector.
+Use **Save layout and scenes** before opening projects in another version. Older layouts work without conversion. Earlier builds may reject Fit or Cover or ignore multiple masks. Preview the layout before enabling the projector.
 
 ## Make a scene react to music
 
@@ -110,6 +121,6 @@ Deferred scripts run in document order and register their interfaces on `LumaFor
 
 ### Checks
 
-With Node.js 20 or later, run `node --test tests/*.test.cjs` from the repository root. The tests cover asset references, perspective mapping, layout validation, storage, undo history, masks, meshes, grouping, tempo estimation, audio cleanup and legacy projects. Node.js is only needed for the tests.
+With Node.js 20 or later, run `node --test` from the repository root. The tests cover asset references, SVG imports, media proportions, numeric transforms, snapping, perspective mapping, layout validation, storage, undo history, masks, meshes, grouping, tempo estimation, audio cleanup and legacy projects. Browser integration checks run automatically when Chrome or Edge is found in a standard Windows installation; on other systems, set `LUMAFORGE_BROWSER` to the browser executable. They cover the actual controls, SVG picker, mask pixels and undo. Results and a screenshot are saved under `.local/`. Node.js is only needed for the tests.
 
 For a browser check, open the extracted folder's HTML file, move a corner and switch scenes. The corner should stay in place. Try undo and redo, then open the output window and verify that blackout affects only the output.
