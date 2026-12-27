@@ -3,6 +3,7 @@
 LumaForge.createAudio = function createAudio() {
   const { tell } = LumaForge.dom;
   let context, source, analyser, gain, bins, stream, readTrack;
+  let startedAt = 0, loopOffset = 0;
   let running = true,
     mode = 'off',
     label = '',
@@ -51,6 +52,7 @@ LumaForge.createAudio = function createAudio() {
       const ctx = (context = new AC());
       await ctx.resume();
       if (id !== serial) return;
+      let buffer;
       if (kind === 'mic') {
         const mic = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
@@ -68,27 +70,21 @@ LumaForge.createAudio = function createAudio() {
         };
         source = ctx.createMediaStreamSource(mic);
       } else {
-        const buffer =
-          kind === 'demo' ? demo(ctx) : await ctx.decodeAudioData(await file.arrayBuffer());
+        buffer = kind === 'demo' ? demo(ctx) : await ctx.decodeAudioData(await file.arrayBuffer());
         if (id !== serial) return;
-        source = ctx.createBufferSource();
-        source.buffer = buffer;
-        source.loop = true;
       }
       analyser = ctx.createAnalyser();
       analyser.fftSize = 2048;
       analyser.smoothingTimeConstant = 0.18;
       bins = new Float32Array(analyser.frequencyBinCount);
-      source.connect(analyser);
       // Never route microphone input to the speakers.
-      if (kind !== 'mic') {
+      if (kind === 'mic') source.connect(analyser);
+      else {
         gain = ctx.createGain();
         gain.gain.value = volume;
         analyser.connect(gain);
         gain.connect(ctx.destination);
-        const startTime = ctx.currentTime;
-        source.start(startTime);
-        readTrack = detector.track(source.buffer, startTime);
+        playLoop(buffer, 0);
       }
       mode = kind;
       label = kind === 'mic' ? 'Microphone' : kind === 'demo' ? 'Studio loop' : file.name;
@@ -105,6 +101,26 @@ LumaForge.createAudio = function createAudio() {
             : 'Could not play audio. Try a WAV or MP3 file.',
       );
     }
+  }
+  function playLoop(buffer, seconds) {
+    source = context.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(analyser);
+    startedAt = context.currentTime;
+    loopOffset = Math.max(0, Math.min(seconds, buffer.duration - 1 / buffer.sampleRate));
+    source.start(startedAt, loopOffset);
+    readTrack = detector.track(buffer, startedAt, loopOffset);
+  }
+  function seek(seconds) {
+    if (!api.buffer || !Number.isFinite(seconds)) return;
+    // A buffer source can start only once. Keep the context, analyser and gain alive.
+    const buffer = source.buffer;
+    source.stop();
+    source.disconnect();
+    // Give beat-driven shows a new baseline instead of counting skipped beats.
+    detector = LumaForge.beat.create();
+    playLoop(buffer, seconds);
   }
   function sample() {
     if (!analyser) return silent;
@@ -141,6 +157,13 @@ LumaForge.createAudio = function createAudio() {
     start,
     stop,
     sample,
+    seek,
+    get buffer() {
+      return mode === 'file' || mode === 'demo' ? source.buffer : null;
+    },
+    get position() {
+      return api.buffer ? (context.currentTime - startedAt + loopOffset) % api.buffer.duration : 0;
+    },
     setPlaying,
     get mode() {
       return mode;

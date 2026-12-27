@@ -157,3 +157,12 @@ test('Delete does not remove a surface while editing text or a select control', 
     assert.equal(app.deleteClicks(), 0);
   }
 });
+
+test('mixer sliders retain arrows and cannot delete or nudge a mapped surface', () => {
+  const app = inputHarness();
+  const target = { matches: (selector) => selector.includes('#audioMixer *'), dataset: {} };
+  assert.equal(app.press(target, 'ArrowUp'), false);
+  assert.equal(app.press(target, 'Delete'), false);
+  assert.equal(app.commits(), 0);
+  assert.equal(app.deleteClicks(), 0);
+});

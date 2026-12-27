@@ -10,7 +10,7 @@ LumaForge is a projection mapping editor for browsers and Linux desktops. Map im
 - Switch between scenes with independent media, color and blending settings.
 - Stack Kaleidoscope, Mirror, RGB glitch, Wave, Bloom and Trails on each surface.
 - Run a show with timed or beat-driven scene changes, transitions and looping.
-- Make visuals react to a demo beat, an audio file or a microphone.
+- Mix up to four audio reactions per surface using a demo beat, a local file or a microphone.
 - Launch scenes with a live grid, MIDI controller or paired phone.
 - Animate appearance with keyframes and write custom RGB shaders.
 - Send the stage to up to four projector windows with edge blending and blackout.
@@ -53,6 +53,12 @@ For a 32-second loop featuring all six built-in effects, a custom shader and key
 In the sample project, select **Center stage**. In **Effects** on the left, choose **Presets → Prism wheel**. Open **Presets** again and choose **Copy stack to all surfaces in this scene** to span the three panels. Switch scenes to keep the original mapping and try another look.
 
 Use **+** to add effects and drag the dotted handles to change the order. The power button bypasses the stack. LumaForge uses WebGL 2 when available and falls back to Canvas. See the [effects guide](docs/USER_GUIDE.md#stack-visual-effects) for presets, quality and performance.
+
+## Audio mixer
+
+Open **Mixer** beside **Timeline**, press **Demo**, then choose **Load preset… → Full mix**. Watch the selected surface zoom with the bass, glow with the mids and change color with the highs. Try muting the speakers while adjusting each reaction. Drag the waveform to replay a section of the loop.
+
+The [audio guide](docs/USER_GUIDE.md#make-a-scene-react-to-music) covers presets, tempo and microphone access. Audio stays local. Layouts save reactions for each scene and surface. Keep a separate export for earlier editors, which only play the first reaction and ignore mixer power switches.
 
 ## Run a show
 

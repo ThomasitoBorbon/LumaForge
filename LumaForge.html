@@ -30,6 +30,7 @@
     <script defer src="js/media-panel.js"></script>
     <script defer src="js/beat.js"></script>
     <script defer src="js/audio.js"></script>
+    <script defer src="js/audio-mixer.js"></script>
     <script defer src="js/audio-panel.js"></script>
     <script defer src="js/warp.js"></script>
     <script defer src="js/map-tools.js"></script>
@@ -169,9 +170,10 @@
               <i data-i="down"></i><i data-i="audio"></i>Audio<span id="miniBpm" hidden></span>
             </button>
           </h2>
+          <button id="openMixer" aria-controls="audioMixer" aria-expanded="false">Mixer</button>
         </div>
         <section id="audioPanel" class="panelBody" aria-label="Audio controls">
-          <div class="audioSection">
+          <div class="audioSection" id="audioInput">
             <div class="audioSources">
               <button id="demoAudio" title="Play the built-in 120 BPM loop">Demo</button>
               <button id="loadAudio" title="Load a local audio file">File</button>
@@ -180,6 +182,7 @@
             <input type="file" id="audioFile" hidden accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" />
             <div class="row sourceLine">
               <span class="ellipsis" role="status" id="audioName">Choose an input</span>
+              <button id="audioMute" aria-pressed="false" title="Mute speakers and keep analyzing audio">Mute</button>
               <button id="stopAudio" disabled title="Stop and release audio">Stop</button>
             </div>
             <div class="audioScope">
@@ -196,9 +199,9 @@
                 aria-label="Live frequency spectrum"
               ></canvas>
               <div class="row bandLabels">
-                <span>Bass</span>
-                <span>Mids</span>
-                <span>Highs</span>
+                <span data-band="bass">Bass</span>
+                <span data-band="mid">Mids</span>
+                <span data-band="high">Highs</span>
               </div>
             </div>
             <div class="row tempoControls">
@@ -232,52 +235,10 @@
             <div class="audioPresets" id="audioPresets"></div>
             <small class="muted">Choose a visual to span this scene.</small>
           </div>
-          <div class="audioSection">
-            <h3>Surface reaction</h3>
-            <div class="select">
-              <select id="audioTarget" aria-label="Target surface"></select>
-              <i data-i="down"></i>
-            </div>
-            <div class="row inline">
-              <label for="audioBand" class="fieldname">Signal</label>
-              <div class="select">
-                <select id="audioBand">
-                  <option value="beat">Beat</option>
-                  <option value="bass">Bass</option>
-                  <option value="mid">Mids</option>
-                  <option value="high">Highs</option>
-                  <option value="level">Level</option>
-                </select>
-                <i data-i="down"></i>
-              </div>
-            </div>
-            <div class="row inline">
-              <label for="audioEffect" class="fieldname">Effect</label>
-              <div class="select">
-                <select id="audioEffect">
-                  <option value="pulse">Pulse</option>
-                  <option value="zoom">Zoom</option>
-                  <option value="hue">Hue</option>
-                  <option value="glow">Glow</option>
-                  <option value="off">Off</option>
-                </select>
-                <i data-i="down"></i>
-              </div>
-            </div>
-            <div class="prop">
-              <div class="row">
-                <label class="fieldname" for="audioAmount">Amount</label>
-                <output id="amountVal" for="audioAmount"></output>
-              </div>
-              <input id="audioAmount" type="range" min="0" max="100" value="65" />
-            </div>
-            <button
-              id="copyReaction"
-              class="wide outline"
-              title="Copy this reaction to every surface in this scene"
-            >
-              Apply to all surfaces
-            </button>
+          <div class="audioSection" id="reactionSummary">
+            <h3 class="ellipsis" id="quickTarget"></h3>
+            <div id="quickRoutes"></div>
+            <button id="editReactions" class="outline" aria-controls="audioMixer">Edit reactions</button>
           </div>
         </section>
       </aside>
@@ -306,6 +267,9 @@
             data-i="magnet"
           ></button>
           <button id="timelineToggle" title="Keyframe timeline" aria-controls="timeline" aria-expanded="false"><i data-i="timer"></i><span>Timeline</span></button>
+          <button id="mixerToggle" aria-controls="audioMixer" aria-expanded="false" title="Audio mixer">
+            <i data-i="audio"></i><span>Mixer</span>
+          </button>
           <div class="grow"></div>
           <button id="minus" class="icon small" title="Zoom out" data-i="minus"></button>
           <button id="zoom" title="Fit canvas to view">Fit</button>
@@ -708,6 +672,51 @@
           </div>
         </section>
       </aside>
+      <section id="audioMixer" aria-label="Audio mixer" data-page="input" hidden>
+        <div class="mixHead row">
+          <h2><i data-i="audio"></i>Audio mixer</h2>
+          <select id="mixerScene" aria-label="Mixer scene"></select>
+          <span id="mixHint" class="ellipsis"></span>
+          <div id="mixTrack" class="row" hidden>
+            <button id="mixPlay" class="icon small" title="Pause visuals and audio" data-i="pause"></button>
+            <div id="waveRail">
+              <canvas id="mixWave" width="1024" height="64" aria-hidden="true"></canvas>
+              <input id="mixSeek" type="range" min="0" max="1" step="any" value="0" aria-label="Audio loop position" />
+            </div>
+            <span id="mixTime"></span>
+          </div>
+          <button id="mixerClose" class="icon" data-i="close" title="Close audio mixer"></button>
+        </div>
+        <div class="mixTabs" role="group" aria-label="Mixer section">
+          <button data-page="input">Input</button>
+          <button data-page="routes">Reactions</button>
+          <button data-page="surfaces">Surfaces</button>
+        </div>
+        <div class="mixColumns">
+          <div id="mixerInput"></div>
+          <div id="mixerRoutes">
+            <div class="mixHeading row">
+              <h3>Reactions</h3>
+              <select id="audioTarget" aria-label="Target surface"></select>
+              <button id="addReaction" class="outline" title="Add a reaction to this surface"><i data-i="plus"></i>Add</button>
+            </div>
+            <div id="reactionList"></div>
+            <div class="mixActions row">
+              <select id="reactionPreset" aria-label="Replace reactions on this surface with a preset">
+                <option value="">Load preset…</option>
+                <option value="kick">Kick · Bass zoom</option>
+                <option value="wash">Wash · Color &amp; glow</option>
+                <option value="full">Full mix · Three bands</option>
+              </select>
+              <button id="copyReaction" class="outline" title="Copy all reactions and bypass to every surface in this scene">Apply to all surfaces</button>
+            </div>
+          </div>
+          <div id="mixerSurfaces">
+            <div class="mixHeading row"><h3>Scene mix</h3><span class="muted right" id="mixCount"></span></div>
+            <div id="mixList"></div>
+          </div>
+        </div>
+      </section>
       <footer class="row">
         <div class="row">
           <i data-i="screen"></i>

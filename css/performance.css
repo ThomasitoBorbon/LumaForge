@@ -2,7 +2,7 @@
 #perform[aria-pressed=true] { color: #ff95a2; border-color: var(--action); }
 .performing #app {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'head' 'main' 'foot';
+  grid-template-areas: 'head' 'main' 'mixer' 'foot';
 }
 .performing #app :is(aside, .toolbar, #guide, #mapGuide, #knobs, #snapGuides, #drawBar,
   #position, #sceneMenu, #cueSettings, .newCue, #undo, #redo, #project, header .vline, #help),

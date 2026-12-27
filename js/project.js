@@ -14,6 +14,40 @@ LumaForge.project = (() => {
     locked: false,
   });
   const defaultReaction = () => ({ band: 'beat', effect: 'pulse', amount: 65 });
+  // Keep the first route in the original version 1 field for single-route editors.
+  const maxReactions = 4;
+  const signals = { beat: 'Beat', bass: 'Bass', mid: 'Mids', high: 'Highs', level: 'Level' };
+  const reactions = { pulse: 'Pulse', zoom: 'Zoom', glow: 'Glow', hue: 'Hue', off: 'Off' };
+  function routes(look) {
+    return [look.reaction, ...look.extraReactions];
+  }
+  function validRoute(route) {
+    return !!route && typeof route.band === 'string' && Object.hasOwn(signals, route.band) &&
+      typeof route.effect === 'string' && Object.hasOwn(reactions, route.effect) &&
+      Number.isFinite(route.amount) && route.amount >= 0 && route.amount <= 100 &&
+      (route.enabled === undefined || typeof route.enabled === 'boolean');
+  }
+  function routeLevel(route, levels) {
+    return route.enabled === false || route.effect === 'off' ? 0 : levels[route.band] * route.amount / 100;
+  }
+  // Sum contributions by destination, keeping zoom and brightness within single-effect peaks.
+  function mixReactions(look, levels) {
+    let zoom = 0, bright = 0, hue = 0, peak = 0;
+    if (!look.reactionBypass) {
+      for (const route of routes(look)) {
+        const value = routeLevel(route, levels);
+        peak = Math.max(peak, value);
+        if (route.effect === 'pulse') {
+          zoom += 0.145 * value;
+          bright += 0.32 * value;
+        } else if (route.effect === 'zoom') zoom += 0.34 * value;
+        else if (route.effect === 'glow') bright += 0.75 * value;
+        else if (route.effect === 'hue') hue += 125 * value;
+      }
+    }
+    return { zoom: 1 + Math.min(0.34, zoom), bright: 1 + Math.min(0.75, bright),
+      hue: Math.min(125, hue), peak };
+  }
   const defaultCue = (transition = 'cut') => ({ transition, duration: 1, seconds: 10, beats: 0 });
   // The controls and the layout validator share these ranges. Each stack has
   // at most six passes, including disabled effects.
@@ -137,6 +171,8 @@ LumaForge.project = (() => {
     saturation: 100,
     blend: 'normal',
     reaction: defaultReaction(),
+    extraReactions: [],
+    reactionBypass: false,
     keys: [],
     effects: [],
     bypass: false,
@@ -252,15 +288,11 @@ LumaForge.project = (() => {
         if (l.effects === undefined) l.effects = [];
         if (l.bypass === undefined) l.bypass = false;
         if (!validEffects(l.effects) || typeof l.bypass !== 'boolean') throw Error();
-        const { band, effect, amount } = l.reaction;
-        if (
-          !['beat', 'bass', 'mid', 'high', 'level'].includes(band) ||
-          !['pulse', 'zoom', 'glow', 'hue', 'off'].includes(effect) ||
-          !Number.isFinite(amount) ||
-          amount < 0 ||
-          amount > 100
-        )
-          throw Error();
+        if (l.extraReactions === undefined) l.extraReactions = [];
+        if (l.reactionBypass === undefined) l.reactionBypass = false;
+        if (!Array.isArray(l.extraReactions) || l.extraReactions.length >= maxReactions ||
+            typeof l.reactionBypass !== 'boolean' || !validRoute(l.reaction) ||
+            !l.extraReactions.every(validRoute)) throw Error();
         if (
           !str(l.src) ||
           !['span', 'contain', 'cover', 'fill'].includes(l.fit) ||
@@ -471,6 +503,7 @@ LumaForge.project = (() => {
   }
   return {
     shape, look, example, clone, validate, createProject,
+    maxReactions, signals, reactions, routes, routeLevel, mixReactions,
     outputSlice, channels, validKeys, sample, clipRates, defaultClip, maxEffects, effectTypes, newEffect, validEffects,
   };
 })();

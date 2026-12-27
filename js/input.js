@@ -187,6 +187,9 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
       )
     )
       return;
+    if (e.target.matches('#audioMixer *, #audioPanel *')) {
+      if (k.startsWith('arrow') || k === 'delete' || (k === ' ' && e.target.matches('button'))) return;
+    }
     if (renderer.performing) {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       if (k === 'escape') {
@@ -236,6 +239,7 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
     }
     if (k === 'escape') {
       if (document.body.classList.contains('preview')) preview();
+      else if (!$('audioMixer').hidden) $('mixerClose').click();
       return;
     }
     if (k.startsWith('arrow') && !document.body.classList.contains('preview')) {

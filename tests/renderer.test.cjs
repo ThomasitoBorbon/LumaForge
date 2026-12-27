@@ -277,3 +277,23 @@ test('opening a layout resets held videos to their saved in points even with tra
   renderer.toggle();
   assert.equal(a.paused, false);
 });
+
+test('stacked reactions reach the editor, preview and projector without moving pins', () => {
+  const { renderer, views, levels, state, advance } = stage();
+  const look = state.scenes[0].looks[0];
+  const corners = JSON.stringify(state.surfaces[0].p);
+  look.extraReactions.push(
+    { band: 'mid', effect: 'glow', amount: 50 },
+    { band: 'high', effect: 'hue', amount: 80 }
+  );
+  levels.mid = 0.8;
+  levels.high = 0.5;
+  renderer.place();
+  advance(60);
+  for (const view of views)
+    assert.equal(view.children[0].children[0].style.filter, 'brightness(130%) hue-rotate(50deg) saturate(100%)');
+  look.reactionBypass = true;
+  advance(60);
+  for (const view of views) assert.equal(view.children[0].children[0].style.filter, 'none');
+  assert.equal(JSON.stringify(state.surfaces[0].p), corners);
+});

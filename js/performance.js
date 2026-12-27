@@ -42,6 +42,7 @@ LumaForge.bindPerformance = function bindPerformance(project, library, renderer,
   }
   $('perform').onclick = () => {
     closeDrawer();
+    if (!$('audioMixer').hidden) $('mixerClose').click();
     if (!$('timeline').hidden) $('trackClose').click();
     const active = renderer.performing = document.body.classList.toggle('performing');
     if (!active) renderer.endRemote?.();

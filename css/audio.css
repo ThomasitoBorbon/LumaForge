@@ -94,12 +94,6 @@
   padding: 0 4px;
   font-size: 0.94rem;
 }
-.audioSection .select {
-  flex-shrink: 0;
-}
-.audioSection .inline .select {
-  width: 61%;
-}
 #copyReaction {
   font-size: 0.92rem;
 }
@@ -143,4 +137,237 @@
 #audioPanelToggle.recording > svg:not(.chev) {
   color: var(--danger);
   filter: none;
+}
+
+/* The dock reuses the sidebar input strip. Closing it never restarts the source. */
+#openMixer, #mixerToggle {
+  gap: 5px;
+  font-size: .9rem;
+  padding: 0 7px;
+}
+#openMixer {
+  color: var(--danger);
+  height: 26px;
+  border: 1px solid var(--edge);
+}
+#audioMute {
+  flex: none;
+  height: 25px;
+  padding: 0 4px;
+  font-size: .88rem;
+}
+#audioName { flex: 1; }
+#audioInput, #audioMixer { font-variant-numeric: tabular-nums; }
+.bandLabels { gap: 10px; }
+.bandLabels > span {
+  flex: 1;
+  color: var(--band);
+  border-bottom: 2px solid var(--edge);
+  position: relative;
+  padding: 2px 0 5px;
+}
+.bandLabels > span::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  background: currentColor;
+  transform-origin: left;
+  transform: scaleX(var(--level, 0));
+}
+[data-band='bass'] { --band: #fa687d; }
+[data-band='mid'] { --band: #b198ff; }
+[data-band='high'] { --band: #55dcca; }
+[data-band='level'] { --band: #edc079; }
+#quickRoutes { color: var(--dim); font-size: .93rem; line-height: 1.7; }
+.mixing #reactionSummary, .mixing #sceneList { display: none; }
+.mixing #scenes { padding-bottom: 0; }
+#audioMixer {
+  grid-area: mixer;
+  background: #16171b;
+  border-top: 1px solid var(--edge);
+  min-width: 0;
+  --mix-pad: clamp(12px, 1.25vw, 24px);
+}
+.mixHead {
+  height: 42px;
+  background: #1d1e23;
+  padding: 0 var(--mix-pad);
+  border-bottom: 1px solid var(--line);
+  gap: 16px;
+}
+.mixHead h2 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  white-space: nowrap;
+}
+.mixHead h2 svg, .mixHeading h3::before { color: var(--accent-hover); }
+#mixHint { color: var(--dim); font-size: .93rem; }
+#mixerScene { max-width: min(30vw, 255px); height: 28px; }
+#mixerClose { margin-left: auto; }
+.mixColumns {
+  display: grid;
+  grid-template-columns: minmax(250px, 26%) 1fr minmax(228px, 25%);
+  height: min(298px, 36vh);
+}
+.mixColumns > div {
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px var(--mix-pad);
+}
+.mixColumns > div + div { border-left: 1px solid var(--line); }
+#mixerInput .audioSection {
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+}
+#mixerInput .audioSection > :not(.prop) { grid-column: 1 / -1; }
+#mixerInput .prop .row { gap: 3px; font-size: .9rem; }
+#mixerInput #frequencyPlot { height: 43px; }
+#mixerInput .audioScope { padding: 8px 12px; }
+#mixerInput .tempoControls button { height: 28px; }
+.mixHeading { gap: 10px; margin-bottom: 11px; min-height: 32px; }
+.mixHeading h3::before { content: '/'; font-weight: 800; margin-right: 7px; }
+#audioTarget { flex: 1; }
+#addReaction { padding: 0 9px; gap: 4px; }
+#reactionList { display: grid; gap: 6px; }
+.reactionRow {
+  display: grid;
+  grid-template-columns: 26px minmax(72px, 1fr) 14px minmax(76px, 1fr) minmax(90px, 1.7fr) 26px;
+  padding: 6px 6px 7px;
+  gap: 6px;
+  align-items: center;
+  background: var(--input);
+  border-radius: 5px;
+  position: relative;
+  overflow: hidden;
+}
+.reactionRow select {
+  background-color: var(--low);
+  height: 27px;
+  font-size: .93rem;
+  padding-inline: 5px;
+}
+.reactionRow select:first-of-type { color: var(--band, var(--light)); }
+.routeArrow { color: var(--dim); }
+.routeAmount { gap: 10px; padding-inline: 8px; }
+.routeAmount input { margin: 0; background: linear-gradient(to right, var(--band, var(--accent)) var(--fill), #41434d var(--fill)); }
+.routeValue { min-width: 4ch; text-align: right; font-size: .92rem; }
+.signalMeter { display: block; height: 3px; background: #33353d; overflow: hidden; }
+.signalMeter span { display: block; height: 100%; background: var(--band, var(--accent-hover)); transform-origin: left; transform: scaleX(0); }
+.reactionRow .signalMeter { position: absolute; inset: auto 0 0; }
+#audioMixer button.icon[aria-pressed='true'] { color: var(--band, var(--danger)); }
+.routeOff > :is(select, .routeAmount), .bypassed .reactionRow, .bypassed .mixSelect { opacity: .6; }
+.mixActions { gap: 10px; margin-top: 12px; }
+.mixActions select { flex: 1; font-size: .91rem; }
+#copyReaction { flex: none; }
+#mixCount { font-size: .88rem; }
+.surfaceMix {
+  background: var(--input);
+  border-radius: 5px;
+  padding-right: 6px;
+  margin-bottom: 6px;
+}
+.mixSelect {
+  display: grid;
+  gap: 4px 9px;
+  align-items: center;
+  grid-template-columns: 20px 1fr auto;
+  text-align: left;
+  height: 45px;
+  padding: 6px 9px;
+  flex: 1;
+  border-left: 3px solid transparent;
+}
+.mixSelect svg { grid-row: 1 / 3; color: var(--dim); }
+.mixSelect .signalMeter { grid-column: 2 / -1; }
+.mixSelect[aria-pressed='true'] {
+  border-left-color: var(--accent);
+  background: var(--active);
+}
+.mixSelect[aria-pressed='true'] svg { color: var(--danger); }
+.mixTabs { display: none; }
+@media (max-width: 1160px) {
+  #mixerToggle span { display: none; }
+  .mixColumns { grid-template-columns: 269px 1fr 226px; }
+}
+@media (max-width: 950px) {
+  .mixHead { gap: 8px; height: 40px; }
+  .mixHead h2 { font-size: .96rem; }
+  .mixTabs { display: flex; background: var(--low); }
+  .mixTabs button { flex: 1; border-radius: 0; border-bottom: 2px solid transparent; color: var(--dim); }
+  .mixTabs [aria-pressed='true'] { border-color: var(--accent); color: var(--light); }
+  .mixColumns { grid-template-columns: minmax(0, 1fr); height: min(298px, 36vh); }
+  .mixColumns > div { display: none; }
+  [data-page='input'] #mixerInput, [data-page='routes'] #mixerRoutes,
+  [data-page='surfaces'] #mixerSurfaces { display: block; }
+  #mixHint { display: none; }
+  .mixTabs button { font-size: .92rem; }
+  #mixerScene { flex: 1; max-width: 50vw; }
+  #mixerToggle { padding: 0 5px; }
+}
+@media (max-width: 465px) {
+  .mixHeading h3 { font-size: .78rem; letter-spacing: 0; }
+  .reactionRow { grid-template-columns: 26px 1fr 16px 1fr 26px; }
+  .routeAmount { grid-column: 2 / 5; grid-row: 2; padding: 3px 0; }
+  .mixActions { flex-wrap: wrap; }
+  .mixActions > * { min-width: 130px; }
+  .mixColumns { height: min(335px, 42vh); }
+}
+@media (max-height: 550px) {
+  .mixColumns { height: 32vh; }
+  .mixHead { height: 33px; }
+}
+
+#mixTrack { flex: 1; min-width: 0; gap: 10px; }
+#mixTime { white-space: nowrap; font-size: .88rem; color: #d6d9e2; }
+#mixHint { max-width: 30%; }
+#waveRail {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  height: 30px;
+  background: #111216;
+  overflow: hidden;
+  border-radius: 3px;
+}
+#waveRail:focus-within { outline: 2px solid var(--accent); }
+#mixWave { width: 100%; height: 100%; display: block; }
+#waveRail::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--played, 0%);
+  border-right: 2px solid var(--accent-hover);
+  background: #e7485e55;
+  pointer-events: none;
+}
+#mixSeek { position: absolute; inset: 0; height: 100%; opacity: 0; }
+#miniBpm { overflow: hidden; text-overflow: ellipsis; }
+
+@media (min-width: 951px) and (max-width: 1280px) {
+  #audioPanelToggle #miniBpm { font-size: .77rem; }
+  .sectionHead #audioPanelToggle { gap: 4px; }
+  #openMixer { padding: 0 4px; }
+}
+@media (max-width: 690px) {
+  .mixHead { flex-wrap: wrap; height: auto; padding-block: 4px; gap: 3px 8px; }
+  #mixTrack { flex-basis: 100%; order: 1; }
+}
+@media (max-height: 855px) {
+  .mixColumns > div { padding-block: 8px; }
+  #mixerInput .audioSection { row-gap: 7px; }
+  #mixerInput #frequencyPlot { height: 30px; }
+  #mixerInput .audioScope { padding-block: 5px; }
+  #mixerInput .prop input { margin-top: 6px; }
+  #reactionList { gap: 4px; }
+  .mixHeading { margin-bottom: 7px; }
+  .mixActions { margin-top: 8px; }
+  .reactionRow { padding-block: 5px 6px; }
+}
+@media (max-height: 650px) {
+  .mixColumns { height: 30vh; }
 }

@@ -53,6 +53,34 @@
         $('play').click();
         restore();
       });
+      await run('audio mixer routing, copy, bypass, undo and workspace switching', () => {
+        $('mixerToggle').click();
+        check(!$('audioMixer').hidden && $('mixerInput').contains($('audioInput')), 'Input strip missing');
+        change('reactionPreset', 'full');
+        check(project.style().extraReactions.length === 2, 'Preset not applied');
+        $('addReaction').click();
+        check($('addReaction').disabled && $('reactionList').children.length === 4, 'Reaction limit');
+        $('copyReaction').click();
+        change('audioTarget', 1);
+        $('reactionList').querySelector('button').click();
+        check(project.style().reaction.enabled === false && project.scene().looks[0].reaction.enabled !== false,
+          'Reaction switches were linked across copies');
+        $('mixList').children[1].querySelector('button.icon').click();
+        check(project.style().reactionBypass, 'Surface bypass failed');
+        $('undo').click();
+        check(!project.style().reactionBypass, 'Bypass undo failed');
+        change('mixerScene', 1);
+        check($('reactionList').children.length === 1, 'Reactions leaked between scenes');
+        $('timelineToggle').click();
+        check($('audioMixer').hidden && $('audioPanel').contains($('audioInput')), 'Timeline conflict');
+        $('mixerToggle').click();
+        check($('timeline').hidden, 'Mixer conflict');
+        $('perform').click();
+        check($('audioMixer').hidden && !$('sceneList').hidden, 'Mixer remained in Perform');
+        $('perform').click();
+        if (!renderer.playing) $('play').click();
+        restore();
+      });
       await run('MIDI learning, CC master and single-trigger pads', async () => {
         const input = { close() {} };
         const original = Object.getOwnPropertyDescriptor(navigator, 'requestMIDIAccess');

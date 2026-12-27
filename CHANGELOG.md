@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Audio mixer preview
+
+- Open **Mixer** beside **Timeline** and try **Demo → Load preset… → Full mix**. Follow the live meters and adjust up to four reactions per surface.
+- Bypass individual reactions or whole surfaces, copy a mix across the scene and undo edits.
+- Drag the waveform to seek in a demo or local audio loop. Mute the speakers while keeping the visuals responsive.
+- Open existing version 1 layouts with their original reactions. Keep a separate export for earlier editors, which ignore additional reactions and mixer power switches.
+
 ### 1.0 release candidate 1
 
 - Package the offline editor for Linux using GTK 3 and WebKitGTK. Open dedicated output windows and choose where to save layouts.

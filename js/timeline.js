@@ -79,6 +79,7 @@ LumaForge.bindTimeline = function bindTimeline(project, editor, renderer) {
     editor.commit();
   };
   toggle.onclick = () => {
+    if (!$('audioMixer').hidden) $('mixerClose').click();
     panel.hidden = !panel.hidden;
     $('sceneList').hidden = !panel.hidden;
     toggle.classList.toggle('on', !panel.hidden);

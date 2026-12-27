@@ -10,7 +10,7 @@ Open `LumaForge.html` in a desktop browser to try a change. Keep the editor usab
 - `js/panels.js` handles the side panels, resizable dividers, workspace controls and local preferences.
 - `js/geometry.js` implements perspective transforms and surface bounds. `js/project.js` owns layout validation, storage and undo history.
 - `js/visuals.js` generates the built-in sources. `js/media.js` loads and caches imported files. `js/media-panel.js` handles the library, relinking and video controls.
-- `js/audio.js` manages Web Audio inputs. `js/beat.js` analyzes levels and timing. `js/audio-panel.js` connects the controls, and `js/reactive.js` draws the spectrum-based visuals.
+- `js/audio.js` manages Web Audio inputs. `js/beat.js` analyzes levels and timing. `js/audio-panel.js` connects input controls and meters. `js/audio-mixer.js` manages the waveform, presets and surface reactions. The module `js/reactive.js` draws the spectrum-based visuals.
 - `js/mapping.js` handles coordinates and validation. `js/map-tools.js` handles drawing and point edits. `js/warp.js` renders mesh cells, outlines and masks.
 - `js/snapping.js` finds alignment guides. `js/svg-import.js` converts SVG geometry into outlines, and `js/svg-surfaces.js` manages the preview and adds selected shapes to the project.
 - `js/show.js` advances timed and beat-driven scenes. `js/show-controls.js` manages the show transport and timing dialog. `js/scenes.js` handles scene selection, thumbnails and reordering.

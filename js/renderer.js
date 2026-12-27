@@ -256,15 +256,10 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
         ctx = c.getContext('2d');
       const values = LumaForge.project.sample(l, at);
       for (const view of views) view.planes[i].style.opacity = values.opacity / 100;
-      const { effect, band, amount } = l.reaction;
-      const strength = (levels[band] * amount) / 100;
-      const zoom =
-        effect === 'pulse' || effect === 'zoom'
-          ? 1 + (effect === 'pulse' ? 0.145 : 0.34) * strength
-          : 1;
-      const bright =
-        values.bright * (1 + (effect === 'pulse' ? 0.32 : effect === 'glow' ? 0.75 : 0) * strength);
-      const hue = values.hue + (effect === 'hue' ? 125 * strength : 0);
+      const reaction = LumaForge.project.mixReactions(l, levels);
+      const zoom = reaction.zoom;
+      const bright = values.bright * reaction.bright;
+      const hue = values.hue + reaction.hue;
       const saturation = values.saturation;
       const filter =
         bright === 100 && hue === 0 && saturation === 100

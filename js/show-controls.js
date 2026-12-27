@@ -70,7 +70,7 @@ LumaForge.bindShow = function bindShow(project, renderer, switchTo, commit) {
     if (!show.running) return;
     if (event.target.closest(
       '#workspace, #effectsPanel, #fxHeader, #inspectorPanel, #mapPanel, #library, #layers, #audioPresets, ' +
-      '#audioBand, #audioEffect, #audioAmount, #copyReaction',
+      '#mixerRoutes, #mixList',
     )) pause();
   }
   for (const type of ['pointerdown', 'focusin', 'input'])

@@ -157,8 +157,9 @@ LumaForge.beat = (() => {
     }
     // Use fixed audio windows for looped buffers. A late render can cross multiple onsets.
     // Microphones still use live analyser bins. Both paths feed the same onset detector.
-    function track(buffer, start) {
+    function track(buffer, start, offset = 0) {
       const rate = buffer.sampleRate,
+        first = Math.floor(offset * rate),
         step = Math.round(rate * 0.02);
       const left = buffer.getChannelData(0),
         right = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : left;
@@ -176,7 +177,7 @@ LumaForge.beat = (() => {
             mids = 0,
             high = 0;
           for (let j = 0; j < step; j++) {
-            const i = (cursor + j) % left.length;
+            const i = (first + cursor + j) % left.length;
             const x = (left[i] + right[i]) * 0.5;
             low += lowAlpha * (x - low);
             mid += midAlpha * (x - mid);

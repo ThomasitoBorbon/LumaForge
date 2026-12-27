@@ -139,21 +139,31 @@ For beat cues, start **Audio → Demo**, **File** or **Mic**. Without an input, 
 
 ## Make a scene react to music
 
-1. Choose **New scene** to keep a copy of the current look. Press **Demo** in the **Audio** panel. The studio loop plays at 120 BPM. The pulse indicator follows individual hits, and a tempo estimate appears after several consistent hits.
-2. Choose **Pulse Halo** or **Bass Terrain** under **Reactive visuals** to span the current scene. To change just one surface, select the surface and choose its visual in **Media**.
-3. Under **Surface reaction**, select a surface, a signal and an effect. Try **Bass → Zoom** on Center stage and **Highs → Hue** on the wings. **Amount** scales the effect. **Apply to all surfaces** copies these settings within the current scene. Zoom crops inside the existing corners.
-4. Choose **File** for a local audio loop, or **Mic** to request the browser's default audio input. Use **Stop** to release the input. Closing the panel keeps it active. Space pauses playback and analysis but keeps the microphone connected.
+1. Choose **New scene** to keep a copy of the current look. Open **Mixer** beside **Timeline** or in the **Audio** panel. It replaces the scene thumbnails while open. Use the scene menu in the mixer header to switch scenes. On narrow screens, switch between **Input**, **Reactions** and **Surfaces**.
+2. Press **Demo** to start the 120 BPM studio loop. Watch the pink bass, violet mids and mint highs meters. Try **Mute** to silence the speakers while the meters and visuals keep moving.
+3. Select **Center stage** under **Reactions**, then choose **Load preset… → Full mix**. Bass controls zoom, mids control glow and highs shift the hue. Move each slider to change how strongly the surface responds. Zoom stays inside the mapped corners.
+4. Try **Kick** for bass zoom and beat glow, or **Wash** for a hue shift driven by mids and a glow driven by overall level. Loading a preset replaces the selected surface's reactions and enables them. Use **Undo** to restore the previous mix.
+5. Click **Add** to build a mix of up to four reactions. Choose a signal and an effect for each row. Toggle a row's power button to compare the result. You can also set the effect to **Off** on the last remaining row.
+6. Under **Scene mix**, select another surface or use its power button to bypass all its reactions. **Apply to all surfaces** copies the selected mix, including power settings, to every surface in the current scene.
+
+For a built-in animation, choose **Pulse Halo** or **Bass Terrain** under **Reactive visuals** to span the scene. To change one surface, select it and choose its visual in **Media**. Both animations follow the spectrum even when their mixer reactions are bypassed.
+
+### Play and review a loop
+
+Choose **File** to loop a local track. Drag the demo or file waveform and release to jump to that point, even while paused. Seeking restarts tempo detection and clears manual tap tempo. It leaves video positions and the show clock alone. **Volume** and **Mute** affect speaker playback only.
+
+Use the mixer play button or **Space** on the stage to pause and resume audio and visuals together. Pausing suspends analysis and keeps a microphone connected. Closing the mixer leaves the source active. Choose **Stop** to release it.
 
 ### Choose a signal and set the tempo
 
-**Beat** follows detected attacks. **Bass**, **Mids**, **Highs** and **Level** continuously follow the sound. **Sensitivity** changes the response independently of playback volume. The two reactive visuals also use the spectrum internally, even with the extra surface effect set to **Off**. The transport speed control affects visuals and video only.
+**Beat** follows detected attacks. **Bass**, **Mids**, **Highs** and **Level** continuously follow the sound. **Sensitivity** changes the response independently of playback volume. The transport speed control affects visuals and video only.
 
 Automatic tempo estimation works best with a steady pulse around 60–190 BPM. The fit percentage describes how consistently recent hits match the estimated spacing. Syncopation, background noise or slow rendering can produce missed beats or a half- or double-time reading. Tap **Tap tempo** in time at least twice to set the beat pulse manually. Choose **Auto** to return to detection.
 
 ### Audio files and microphone access
 
-Audio stays in the browser. The app never plays microphone input through the speakers or saves recordings. Audio files are decoded in memory, so start with a short WAV or MP3. File support depends on the browser. If a local file or plain HTTP page cannot request microphone access, open the app on localhost or over HTTPS and check browser permissions. Demo and File work without a microphone.
+Choose **Mic** to request access to the default microphone. Audio stays in the browser. The app never plays microphone input through the speakers or saves recordings. Audio files are decoded in memory, so start with a short WAV or MP3. File support depends on the browser. If a local file or plain HTTP page cannot request microphone access, open the app on localhost or over HTTPS and check browser permissions. Demo and File work without a microphone.
 
-Layouts save each surface's reaction per scene. The live input, soundtrack, volume and tap tempo are session-only. Reopen the soundtrack after loading a project on another computer.
+Layouts save each surface's reactions and power settings per scene. Existing version 1 layouts open with their original reaction. Keep a separate export for earlier editors, which ignore extra reactions and power settings. The live input, soundtrack, volume and tap tempo are session-only. Reopen the soundtrack after loading a project on another computer.
 
 [Connect a projector](../README.md#connect-a-projector) · [Save or transfer a project](../README.md#save-or-transfer-a-project)
