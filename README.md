@@ -40,7 +40,7 @@ For a video, scroll to **Inspector → Video**. Pause the clip, drag the playhea
 
 ## Try visual effects
 
-For a 32-second loop featuring all six effects, open the project menu, select **Open layout file**, choose [docs/Afterglow.json](docs/Afterglow.json) and click **Run show**. The demo uses only built-in visuals. Save any work you want to keep before loading it.
+For a 32-second loop featuring all six built-in effects, a custom shader and keyframes, open the project menu, select **Open layout file**, choose [docs/Afterglow.json](docs/Afterglow.json) and click **Run show**. The demo uses only built-in visuals. Save any work you want to keep before loading it.
 
 In the sample project, select **Center stage**. In **Effects** on the left, choose **Presets → Prism wheel**. Open **Presets** again and choose **Copy stack to all surfaces in this scene** to span the three panels. Switch scenes to keep the original mapping and try another look.
 
@@ -120,3 +120,9 @@ Each scene stores up to 32 keys per surface in version 1 layouts. Positions are 
 Use **Projectors and edge blending** beside **Open output**. Choose one to four displays and arrange them horizontally or vertically. Open each window individually, move it to its display and double-click to fill the screen. Multiple outputs stretch equal slices of the stage to the displays. Match the physical overlap to the percentage of one display, then adjust gamma for seam brightness. Try a Test Grid before a show.
 
 The editor and preview show the whole stage. Blackout covers every projector together. The header closes all windows. Layouts save the arrangement and blend settings. Opening windows always requires an operator.
+
+## Custom shaders
+
+Choose **Effects → + → Custom shader**. Start with a sample or write a formula per RGB channel. The draft preview uses the surface source and runs independently. **Apply** inserts an editable pass with Mix and Speed. Include it in presets like any other effect.
+
+For example, try `1-r`, `1-g` and `1-b`. Formulas accept r, g, b, x, y, elapsed seconds t, parentheses, arithmetic, sin, cos, abs and fract. Channels and coordinates range from 0 to 1. Alpha is preserved. Division near zero returns zero. Each channel allows 100 characters and 48 tokens. This bounded expression language compiles to WebGL 2 and also works in Canvas. Version 1 layouts store formulas with their effects.

@@ -19,6 +19,7 @@
     <script defer src="js/mapping.js"></script>
     <script defer src="js/snapping.js"></script>
     <script defer src="js/svg-import.js"></script>
+    <script defer src="js/shader.js"></script>
     <script defer src="js/project.js"></script>
     <script defer src="js/dom.js"></script>
     <script defer src="js/panels.js"></script>
@@ -106,6 +107,7 @@
             <button id="fxPresets" aria-haspopup="dialog">Presets<i data-i="down"></i></button>
           </div>
           <div id="fxPalette"></div>
+          <button id="shaderNew" class="outline wide">Custom shader</button>
           <div id="fxStack" aria-label="Effects in processing order"></div>
           <div class="row fxMeter">
             <span id="fxEngine">Idle</span><span id="fxFps"></span>
@@ -764,6 +766,17 @@
         <span id="mediaNote" role="status"></span>
         <span id="resultCount"></span>
       </div>
+    </dialog>
+    <dialog id="shaderDialog" aria-labelledby="shaderHeading">
+      <div class="row">
+        <h2 id="shaderHeading">Custom shader</h2>
+        <button class="icon right" id="shaderClose" title="Close shader" data-i="close"></button>
+      </div>
+      <canvas id="shaderPreview" width="320" height="160"></canvas>
+      <select id="shaderExamples" aria-label="Shader examples"><option value="">Load example…</option></select>
+      <p>Use r, g, b and x, y from 0 to 1, time t in seconds, + − * / and sin, cos, abs, fract.</p>
+      <div id="shaderFields"></div>
+      <div class="row"><small id="shaderStatus" role="status"></small><button id="shaderApply" class="primary right">Apply</button></div>
     </dialog>
     <dialog id="fxDialog" aria-labelledby="fxHeading">
       <div class="row">

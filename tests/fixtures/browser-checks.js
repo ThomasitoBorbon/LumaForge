@@ -305,6 +305,27 @@
         check(JSON.stringify(project.surface().p) === before, 'Effects changed the mapping');
         restore();
       });
+      await run('custom shader validation, preview, apply and undo', () => {
+        $('shaderNew').click();
+        const red = $('shaderFields').querySelector('input');
+        red.value = 'sin(';
+        red.dispatchEvent(new Event('input'));
+        check($('shaderApply').disabled && !project.style().effects.length, 'Invalid shader applied');
+        change('shaderExamples', 'Negative');
+        $('shaderApply').click();
+        check(project.style().effects[0].rgb[0] === '1-r', 'Shader formula lost');
+        const fx = LumaForge.effects.create(), input = canvas(12, 12), ctx = input.getContext('2d');
+        ctx.fillStyle = 'red';
+        ctx.fillRect(0, 0, 12, 12);
+        fx.begin(1);
+        const result = fx.render(project.style(), { node: input, width: 12, height: 12 }, 0);
+        ctx.drawImage(result, 0, 0);
+        const pixel = ctx.getImageData(4, 4, 1, 1).data;
+        check(pixel[0] < 5 && pixel[1] > 250 && pixel[2] > 250, 'Shader pixel mismatch');
+        $('undo').click();
+        check(!project.style().effects.length, 'Shader undo failed');
+        restore();
+      });
       await run('effect pixels, feedback isolation and fixed mask edges', () => {
         const fx = LumaForge.effects.create();
         const node = canvas(96, 48), ctx = node.getContext('2d');

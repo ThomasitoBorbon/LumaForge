@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 function app() {
   const context = vm.createContext({});
-  for (const file of ['geometry', 'mapping', 'project', 'effects', 'effects-canvas'])
+  for (const file of ['geometry', 'mapping', 'shader', 'project', 'effects', 'effects-canvas'])
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', file + '.js'), 'utf8'), context);
   return vm.runInContext('LumaForge', context);
 }
@@ -32,7 +32,7 @@ test('all six effect types round-trip with order, enable flags, bypass and histo
   let json;
   const storage = { getItem: () => json, setItem: (_, value) => { json = value; } };
   const model = project.createProject(storage);
-  const list = Object.keys(effectTypes).map(newEffect);
+  const list = Object.keys(effectTypes).filter((type) => type !== 'shader').map(newEffect);
   list[0].enabled = false;
   list[1].axis = 2;
   model.style().effects = list;
@@ -198,4 +198,17 @@ test('the offline Afterglow demo covers every effect and a complete 32-second lo
     }
   }
   assert.deepEqual([...used].sort(), Object.keys(effectTypes).sort());
+});
+
+test('custom expressions are bounded, reusable and reject script or GLSL input', () => {
+  const { shader } = app(), fx = newEffect('shader');
+  assert.equal(validEffects([fx]), true);
+  for (const source of ['r;discard', '1e10', 't.constructor', 'sin()', '', 'x y', 'x+'.repeat(50) + 'r']) {
+    fx.rgb[0] = source;
+    assert.equal(validEffects([fx]), false);
+  }
+  const code = shader.compile(['1-r*0.5', 'sin(t)+.25', 'b/0']);
+  const pixel = { r: 1, b: 0.25, t: 0 };
+  assert.deepEqual(Array.from(code.run, (fn) => fn(pixel)), [0.5, 0.25, 0]);
+  for (const rgb of Object.values(shader.examples)) assert.ok(shader.compile(rgb).gl);
 });

@@ -50,7 +50,7 @@ LumaForge.createCanvasEffects = function createCanvasEffects() {
     }
     for (let i = 0; i < dst.length; i++) dst[i] = src[i] + scratch[i];
   }
-  function passPixels(src, dst, w, h, { mode, args: [a, b, c], trail, advance }) {
+  function passPixels(src, dst, w, h, { mode, args: [a, b, c], trail, advance, shader }) {
     const source = new Uint32Array(src.buffer), result = new Uint32Array(dst.buffer);
     const column = (x) => Math.min(w - 1, Math.floor(x * w));
     const row = (y) => Math.min(h - 1, Math.floor(y * h)) * w;
@@ -92,6 +92,19 @@ LumaForge.createCanvasEffects = function createCanvasEffects() {
         const shift = a * Math.sin((y + 0.5) / h * tau * b + c);
         for (let x = 0; x < w; x++)
           result[y * w + x] = source[y * w + column(fold((x + 0.5) / w + shift))];
+      }
+    } else if (mode === 6) {
+      const p = { t: b };
+      for (let i = 0; i < w * h; i++) {
+        const j = i * 4;
+        p.x = (i % w + 0.5) / w;
+        p.y = (Math.floor(i / w) + 0.5) / h;
+        p.r = src[j] / 255;
+        p.g = src[j + 1] / 255;
+        p.b = src[j + 2] / 255;
+        for (let k = 0; k < 3; k++)
+          dst[j + k] = src[j + k] * (1 - a) + 255 * a * Math.min(1, Math.max(0, shader.run[k](p)));
+        dst[j + 3] = src[j + 3];
       }
     } else if (mode === 4) {
       bloom(src, dst, w, h, a, Math.max(1, Math.round(b * h)));

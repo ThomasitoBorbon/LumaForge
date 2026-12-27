@@ -173,7 +173,7 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
   new ResizeObserver(layout).observe(area);
 
   window.onkeydown = (e) => {
-    if (drag || ['outputDialog', 'midiDialog', 'modal', 'svgDialog', 'cueDialog', 'fxDialog', 'mediaDialog'].some((id) => $(id).open)) return;
+    if (drag || ['shaderDialog', 'outputDialog', 'midiDialog', 'modal', 'svgDialog', 'cueDialog', 'fxDialog', 'mediaDialog'].some((id) => $(id).open)) return;
     const k = e.key.toLowerCase();
     if ((k === ' ' || k === 'enter') && e.target.matches('button[aria-controls], .close')) return;
     if (k === 'escape' && (!$('menu').hidden || $('app').matches('.drawer-left, .drawer-side'))) {

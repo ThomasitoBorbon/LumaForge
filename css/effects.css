@@ -177,3 +177,8 @@
     height: 34px;
   }
 }
+#shaderNew, .fxFields button.wide { width: 100%; margin: 6px 0; font-size: 0.9rem; }
+#shaderPreview { width: 100%; background: black; border-radius: 6px; margin: 14px 0; }
+#shaderFields input { width: 82%; font: 0.92rem monospace; margin-left: auto; }
+#shaderFields label { margin-bottom: 9px; }
+#shaderDialog p, #shaderStatus { color: var(--dim); font-size: 0.92rem; }

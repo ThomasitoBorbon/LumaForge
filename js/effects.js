@@ -17,6 +17,8 @@ LumaForge.effects = (() => {
         return { mode: 3, args: [fx.amplitude / 500, fx.frequency, time * fx.speed * 0.09] };
       case 'bloom':
         return { mode: 4, args: [fx.strength / 25, fx.radius / 540, h / w] };
+      case 'shader':
+        return { mode: 6, shader: LumaForge.shader.compile(fx.rgb), args: [fx.mix / 100, time * fx.speed / 100, 0] };
       case 'trails': {
         const fade = fx.persistence ? Math.pow(0.5, dt / (0.001 + 1.8 * (fx.persistence / 100) ** 3)) : 0;
         return { mode: 5, args: [fade, Math.exp(-fx.drift * dt / 100), 0] };
@@ -74,7 +76,8 @@ LumaForge.effects = (() => {
       previous = null;
       if (!engine) initialize();
       const gpu = backend === 'WebGL 2';
-      const limit = thumbnail ? 192 : {
+      const custom = look.effects.some((fx) => fx.type === 'shader' && fx.enabled);
+      const limit = thumbnail ? 192 : custom && !gpu ? 320 : {
         draft: gpu ? 640 : 320,
         balanced: gpu ? 1024 : 512,
         high: gpu ? 1920 : 768,

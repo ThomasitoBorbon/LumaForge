@@ -501,9 +501,38 @@
               "enabled": true,
               "persistence": 59,
               "drift": -20
+            },
+            {
+              "type": "shader",
+              "enabled": true,
+              "mix": 55,
+              "speed": 60,
+              "rgb": [
+                "r+0.28*sin(x*12+t)",
+                "g",
+                "b+0.2*cos(y*12+t)"
+              ]
             }
           ],
-          "bypass": false
+          "bypass": false,
+          "keys": [
+            {
+              "at": 500,
+              "opacity": 100,
+              "bright": 120,
+              "hue": 45,
+              "saturation": 130,
+              "ease": "smooth"
+            },
+            {
+              "at": 1000,
+              "opacity": 100,
+              "bright": 100,
+              "hue": 0,
+              "saturation": 100,
+              "ease": "smooth"
+            }
+          ]
         },
         {
           "src": "Contours",
@@ -537,9 +566,38 @@
               "enabled": true,
               "persistence": 59,
               "drift": -20
+            },
+            {
+              "type": "shader",
+              "enabled": true,
+              "mix": 55,
+              "speed": 60,
+              "rgb": [
+                "r+0.28*sin(x*12+t)",
+                "g",
+                "b+0.2*cos(y*12+t)"
+              ]
             }
           ],
-          "bypass": false
+          "bypass": false,
+          "keys": [
+            {
+              "at": 500,
+              "opacity": 100,
+              "bright": 120,
+              "hue": 45,
+              "saturation": 130,
+              "ease": "smooth"
+            },
+            {
+              "at": 1000,
+              "opacity": 100,
+              "bright": 100,
+              "hue": 0,
+              "saturation": 100,
+              "ease": "smooth"
+            }
+          ]
         },
         {
           "src": "Contours",
@@ -573,9 +631,38 @@
               "enabled": true,
               "persistence": 59,
               "drift": -20
+            },
+            {
+              "type": "shader",
+              "enabled": true,
+              "mix": 55,
+              "speed": 60,
+              "rgb": [
+                "r+0.28*sin(x*12+t)",
+                "g",
+                "b+0.2*cos(y*12+t)"
+              ]
             }
           ],
-          "bypass": false
+          "bypass": false,
+          "keys": [
+            {
+              "at": 500,
+              "opacity": 100,
+              "bright": 120,
+              "hue": 45,
+              "saturation": 130,
+              "ease": "smooth"
+            },
+            {
+              "at": 1000,
+              "opacity": 100,
+              "bright": 100,
+              "hue": 0,
+              "saturation": 100,
+              "ease": "smooth"
+            }
+          ]
         }
       ]
     }

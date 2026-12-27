@@ -74,24 +74,55 @@ LumaForge.createGLEffects = function createGLEffects(canvas) {
     alpha: true, depth: false, stencil: false, antialias: false, premultipliedAlpha: true,
   });
   if (!gl) return null;
-  const program = gl.createProgram();
-  function compile(type, source) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
+  function build(fragment) {
+    const program = gl.createProgram();
+    function compile(type, source) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+      gl.deleteShader(shader);
+    }
+    compile(gl.VERTEX_SHADER, LumaForge.effectShaders.vertex);
+    compile(gl.FRAGMENT_SHADER, fragment);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      const error = gl.getProgramInfoLog(program);
+      gl.deleteProgram(program);
+      throw Error(error);
+    }
+    gl.useProgram(program);
+    const location = (name) => gl.getUniformLocation(program, name);
+    gl.uniform1i(location('image'), 0);
+    gl.uniform1i(location('history'), 1);
+    return { program, mode: location('mode'), args: location('args') };
   }
-  compile(gl.VERTEX_SHADER, LumaForge.effectShaders.vertex);
-  compile(gl.FRAGMENT_SHADER, LumaForge.effectShaders.fragment);
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
-  gl.useProgram(program);
-  const location = (name) => gl.getUniformLocation(program, name);
-  const mode = location('mode'), args = location('args');
-  gl.uniform1i(location('image'), 0);
-  gl.uniform1i(location('history'), 1);
+  const standard = build(LumaForge.effectShaders.fragment), custom = new Map();
+  function select(shader) {
+    if (!shader) return standard;
+    if (!custom.has(shader.gl)) {
+      const fragment = `#version 300 es
+        precision highp float;
+        in vec2 uv;
+        out vec4 color;
+        uniform sampler2D image;
+        uniform vec3 args;
+        float divide(float a, float b) { return abs(b) < 0.00001 ? 0.0 : a/b; }
+        void main() {
+          vec4 src = texture(image, vec2(uv.x, 1.0 - uv.y));
+          vec3 pixel = src.rgb / max(src.a, 0.00001);
+          vec3 rgb = clamp(vec3(${shader.gl}), 0.0, 1.0);
+          color = vec4(mix(pixel, rgb, args.x) * src.a, src.a);
+        }`;
+      if (custom.size >= 32) {
+        const first = custom.keys().next().value;
+        gl.deleteProgram(custom.get(first).program);
+        custom.delete(first);
+      }
+      custom.set(shader.gl, build(fragment));
+    }
+    return custom.get(shader.gl);
+  }
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
 
@@ -140,6 +171,8 @@ LumaForge.createGLEffects = function createGLEffects(canvas) {
       gl.bindTexture(gl.TEXTURE_2D, trail?.buffer || input);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, read);
+      const { program, mode, args } = select(pass.shader);
+      gl.useProgram(program);
       gl.uniform1i(mode, pass.mode);
       gl.uniform3fv(args, pass.args);
       gl.drawArrays(gl.TRIANGLES, 0, 3);

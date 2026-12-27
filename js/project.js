@@ -56,6 +56,10 @@ LumaForge.project = (() => {
         ['radius', 'Radius', 1, 50, 18],
       ],
     },
+    shader: {
+      name: 'Shader',
+      controls: [['mix', 'Mix', 0, 100, 100, '%'], ['speed', 'Speed', -200, 200, 100, '%']],
+    },
     trails: {
       name: 'Trails',
       controls: [
@@ -67,6 +71,7 @@ LumaForge.project = (() => {
   function newEffect(type) {
     const effect = { type, enabled: true };
     for (const [key, , , , value] of effectTypes[type].controls) effect[key] = value;
+    if (type === 'shader') effect.rgb = [...LumaForge.shader.examples['Chromatic sweep']];
     return effect;
   }
   function validEffects(list) {
@@ -74,7 +79,10 @@ LumaForge.project = (() => {
       if (!item || typeof item.type !== 'string' || !Object.hasOwn(effectTypes, item.type) ||
           typeof item.enabled !== 'boolean') return false;
       const { controls } = effectTypes[item.type];
-      return Object.keys(item).length === controls.length + 2 &&
+      if (item.type === 'shader') {
+        try { LumaForge.shader.compile(item.rgb); } catch { return false; }
+      }
+      return Object.keys(item).length === controls.length + (item.type === 'shader' ? 3 : 2) &&
         controls.every(([key, , min, max]) =>
           Number.isInteger(item[key]) && item[key] >= min && item[key] <= max);
     });

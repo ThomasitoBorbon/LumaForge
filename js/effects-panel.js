@@ -11,7 +11,7 @@ LumaForge.bindEffects = function bindEffects(project, library, editor, renderer,
     if (panel.hidden) $('fxToggle').click();
   }
   function showPalette(visible) {
-    palette.hidden = !visible;
+    $('shaderNew').hidden = palette.hidden = !visible;
     $('fxAdd').setAttribute('aria-expanded', visible);
     if (visible) panel.scrollTop = 0;
   }
@@ -41,6 +41,7 @@ LumaForge.bindEffects = function bindEffects(project, library, editor, renderer,
       wave: 'Portal', bloom: 'Solar Flare', trails: 'Silk Wave',
     };
     for (const [type, source] of Object.entries(examples)) {
+      if (type === 'shader') continue;
       const { name } = effectTypes[type], effect = newEffect(type);
       const button = btn('fxSample', 'Add ' + name, () => add(type));
       button.dataset.effect = type;
@@ -166,6 +167,11 @@ LumaForge.bindEffects = function bindEffects(project, library, editor, renderer,
     if (expanded === item) {
       const fields = el('div', 'fxFields');
       for (const spec of controls) fields.append(control(item, i, spec));
+      if (item.type === 'shader') {
+        const edit = btn('outline wide', 'Edit shader', () => openShader(item));
+        edit.textContent = 'Edit shader';
+        fields.append(edit);
+      }
       node.append(fields);
     }
     return node;
@@ -180,7 +186,7 @@ LumaForge.bindEffects = function bindEffects(project, library, editor, renderer,
     $('fxBypass').disabled = !effects.length;
     $('fxBypass').setAttribute('aria-pressed', bypass);
     $('fxBypass').classList.toggle('on', bypass);
-    $('fxAdd').disabled = effects.length >= maxEffects;
+    $('shaderNew').disabled = $('fxAdd').disabled = effects.length >= maxEffects;
     $('fxSurface').textContent = bypass ? 'Bypassed' : surface().name;
     $('fxSurface').title = scene().name + ' · ' + surface().name;
     stack.classList.toggle('bypassed', bypass);
@@ -289,6 +295,69 @@ LumaForge.bindEffects = function bindEffects(project, library, editor, renderer,
     dialog.close();
     commit();
     tell('Effects copied across this scene.');
+  };
+  const shaderDialog = $('shaderDialog'), shaderPreview = LumaForge.effects.create(true);
+  const shaderInputs = ['Red', 'Green', 'Blue'].map((name) => {
+    const label = el('label', 'row', name), input = el('input');
+    input.maxLength = 100;
+    input.spellcheck = false;
+    input.oninput = validate;
+    label.append(input);
+    $('shaderFields').append(label);
+    return input;
+  });
+  let editing, draft, timer;
+  function validate() {
+    const rgb = shaderInputs.map((input) => input.value);
+    try {
+      LumaForge.shader.compile(rgb);
+      draft.rgb = rgb;
+      $('shaderStatus').textContent = 'Preview ready';
+      $('shaderApply').disabled = false;
+    } catch (error) {
+      $('shaderStatus').textContent = error.message;
+      $('shaderApply').disabled = true;
+    }
+  }
+  function preview() {
+    const src = library.sourceOf(style().src) || library.sourceOf('Test Grid');
+    const result = shaderPreview.render({ effects: [draft] }, src, performance.now() / 1000);
+    const ctx = $('shaderPreview').getContext('2d');
+    ctx.clearRect(0, 0, 320, 160);
+    ctx.drawImage(result, 0, 0, 320, 160);
+  }
+  function fill(rgb) {
+    shaderInputs.forEach((input, i) => { input.value = rgb[i]; });
+    validate();
+    preview();
+  }
+  function openShader(item) {
+    editor.pauseShow();
+    editing = item;
+    draft = item ? { ...item, enabled: true } : newEffect('shader');
+    $('shaderExamples').value = '';
+    fill(draft.rgb);
+    shaderDialog.showModal();
+    timer = setInterval(preview, 100);
+  }
+  for (const name of Object.keys(LumaForge.shader.examples))
+    $('shaderExamples').add(new Option(name, name));
+  $('shaderExamples').onchange = (event) => {
+    if (event.target.value) fill(LumaForge.shader.examples[event.target.value]);
+  };
+  $('shaderNew').onclick = () => openShader(null);
+  $('shaderClose').onclick = () => shaderDialog.close();
+  shaderDialog.onclose = () => clearInterval(timer);
+  $('shaderApply').onclick = () => {
+    if (editing) editing.rgb = draft.rgb;
+    else {
+      if (style().effects.length >= maxEffects) return;
+      style().effects.push(draft);
+      style().bypass = false;
+    }
+    expanded = editing || draft;
+    shaderDialog.close();
+    commit(expanded);
   };
   buildPalette();
   return { sync };
