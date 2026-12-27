@@ -71,7 +71,8 @@ LumaForge.bindOutput = function bindOutput(project, renderer, switchTo) {
         if (e.code === 'KeyF') fullscreen(d);
         if (e.code === 'KeyB') $('black').click();
         if (e.code === 'Space') toggle();
-        if (+e.key > 0 && +e.key <= state.scenes.length) switchTo(+e.key - 1);
+        if (+e.key > 0 && +e.key <= state.scenes.length && !document.querySelector('dialog[open]'))
+          switchTo(+e.key - 1);
       };
       p.addEventListener('resize', layout);
       p.addEventListener('pagehide', () => {

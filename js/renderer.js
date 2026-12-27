@@ -14,14 +14,21 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
     oy = 0,
     black = false,
     external = null,
+    transition = null,
     dirty = true;
-  const editor = { root: $('art'), planes: [] };
+  function layer(parent) {
+    const root = parent.ownerDocument.createElement('div');
+    root.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+    parent.append(root);
+    return { root, planes: [] };
+  }
+  const editor = { root: $('art'), current: layer($('art')) };
   function target(node) {
     const root = node.ownerDocument.createElement('div');
     node.prepend(root);
     root.style.cssText =
       'position:absolute;overflow:hidden;background:#000;isolation:isolate;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none';
-    return { root, planes: [] };
+    return { root, current: layer(root) };
   }
   const solo = target($('solo'));
   function targets() {
@@ -56,43 +63,58 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
     viewSize(solo);
     place();
   }
+  function placeLayer(v, cue, scale) {
+    while (v.planes.length > state.surfaces.length) v.planes.pop().remove();
+    state.surfaces.forEach((item, i) => {
+      if (!v.planes[i]) {
+        let c = v.root.ownerDocument.createElement('canvas');
+        c.className = 'renderPlane';
+        c.style.cssText =
+          'position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none';
+        v.root.prepend(c);
+        v.planes.push(c);
+      }
+      const c = v.planes[i],
+        l = cue.looks[i],
+        src = sourceOf(l.src)?.node;
+      // Reserve the whole frame, including any transparent margins around the image.
+      const [w, h] =
+        l.fit === 'contain' || l.fit === 'cover'
+          ? frameSize(item.p)
+          : [
+              src?.videoWidth || src?.naturalWidth || src?.width || 1280,
+              src?.videoHeight || src?.naturalHeight || src?.height || 640,
+            ];
+      const [start, end] = l.fit === 'span' ? item.span : [0, 1],
+        factor = Math.min(1, W / w, H / h),
+        cw = Math.max(1, Math.round(w * (end - start) * factor)),
+        ch = Math.max(1, Math.round(h * factor));
+      if (c.width !== cw) c.width = cw;
+      if (c.height !== ch) c.height = ch;
+      c.style.transform = matrix(item.p, cw, ch, scale);
+      c.style.opacity = l.opacity / 100;
+      c.style.mixBlendMode = l.blend;
+      c.style.display = item.visible ? '' : 'none';
+    });
+  }
   function place() {
+    if (transition && !state.scenes.includes(transition.from)) cancelTransition();
     const scale = $('fitbox').getBoundingClientRect().width / W;
     for (const v of targets()) {
       const s = v === editor ? scale : v.root.getBoundingClientRect().width / W;
       v.root.style.visibility = v !== editor && black ? 'hidden' : '';
-      while (v.planes.length > state.surfaces.length) v.planes.pop().remove();
-      state.surfaces.forEach((item, i) => {
-        if (!v.planes[i]) {
-          let c = v.root.ownerDocument.createElement('canvas');
-          c.className = 'renderPlane';
-          c.style.cssText =
-            'position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none';
-          v.root.prepend(c);
-          v.planes.push(c);
+      if (transition) {
+        if (!v.previous) {
+          v.previous = v.current;
+          v.current = layer(v.root);
+          // Opacity and clipping isolate a scene's blend modes. Give each
+          // projected scene the same black backdrop as steady playback.
+          if (v !== editor && transition.type !== 'slide')
+            v.previous.root.style.background = v.current.root.style.background = '#000';
         }
-        const c = v.planes[i],
-          l = scene().looks[i],
-          src = sourceOf(l.src)?.node;
-        // Reserve the whole frame, including any transparent margins around the image.
-        const [w, h] =
-          l.fit === 'contain' || l.fit === 'cover'
-            ? frameSize(item.p)
-            : [
-                src?.videoWidth || src?.naturalWidth || src?.width || 1280,
-                src?.videoHeight || src?.naturalHeight || src?.height || 640,
-              ];
-        const [start, end] = l.fit === 'span' ? item.span : [0, 1],
-          factor = Math.min(1, W / w, H / h),
-          cw = Math.max(1, Math.round(w * (end - start) * factor)),
-          ch = Math.max(1, Math.round(h * factor));
-        if (c.width !== cw) c.width = cw;
-        if (c.height !== ch) c.height = ch;
-        c.style.transform = matrix(item.p, cw, ch, s);
-        c.style.opacity = l.opacity / 100;
-        c.style.mixBlendMode = l.blend;
-        c.style.display = item.visible ? '' : 'none';
-      });
+        placeLayer(v.previous, transition.from, s);
+      }
+      placeLayer(v.current, scene(), s);
     }
     const sel = surface();
     const { flatten, frame } = LumaForge.mapping;
@@ -120,18 +142,71 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
     dirty = true;
   }
   let levels = LumaForge.beat.empty();
+  function beginTransition(from, type, duration) {
+    cancelTransition();
+    if (!playing || type === 'cut' || !(duration > 0)) return;
+    transition = { from, type, duration, time: 0, masks: new WeakMap() };
+    dirty = true;
+  }
+  function cancelTransition() {
+    if (!transition) return;
+    transition = null;
+    // Preview may have closed during the transition, leaving a hidden layer.
+    for (const v of [editor, solo, external]) {
+      if (!v?.previous) continue;
+      v.previous.root.remove();
+      v.previous = null;
+      const style = v.current.root.style;
+      style.opacity = style.mixBlendMode = style.clipPath = style.background = '';
+    }
+    syncVideo();
+    dirty = true;
+  }
+  function composite(view, type, p) {
+    const from = view.previous.root.style,
+      to = view.current.root.style;
+    if (type === 'crossfade') {
+      // Sum the weighted scenes so an opaque image stays opaque at the midpoint.
+      to.mixBlendMode = 'plus-lighter';
+      from.opacity = 1 - p;
+      to.opacity = p;
+    } else if (type === 'black') {
+      from.opacity = Math.max(0, 1 - 2 * p);
+      to.opacity = Math.max(0, 2 * p - 1);
+    } else if (type === 'wipe') {
+      from.clipPath = 'inset(0 0 0 ' + p * 100 + '%)';
+      to.clipPath = 'inset(0 ' + (1 - p) * 100 + '% 0 0)';
+    }
+  }
+  function sources() {
+    const used = new Set(scene().looks.map((l) => l.src));
+    if (transition) for (const l of transition.from.looks) used.add(l.src);
+    return used;
+  }
   function paint() {
-    const srcs = new Set(scene().looks.map((l) => l.src));
-    for (const id of srcs) {
+    for (const id of sources()) {
       const x = sourceOf(id);
       if (x?.draw && id !== 'Test Grid') x.draw(elapsed, levels);
     }
     const views = targets();
+    let shift = 0;
+    if (transition) {
+      const { type, from, time, duration } = transition;
+      const p = time / duration;
+      for (const view of views) composite(view, type, p);
+      paintLayer(views.map((v) => v.previous), from, type === 'slide' ? -p : 0);
+      if (type === 'slide') shift = 1 - p;
+    }
+    paintLayer(views.map((v) => v.current), scene(), shift);
+    dirty = false;
+  }
+  function paintLayer(views, cue, shift) {
+    const [primary, ...copies] = views;
     state.surfaces.forEach((s, i) => {
       if (!s.visible) return;
-      let l = scene().looks[i],
+      const l = cue.looks[i],
         src = sourceOf(l.src),
-        c = editor.planes[i],
+        c = primary.planes[i],
         ctx = c.getContext('2d');
       const { effect, band, amount } = l.reaction;
       const strength = (levels[band] * amount) / 100;
@@ -157,26 +232,41 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
         if (view.planes[i].style.filter !== filter) view.planes[i].style.filter = filter;
       ctx.clearRect(0, 0, c.width, c.height);
       if (src && (src.node.tagName !== 'VIDEO' || src.node.readyState >= 2)) {
-        LumaForge.warp.draw(ctx, s, src.node, mediaRect(s, l.fit, src, zoom));
-      }
-      for (const v of views)
-        if (v !== editor) {
-          let d = v.planes[i].getContext('2d');
-          d.clearRect(0, 0, c.width, c.height);
-          d.drawImage(c, 0, 0);
+        const rect = mediaRect(s, l.fit, src, zoom);
+        // A single surface can have different canvas sizes in the two layers.
+        // Keep their cached feathered stencils separate while sharing live geometry.
+        const current = editor.current.planes[i];
+        if (transition && (c.width !== current.width || c.height !== current.height)) {
+          const { masks } = transition;
+          if (!masks.has(s)) masks.set(s, Object.create(s));
+          s = masks.get(s);
         }
+        LumaForge.warp.draw(ctx, s, src.node, rect, shift);
+      }
+      for (const v of copies) {
+        const d = v.planes[i].getContext('2d');
+        d.clearRect(0, 0, c.width, c.height);
+        d.drawImage(c, 0, 0);
+      }
     });
-    dirty = false;
   }
   let raf = 0,
     host = window,
     drawTime = -100;
   function tick() {
     raf = host.requestAnimationFrame(tick);
-    let now = performance.now();
-    if (playing) elapsed += (now - stamp) * 0.001 * Number($('speed').value);
+    const now = performance.now(),
+      delta = (now - stamp) / 1000;
     stamp = now;
+    if (playing) {
+      elapsed += delta * Number($('speed').value);
+      if (transition) {
+        transition.time += delta;
+        if (transition.time >= transition.duration) cancelTransition();
+      }
+    }
     levels = audio.sample();
+    renderer.onTick?.(delta, levels, playing, audio.mode);
     if (dirty || (playing && now - drawTime >= 16)) {
       drawTime = now;
       audio.onframe(levels);
@@ -195,7 +285,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
     raf = host.requestAnimationFrame(tick);
   }
   function syncVideo() {
-    const used = new Set(scene().looks.map((l) => l.src));
+    const used = sources();
     for (const [id, x] of library.imported())
       if (x.node.tagName === 'VIDEO') {
         x.node.playbackRate = Number($('speed').value);
@@ -205,6 +295,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
   }
   function toggle() {
     playing = !playing;
+    if (playing) stamp = performance.now();
     audio.setPlaying(playing);
     $('play').innerHTML = icon(playing ? 'pause' : 'play');
     $('play').title = playing ? 'Pause (Space)' : 'Play (Space)';
@@ -245,7 +336,12 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
   function stop() {
     host.cancelAnimationFrame(raf);
   }
-  return {
+  const renderer = {
+    beginTransition,
+    cancelTransition,
+    get playing() {
+      return playing;
+    },
     invalidate: () => {
       dirty = true;
     },
@@ -264,4 +360,5 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
       return { ox, oy };
     },
   };
+  return renderer;
 };

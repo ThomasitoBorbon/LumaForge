@@ -27,12 +27,12 @@ LumaForge.bindFiles = function bindFiles(project, library, editor) {
   function help() {
     promptBox(
       'Using LumaForge',
-      'Select a surface, then choose a visual in Media. Drag any corner to line it up. Shift-click to select several surfaces. Use Map to rotate or align the selection.',
+      'Drag corners to align a surface. Shift-click to select several. Drag scene thumbnails to set the order. Choose Timing to set a transition and duration, then Run show.',
       'Got it',
     );
     for (const [a, b] of [
       ['Switch scenes', '1 – 9'],
-      ['Play or pause', 'Space'],
+      ['Pause or resume media and show clock', 'Space'],
       ['Edit or pan', 'V / H'],
       ['Copy or paste surfaces', modKey + 'C / ' + modKey + 'V'],
       ['Delete selected surface', 'Delete'],
@@ -99,6 +99,7 @@ LumaForge.bindFiles = function bindFiles(project, library, editor) {
     if (!b.contains(e.target) && !b.anchor?.contains(e.target)) b.hidden = true;
   });
   function sceneMenu() {
+    editor.pauseShow();
     let opts = [
       [
         'edit',
@@ -117,6 +118,7 @@ LumaForge.bindFiles = function bindFiles(project, library, editor) {
             scene().name,
           ),
       ],
+      ['timer', 'Timing and transition', () => $('cueSettings').click()],
       ['copy', 'Duplicate scene', newScene],
       [
         'layers',
@@ -132,6 +134,10 @@ LumaForge.bindFiles = function bindFiles(project, library, editor) {
         },
       ],
     ];
+    if (state.current > 0)
+      opts.push(['prev', 'Move scene earlier', () => editor.moveScene(state.current, state.current - 1)]);
+    if (state.current < state.scenes.length - 1)
+      opts.push(['next', 'Move scene later', () => editor.moveScene(state.current, state.current + 1)]);
     if (state.scenes.length > 1)
       opts.push(null, [
         'trash',
@@ -235,6 +241,9 @@ LumaForge.bindFiles = function bindFiles(project, library, editor) {
   };
 
   async function addFiles(files) {
+    if (!files.length) return;
+    editor.pauseShow();
+    const target = style();
     let first;
     for (let f of files) {
       const key = 'local:' + f.name;
@@ -246,11 +255,14 @@ LumaForge.bindFiles = function bindFiles(project, library, editor) {
         tell('Could not open ' + f.name + '. Try a browser-compatible image or video.');
       }
     }
-    if (first) assign(first);
+    if (first && target === style()) assign(first);
     else refresh();
     closeDrawer();
   }
-  $('import').onclick = $('importBox').onclick = () => $('mediaFile').click();
+  $('import').onclick = $('importBox').onclick = () => {
+    editor.pauseShow();
+    $('mediaFile').click();
+  };
   $('mediaFile').onchange = (e) => {
     addFiles([...e.target.files]);
     e.target.value = '';

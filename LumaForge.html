@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="css/responsive.css" />
     <link rel="stylesheet" href="css/audio.css" />
     <link rel="stylesheet" href="css/mapping.css" />
+    <link rel="stylesheet" href="css/show.css" />
     <script defer src="js/geometry.js"></script>
     <script defer src="js/mapping.js"></script>
     <script defer src="js/snapping.js"></script>
@@ -26,6 +27,8 @@
     <script defer src="js/warp.js"></script>
     <script defer src="js/map-tools.js"></script>
     <script defer src="js/renderer.js"></script>
+    <script defer src="js/show.js"></script>
+    <script defer src="js/show-controls.js"></script>
     <script defer src="js/scenes.js"></script>
     <script defer src="js/editor.js"></script>
     <script defer src="js/files.js"></script>
@@ -298,7 +301,15 @@
           <div class="transport row">
             <h2>Scenes</h2>
             <button id="sceneMenu" class="icon" title="Scene options" data-i="more"></button>
+            <button id="cueSettings" class="outline" title="Scene timing and transition" aria-haspopup="dialog">
+              <i data-i="timer"></i><span>Timing</span>
+            </button>
             <div class="grow"></div>
+            <span id="showStatus" role="timer"></span>
+            <button class="primary" id="runShow"><i data-i="play"></i><span>Run show</span></button>
+            <button class="icon" id="restartShow" title="Restart show from scene 1" data-i="reset"></button>
+            <button class="icon" id="loopShow" title="Loop show" aria-pressed="false" data-i="loop"></button>
+            <i class="vline"></i>
             <button class="icon" id="previous" title="Previous scene" data-i="prev"></button>
             <button class="icon" id="play" title="Pause (Space)" data-i="pause"></button>
             <button class="icon" id="next" title="Next scene" data-i="next"></button>
@@ -598,6 +609,54 @@
     <input type="file" id="mediaFile" accept="image/*,video/*" hidden multiple />
     <input type="file" id="mapFile" accept=".json,application/json" hidden />
     <input type="file" id="svgFile" accept=".svg,image/svg+xml" hidden />
+    <dialog id="cueDialog" aria-labelledby="cueHeading">
+      <form id="cueForm">
+        <div class="row cueHeader">
+          <div id="cueImage" aria-hidden="true"></div>
+          <div>
+            <h3 id="cueIndex"></h3>
+            <h2 id="cueHeading" class="ellipsis"></h2>
+          </div>
+        </div>
+        <div class="cueFields">
+          <label>Transition in
+            <select id="cueTransition">
+              <option value="cut">Cut</option>
+              <option value="crossfade">Crossfade</option>
+              <option value="black">Fade through black</option>
+              <option value="slide">Slide</option>
+              <option value="wipe">Wipe</option>
+            </select>
+          </label>
+          <label>Seconds
+            <input id="cueDuration" aria-label="Transition seconds" type="number" min="0" max="10" step="any" required />
+          </label>
+          <label>Advance by
+            <select id="cueMode">
+              <option value="time">Time</option>
+              <option value="beats">Beats</option>
+            </select>
+          </label>
+          <label id="timeField">Seconds
+            <input id="cueSeconds" aria-label="Scene seconds" type="number" min="1" max="3600" step="any" required />
+          </label>
+          <label id="beatField">Beats
+            <select id="cueBeats">
+              <option>4</option>
+              <option>8</option>
+              <option>16</option>
+              <option>32</option>
+            </select>
+          </label>
+        </div>
+        <p id="cueNote"></p>
+        <label class="row cueAll"><input id="applyAllCues" type="checkbox" />Apply to all scenes</label>
+        <div class="actions row">
+          <button type="button" id="cueCancel">Cancel</button>
+          <button class="primary" type="submit">Apply</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="svgDialog" aria-labelledby="svgHeading">
       <form id="svgForm">
         <h2 id="svgHeading">Import SVG surfaces</h2>

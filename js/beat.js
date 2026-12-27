@@ -42,6 +42,7 @@ LumaForge.beat = (() => {
       high: 0,
       level: 0,
       beat: 0,
+      beatCount: 0,
       bpm: 0,
       confidence: 0,
       manual: false,
@@ -60,13 +61,31 @@ LumaForge.beat = (() => {
       prev = [0, 0, 0];
     let auto = { bpm: 0, confidence: 0 },
       manualPeriod = 0,
-      origin = 0;
+      origin = 0,
+      lastPulse = -Infinity;
+    // Keep one count if a tap and an audio onset land on the same beat.
+    function pulse(t) {
+      if (t - lastPulse <= 0.275) return;
+      lastPulse = t;
+      values.beatCount++;
+    }
+    function advanceManualClock(t) {
+      const beats = Math.floor((t - origin) / manualPeriod + 1e-9);
+      if (beats > 0) {
+        origin += beats * manualPeriod;
+        lastPulse = origin;
+        values.beatCount += beats;
+      }
+      return Math.max(0, t - origin);
+    }
     function tap(t) {
       if (t - taps.at(-1) < minPeriod - 0.02) return;
       if (t - taps.at(-1) > maxPeriod + 0.03) taps.length = 0;
       taps.push(t);
       if (taps.length > 6) taps.shift();
       if (taps.length >= 2) {
+        if (manualPeriod) advanceManualClock(t);
+        pulse(t);
         manualPeriod = (t - taps[0]) / (taps.length - 1);
         origin = t;
       }
@@ -85,6 +104,7 @@ LumaForge.beat = (() => {
         lowRise + (t - lastBass < 1.3 ? 0.1 : 1) * (0.72 * rise(mid, 1) + 0.48 * rise(high, 2));
       const threshold = Math.max(0.055, noise * 2.8, peak * 0.23) / sensitivity;
       if (flux > threshold && t - lastHit > 0.275) {
+        if (!manualPeriod) pulse(t);
         if (t - lastHit > 1.65) hits.length = 0;
         hits.push(t);
         if (hits.length > 13) hits.shift();
@@ -113,7 +133,7 @@ LumaForge.beat = (() => {
       values.manual = manualPeriod > 0;
       values.bpm = manualPeriod ? Math.round(60 / manualPeriod) : auto.bpm;
       values.confidence = manualPeriod ? 0 : auto.confidence;
-      const age = manualPeriod ? Math.max(0, t - origin) % manualPeriod : t - lastHit;
+      const age = manualPeriod ? advanceManualClock(t) : t - lastHit;
       values.beat = Math.exp(-age / 0.145);
       return values;
     }

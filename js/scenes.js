@@ -1,11 +1,13 @@
 'use strict';
-LumaForge.createScenes = function createScenes(project, library, refresh, commit) {
+LumaForge.createScenes = function createScenes(project, library, renderer, recall, commit) {
   const { $, q, canvas, btn, el, tell, icon } = LumaForge.dom;
   const { W, H } = LumaForge.geometry;
   const { grid, frame, mediaRect } = LumaForge.mapping;
   const { clone } = LumaForge.project;
   const { state, scene } = project;
   const { sourceOf } = library;
+  const show = LumaForge.bindShow(project, renderer, switchTo, commit);
+  const box = $('sceneList');
   const plane = canvas(320, 180),
     planeCtx = plane.getContext('2d');
   function cueThumb(sc) {
@@ -43,6 +45,8 @@ LumaForge.createScenes = function createScenes(project, library, refresh, commit
         ctx.beginPath();
         s.p.forEach((p) => ctx.lineTo(...p));
         ctx.clip();
+        // The mesh helper already computes triangle clips in canvas pixels.
+        ctx.resetTransform();
         LumaForge.warp.draw(ctx, { mesh: { n: 2, points } }, plane);
       }
       ctx.restore();
@@ -50,16 +54,20 @@ LumaForge.createScenes = function createScenes(project, library, refresh, commit
     return c;
   }
   function drawCues() {
-    const box = $('sceneList'),
-      scroll = box.scrollLeft;
+    const scroll = box.scrollLeft;
     box.replaceChildren();
     state.scenes.forEach((sc, i) => {
-      let b = btn('tile cue' + (state.current === i ? ' chosen' : ''), 'Switch to ' + sc.name, () =>
-          switchTo(i),
-        ),
+      const b = btn('tile cue' + (state.current === i ? ' chosen' : ''), 'Switch to ' + sc.name),
         t = el('span', 'thumb'),
         row = el('span', 'row');
-      t.append(cueThumb(sc));
+      const { seconds, beats, transition, duration } = sc.cue;
+      const span = beats ? beats + ' beats' : seconds + 's';
+      const effect = transition === 'black' ? 'fade through black' : transition;
+      b.title += ' · ' + span + ' · ' + (transition === 'cut' || !duration ? 'cut' : duration + 's ' + effect);
+      b.setAttribute('aria-label', b.title);
+      b.setAttribute('aria-current', i === state.current);
+      bindReorder(b, i);
+      t.append(cueThumb(sc), el('span', 'cueLength', span), el('span', 'cueProgress'));
       row.append(el('span', 'num', String(i + 1)), el('span', 'ellipsis', sc.name));
       b.append(t, row);
       b.oncontextmenu = (e) => {
@@ -75,19 +83,90 @@ LumaForge.createScenes = function createScenes(project, library, refresh, commit
     plus.append(th, el('span', 'ellipsis', 'New scene'));
     box.append(plus);
     box.scrollLeft = scroll;
+    show.sync();
   }
   function reveal() {
     q('.cue.chosen')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   function switchTo(i) {
-    state.current = (i + state.scenes.length) % state.scenes.length;
-    refresh();
+    const index = (i + state.scenes.length) % state.scenes.length;
+    if (index !== state.current) {
+      const { transition, duration, beats, seconds } = state.scenes[index].cue;
+      const length = show.running && !beats ? Math.min(seconds, duration) : duration;
+      renderer.beginTransition(scene(), transition, length);
+      state.current = index;
+      recall(show.running);
+      box.querySelectorAll('.cue').forEach((node, j) => {
+        node.classList.toggle('chosen', j === index);
+        node.setAttribute('aria-current', j === index);
+      });
+    } else renderer.cancelTransition();
+    show.entered();
     reveal();
+  }
+  function moveScene(from, to) {
+    if (from === to || !state.scenes[from] || !state.scenes[to]) return;
+    show.pause();
+    const active = scene();
+    const [item] = state.scenes.splice(from, 1);
+    state.scenes.splice(to, 0, item);
+    state.current = state.scenes.indexOf(active);
+    commit(false);
+    box.children[to].focus();
+    tell('Moved ' + item.name + ' to position ' + (to + 1) + '.');
+  }
+
+  function insertionPoint(x) {
+    for (let i = 0; i < state.scenes.length; i++) {
+      const r = box.children[i].getBoundingClientRect();
+      if (x < r.left + r.width / 2) return i;
+    }
+    return state.scenes.length;
+  }
+  function bindReorder(button, from) {
+    let start = null, moved = false;
+    button.onclick = (e) => {
+      if (!moved || !e.detail) switchTo(from);
+    };
+    button.onpointerdown = (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      moved = false;
+      // Leave touch swipes available for scrolling. Drag the scene number to reorder.
+      if (e.pointerType === 'touch' && !e.target.closest('.num')) return;
+      start = e.clientX;
+      button.setPointerCapture(e.pointerId);
+    };
+    button.onpointermove = (e) => {
+      if (start === null || !e.isPrimary) return;
+      if (!moved) {
+        if (Math.abs(e.clientX - start) < 6) return;
+        moved = true;
+        show.pause();
+        button.classList.add('moving');
+      }
+      const r = box.getBoundingClientRect();
+      if (e.clientX > r.right - 28) box.scrollLeft += 20;
+      if (e.clientX < r.left + 28) box.scrollLeft -= 20;
+      const at = insertionPoint(e.clientX);
+      [...box.children].forEach((node, i) => node.classList.toggle('dropBefore', i === at));
+    };
+    function finish(e) {
+      if (start === null || !e.isPrimary) return;
+      start = null;
+      if (!moved) return;
+      button.classList.remove('moving');
+      box.querySelector('.dropBefore')?.classList.remove('dropBefore');
+      const r = box.getBoundingClientRect();
+      if (e.type !== 'pointerup' || e.clientY < r.top || e.clientY > r.bottom) return;
+      const at = insertionPoint(e.clientX);
+      moveScene(from, at > from ? at - 1 : at);
+    }
+    button.onpointerup = button.onpointercancel = button.onlostpointercapture = finish;
   }
   $('previous').onclick = () => switchTo(state.current - 1);
   $('next').onclick = () => switchTo(state.current + 1);
   function newScene() {
-    if (state.scenes.length >= 24) return tell('This demo supports 24 scenes.');
+    if (state.scenes.length >= 24) return tell('A project can contain up to 24 scenes.');
     let next = clone(scene());
     next.name = 'Scene ' + (state.scenes.length + 1);
     state.current = state.scenes.push(next) - 1;
@@ -96,5 +175,5 @@ LumaForge.createScenes = function createScenes(project, library, refresh, commit
     tell('Scene copied. Pick media to change its look.');
   }
 
-  return { drawCues, switchTo, newScene, reveal };
+  return { drawCues, switchTo, newScene, reveal, moveScene, pauseShow: show.pause };
 };

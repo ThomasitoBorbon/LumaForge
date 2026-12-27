@@ -70,11 +70,11 @@ LumaForge.warp = (() => {
     stencils.set(surface, { key, image });
     return image;
   }
-  function drawImage(ctx, src, [x, y, width, height]) {
+  function drawImage(ctx, src, [x, y, width, height], shift = 0) {
     const { width: w, height: h } = ctx.canvas;
-    ctx.drawImage(src, x * w, y * h, width * w, height * h);
+    ctx.drawImage(src, (x + shift) * w, y * h, width * w, height * h);
   }
-  function warp(ctx, mesh, src, rect, w, h) {
+  function warp(ctx, mesh, src, rect, w, h, shift) {
     if (src.tagName === 'IMG') {
       // Draw once before sampling cells. Cropping a viewBox-only SVG directly can
       // give it a different viewport, and would redraw the vector for every triangle.
@@ -91,7 +91,12 @@ LumaForge.warp = (() => {
     }
     const ref = grid(mesh.n);
     const target = mesh.points.map(([x, y]) => [x * w, y * h]);
-    const [left, top, width, height] = rect;
+    const [xOffset, top, width, height] = rect;
+    // Clip both slides in texture coordinates, including Cover and Span overscan.
+    // Their shared edge bends with the mesh while the outline and masks stay put.
+    const left = xOffset + shift,
+      start = Math.max(left, shift, 0),
+      end = Math.min(left + width, shift + 1, 1);
     const sx = (src.videoWidth || src.width) / width,
       sy = (src.videoHeight || src.height) / height;
     function triangle(i, j, k) {
@@ -128,9 +133,9 @@ LumaForge.warp = (() => {
       ctx.setTransform(a, b, c, d, X - a * x - c * y, Y - b * x - d * y);
       // Bound sampling to the part of this cell that intersects the image.
       const pad = 0.02 / mesh.n;
-      const x0 = Math.max(left, 0, Math.min(x, u, r) - pad),
+      const x0 = Math.max(start, Math.min(x, u, r) - pad),
         y0 = Math.max(top, 0, Math.min(y, v, s) - pad);
-      const dx = Math.min(left + width, 1, Math.max(x, u, r) + pad) - x0,
+      const dx = Math.min(end, Math.max(x, u, r) + pad) - x0,
         dy = Math.min(top + height, 1, Math.max(y, v, s) + pad) - y0;
       if (dx > 0 && dy > 0)
         ctx.drawImage(src, (x0 - left) * sx, (y0 - top) * sy, dx * sx, dy * sy, x0, y0, dx, dy);
@@ -141,16 +146,22 @@ LumaForge.warp = (() => {
       triangle(a, c, d);
     });
   }
-  function draw(ctx, s, src, rect = [0, 0, 1, 1]) {
+  function draw(ctx, s, src, rect = [0, 0, 1, 1], shift = 0) {
     const { width: w, height: h } = ctx.canvas;
+    const slide = shift && !s.mesh;
+    if (s.outline || slide) ctx.save();
     if (s.outline) {
-      ctx.save();
       trace(ctx, s.outline, w, h);
       ctx.clip('evenodd');
     }
-    if (s.mesh) warp(ctx, s.mesh, src, rect, w, h);
-    else drawImage(ctx, src, rect);
-    if (s.outline) ctx.restore();
+    if (slide) {
+      ctx.beginPath();
+      ctx.rect(shift * w, 0, w, h);
+      ctx.clip();
+    }
+    if (s.mesh) warp(ctx, s.mesh, src, rect, w, h, shift);
+    else drawImage(ctx, src, rect, shift);
+    if (s.outline || slide) ctx.restore();
     const masks = masksOf(s);
     if (masks.length) {
       ctx.save();

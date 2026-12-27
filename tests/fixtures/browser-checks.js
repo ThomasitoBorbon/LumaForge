@@ -9,6 +9,7 @@
     [LumaForge, 'createEditor', 'editor'],
     [LumaForge, 'bindMapping', 'tools'],
     [LumaForge, 'createRenderer', 'renderer'],
+    [LumaForge, 'createShow', 'show'],
   ]) {
     const original = owner[key];
     owner[key] = (...args) => (instances[name] = original(...args));
@@ -19,7 +20,7 @@
     const near = (a, b) => Math.abs(a - b) < 0.01;
     const { $, canvas } = LumaForge.dom;
     const { geometry, mapping, project: schema } = LumaForge;
-    const { project, editor, tools, renderer } = instances;
+    const { project, editor, tools, renderer, show } = instances;
     const run = async (name, fn) => { await fn(); results.push(name); };
     try {
       check(project && editor && tools, 'Application startup failed: ' + errors.join('; '));
@@ -135,6 +136,80 @@
         area.onpointercancel(pointer('pointercancel', p));
         check(!$('snapGuides').children.length, 'Snap guides persisted after cancel');
         area.setPointerCapture = capture; $('snap').click(); restore();
+      });
+      await run('scene timing, manual override, loop, pause and undo', () => {
+        const jump = (i) => $('sceneList').children[i].click();
+        const levels = LumaForge.beat.empty();
+        const tick = (dt) => renderer.onTick(dt, levels, renderer.playing, 'off');
+        const { state } = project;
+        $('cueSettings').click();
+        change('cueTransition', 'wipe');
+        change('cueDuration', 11);
+        check(!$('cueForm').checkValidity(), 'Invalid transition duration accepted');
+        change('cueDuration', 0.5);
+        change('cueSeconds', 2);
+        $('applyAllCues').click();
+        $('cueForm').requestSubmit();
+        check(state.scenes.every((sc) => sc.cue.transition === 'wipe' && sc.cue.seconds === 2),
+          'Timing was not applied to every scene');
+        $('undo').click();
+        check(project.scene().cue.seconds === 10, 'Bulk timing was not one undo step');
+        $('redo').click();
+        $('runShow').click();
+        tick(2.25);
+        check(state.current === 1 && near(show.remaining, 1.75), 'Timer did not advance');
+        renderer.paint();
+        check($('art').children.length === 2, 'Transition did not show both scenes');
+        $('loopShow').click();
+        check($('art').children.length === 2, 'Loop control cut an active transition');
+        jump(3);
+        check(show.running && show.remaining === 2, 'Manual recall did not restart the timer');
+        $('runShow').click();
+        tick(5);
+        check(!show.running && state.current === 3, 'Show pause did not hold the current scene');
+        $('runShow').click();
+        $('play').click();
+        tick(5);
+        check(state.current === 3 && show.remaining === 2, 'Space transport did not pause the show');
+        $('play').click();
+        tick(2);
+        check(state.current === 0 && show.running, 'Show did not loop');
+        $('opacity').dispatchEvent(new Event('input', { bubbles: true }));
+        tick(3);
+        check(!show.running && state.current === 0, 'Show advanced during an edit');
+        $('restartShow').click();
+        $('undo').click();
+        check(!show.running && !state.loopShow && $('art').children.length === 1, 'Undo left the show running');
+        restore();
+      });
+      await run('beat timing, scene reordering and copied surface looks', () => {
+        const { state } = project;
+        const original = project.scene();
+        $('cueSettings').click();
+        change('cueMode', 'beats');
+        change('cueBeats', 8);
+        $('cueForm').requestSubmit();
+        check(original.cue.beats === 8 && state.scenes[1].cue.beats === 0, 'Other scenes changed');
+        editor.copySelection();
+        editor.moveScene(0, 2);
+        check(project.scene() === original && state.current === 2, 'Reorder changed the active scene');
+        editor.pasteSelection();
+        check(state.scenes.every((sc) => sc.looks[state.selected].src === sc.looks[0].src),
+          'Pasted source did not follow the reordered scene');
+        $('undo').click();
+        $('undo').click();
+        check(state.current === 0 && project.scene().cue.beats === 8, 'Undo lost the beat cue');
+        $('redo').click();
+        check(state.current === 2 && project.scene().cue.beats === 8, 'Redo lost the beat cue');
+        $('runShow').click();
+        const levels = LumaForge.beat.empty();
+        renderer.onTick(15, levels, true, 'off');
+        check(show.remaining === 8 && $('showStatus').textContent === 'No audio', 'Silent cue did not wait');
+        levels.beatCount = 8;
+        renderer.onTick(4, levels, true, 'demo');
+        check(state.current === 3 && show.running, 'Beat count did not advance the show');
+        restore();
+        check(!show.running, 'Reopening a layout started automation');
       });
       check(!errors.length, 'Browser errors: ' + errors.join('; '));
       document.body.insertAdjacentHTML('beforeend', '<pre id="browser-results"></pre>');

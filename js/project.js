@@ -3,7 +3,7 @@
 LumaForge.project = (() => {
   const { valid } = LumaForge.geometry;
   const clone = (value) => JSON.parse(JSON.stringify(value));
-  // Geometry belongs to the stage. Each cue only stores its surface treatments.
+  // Geometry belongs to the stage. Each scene stores its own looks and cue timing.
   const shape = (name, p, span = [0, 1], glyph = 'quad') => ({
     name,
     p,
@@ -14,6 +14,7 @@ LumaForge.project = (() => {
     locked: false,
   });
   const defaultReaction = () => ({ band: 'beat', effect: 'pulse', amount: 65 });
+  const defaultCue = (transition = 'cut') => ({ transition, duration: 1, seconds: 10, beats: 0 });
   const look = (src, fit = 'fill') => ({
     src,
     fit,
@@ -61,15 +62,18 @@ LumaForge.project = (() => {
     ];
     const scenes = ['Silk Wave', 'Solar Flare', 'Portal', 'Contours'].map((src, i) => ({
       name: ['Aurora', 'Eclipse', 'Tunnel', 'Terrain'][i],
+      cue: defaultCue('crossfade'),
       looks: surfaces.map(() => look(src, 'span')),
     }));
-    return { version: 1, title: 'Prism Stage', surfaces, scenes, selected: 0, current: 0 };
+    return { version: 1, title: 'Prism Stage', surfaces, scenes, selected: 0, current: 0, loopShow: false };
   }
 
   function validate(x) {
     const str = (v) => typeof v === 'string' && v.length > 0 && v.length < 300;
+    if (x.loopShow === undefined) x.loopShow = false;
     if (
       x.version !== 1 ||
+      typeof x.loopShow !== 'boolean' ||
       !str(x.title) ||
       !Array.isArray(x.surfaces) ||
       !x.surfaces.length ||
@@ -102,6 +106,20 @@ LumaForge.project = (() => {
         throw Error();
     for (const sc of x.scenes) {
       if (!str(sc.name) || !Array.isArray(sc.looks) || sc.looks.length !== x.surfaces.length)
+        throw Error();
+      // Retain instant manual switching for layouts created before show playback.
+      if (sc.cue === undefined) sc.cue = defaultCue();
+      const { transition, duration, seconds, beats } = sc.cue;
+      if (
+        !['cut', 'crossfade', 'black', 'slide', 'wipe'].includes(transition) ||
+        !Number.isFinite(duration) ||
+        duration < 0 ||
+        duration > 10 ||
+        !Number.isFinite(seconds) ||
+        seconds < 1 ||
+        seconds > 3600 ||
+        ![0, 4, 8, 16, 32].includes(beats)
+      )
         throw Error();
       for (const l of sc.looks) {
         // Older Version 1 layouts predate audio and saturation.
@@ -179,9 +197,9 @@ LumaForge.project = (() => {
       extras = [];
     }
     function replace(next) {
-      const { version, title, surfaces, scenes, selected, current } = validate(next);
+      const { version, title, surfaces, scenes, selected, current, loopShow } = validate(next);
       extras = [];
-      Object.assign(state, { version, title, surfaces, scenes, selected, current });
+      Object.assign(state, { version, title, surfaces, scenes, selected, current, loopShow });
     }
     try {
       const json = storage?.getItem(KEY);
@@ -196,8 +214,11 @@ LumaForge.project = (() => {
 
     const needed = () => new Set(state.scenes.flatMap((s) => s.looks.map((l) => l.src)));
 
-    function save() {
+    function checkpoint() {
       saved = JSON.stringify(state);
+    }
+    function save() {
+      checkpoint();
       if (!storage) return false;
       try {
         storage.setItem(KEY, saved);
@@ -227,6 +248,7 @@ LumaForge.project = (() => {
       style,
       needed,
       replace,
+      checkpoint,
       save,
       record,
       undo: () => step(past, future),

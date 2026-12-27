@@ -10,10 +10,11 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
   let clipboard = null,
     pasteOffset = 0,
     layerCloseTimer = null;
-  const { drawCues, switchTo, newScene, reveal } = LumaForge.createScenes(
+  const { drawCues, switchTo, newScene, reveal, moveScene, pauseShow } = LumaForge.createScenes(
     project,
     library,
-    refresh,
+    renderer,
+    recall,
     commit,
   );
   // A completed gesture creates one undo step, regardless of the number of pointer events.
@@ -25,6 +26,7 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
     $('redo').disabled = !project.canRedo;
   }
   function commit(full = true) {
+    if (full) renderer.cancelTransition();
     project.record();
     if (full) refresh();
     else {
@@ -268,6 +270,16 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
     media();
     editor.onSelection?.();
   }
+  // Recalling a scene only changes its looks. Keep the thumbnails, focus,
+  // and layer rows intact, even when the show advances every second.
+  function recall(running) {
+    inspector();
+    place();
+    syncVideo();
+    // Keep undo aligned with the current cue without writing to local storage on every loop.
+    if (running) project.checkpoint();
+    else save();
+  }
   function refresh() {
     $('title').textContent = state.title;
     layers();
@@ -326,7 +338,8 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
       delete surfaceCopy.group;
       return {
         surface: surfaceCopy,
-        looks: state.scenes.map((sc) => clone(sc.looks[index])),
+        looks: new Map(state.scenes.map((sc) => [sc, clone(sc.looks[index])])),
+        fallback: clone(scene().looks[index]),
       };
     });
     pasteOffset = 0;
@@ -369,8 +382,12 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
     });
     const insertAt = Math.max(...project.selection().map((item) => state.surfaces.indexOf(item))) + 1;
     state.surfaces.splice(insertAt, 0, ...copies);
-    state.scenes.forEach((sc, sceneIndex) =>
-      sc.looks.splice(insertAt, 0, ...batch.map((item) => clone(item.looks[sceneIndex]))),
+    // Follow scenes across reorders. Restoring history recreates scene
+    // objects, so fall back to their original positions after undo.
+    state.scenes.forEach((sc, i) =>
+      sc.looks.splice(insertAt, 0, ...batch.map(({ looks, fallback }) =>
+        clone(looks.get(sc) || [...looks.values()][i] || fallback),
+      )),
     );
     project.select(insertAt);
     for (let index = 1; index < copies.length; index++) project.select(insertAt + index, true);
@@ -523,6 +540,8 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
     switchTo,
     newScene,
     reveal,
+    moveScene,
+    pauseShow,
     copySelection,
     pasteSelection,
     rotateSelection,

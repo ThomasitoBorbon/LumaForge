@@ -1,5 +1,14 @@
 # LumaForge changelog
 
+## Unreleased — Scene transitions and show automation
+
+- Choose **Run show** in Prism Stage to play four scenes with crossfades. Pause, restart, loop or jump to any scene.
+- Set a transition and a duration in seconds or beats with **Timing**. Apply the settings to one scene or all scenes. Drag thumbnails to change the order.
+- Use a cut, crossfade, fade through black, slide or wipe across the editor, preview and projector. Slides respect outlines, masks and deformed meshes.
+- Corrected missing perspective surfaces in scene thumbnails and SVG placement with offset viewBoxes in Firefox.
+
+**Compatibility.** Older version 1 layouts default to cuts with automatic playback off. Timing and loop settings are saved with the project. Media files and live playback stay local.
+
 ## [v0.6.0](https://github.com/ThomasitoBorbon/LumaForge/tree/v0.6.0) — Mapping and SVG import
 
 - Numeric width, height, proportional scale and absolute rotation for selected surfaces and groups.

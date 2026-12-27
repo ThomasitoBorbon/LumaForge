@@ -35,6 +35,8 @@ LumaForge.dom = (() => {
     more: 'M5 12h.1M12 12h.1M19 12h.1',
     prev: 'M5 5v14M19 5 8 12l11 7z',
     next: 'M19 5v14M5 5l11 7-11 7z',
+    timer: 'M21 13a9 9 0 11-18 0 9 9 0 0118 0M9 2h6M12 9v4l3 2M18 6l2-2',
+    loop: 'M3 11V9a4 4 0 014-4h13l-3-3m3 3-3 3M21 13v2a4 4 0 01-4 4H4l3 3m-3-3 3-3',
     pause: 'M6 5h4v14H6zM14 5h4v14h-4z',
     play: 'M6 4l13 8-13 8z',
     copy: 'M9 9h12v12H9zM5 15H3V3h12v2',

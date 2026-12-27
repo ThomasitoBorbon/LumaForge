@@ -1,0 +1,204 @@
+/* Show transport */
+#scenes {
+  container-type: inline-size;
+}
+#cueSettings,
+#runShow {
+  height: 29px;
+  gap: 5px;
+  padding-inline: 9px;
+  font-size: 0.9rem;
+  flex: none;
+}
+#cueSettings svg,
+#runShow svg {
+  width: 16px;
+  height: 16px;
+}
+#runShow {
+  min-width: 110px;
+}
+#runShow.running {
+  background: var(--active);
+  color: var(--danger);
+  box-shadow: inset 0 0 0 1px var(--action);
+}
+#showStatus {
+  white-space: nowrap;
+  color: var(--dim);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  margin-right: 3px;
+}
+#loopShow.on {
+  color: var(--danger);
+}
+.cueLength {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  font-size: 0.79rem;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #08090dd9;
+  color: #dedfe5;
+}
+.cueProgress {
+  display: none;
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: var(--accent-hover);
+}
+.chosen .cueProgress {
+  display: block;
+}
+.cue .num {
+  cursor: grab;
+  touch-action: none;
+}
+.cue.moving {
+  cursor: grabbing;
+  opacity: 0.4;
+}
+#sceneList .dropBefore::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  width: 3px;
+  background: var(--accent-hover);
+}
+#sceneList .dropBefore:first-child::before {
+  left: -1px;
+}
+
+/* Scene timing */
+.cueHeader {
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 17px;
+  margin-bottom: 17px;
+}
+.cueHeader > div {
+  min-width: 0;
+}
+#cueImage {
+  width: 106px;
+  flex: none;
+}
+#cueImage canvas {
+  width: 100%;
+  display: block;
+  border-radius: 5px;
+}
+#cueIndex {
+  color: var(--dim);
+  font-size: 0.79rem;
+  margin-bottom: 2px;
+}
+.cueFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 29%;
+  gap: 14px 12px;
+}
+.cueFields label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: #caced7;
+  font-size: 0.91rem;
+}
+.cueFields select,
+.cueFields input {
+  font-size: 1rem;
+  width: 100%;
+  height: 36px;
+  color: var(--light);
+}
+.cueFields input:disabled {
+  opacity: 0.35;
+}
+#cueNote {
+  font-size: 0.92rem;
+  color: var(--dim);
+  min-height: 3.2em;
+}
+.cueAll {
+  gap: 9px;
+  cursor: pointer;
+}
+#applyAllCues {
+  height: 16px;
+  width: 16px;
+  accent-color: var(--accent);
+}
+
+@container (max-width: 724px) {
+  .transport .speed,
+  #clock + .vline {
+    display: none;
+  }
+}
+@container (max-width: 624px) {
+  #cueSettings span,
+  .transport #clock,
+  .transport .vline {
+    display: none;
+  }
+  #cueSettings {
+    padding-inline: 6px;
+  }
+}
+@container (max-width: 498px) {
+  .transport h2,
+  .transport #next,
+  .transport #previous {
+    display: none;
+  }
+  #runShow {
+    min-width: 0;
+  }
+}
+@container (max-width: 350px) {
+  .transport #showStatus {
+    display: none;
+  }
+}
+@container (max-width: 310px) {
+  .transport {
+    gap: 2px;
+  }
+  #scenes .transport .icon {
+    width: 25px;
+  }
+  #runShow {
+    padding-inline: 6px;
+  }
+}
+@media (max-height: 550px) {
+  #showStatus,
+  #cueSettings span {
+    display: none;
+  }
+  #cueSettings {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 400px) {
+  #cueDialog {
+    padding: 16px;
+  }
+  .cueFields {
+    grid-template-columns: minmax(0, 1fr) 26%;
+    gap: 12px 8px;
+  }
+  .cueFields select {
+    padding-inline: 5px;
+    font-size: 0.9rem;
+  }
+}

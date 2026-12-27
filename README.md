@@ -7,6 +7,7 @@ LumaForge is a browser-based projection mapping editor. Map images, videos and b
 - Draw polygons or import SVG shapes as editable surfaces.
 - Align and resize groups, adjust perspective, warp meshes and combine up to eight masks per surface.
 - Switch between scenes with independent media, color and blending settings.
+- Run a show with timed or beat-driven scene changes, transitions and looping.
 - Make visuals react to a demo beat, an audio file or a microphone.
 - Send the finished projection to a separate window with a blackout control.
 
@@ -29,6 +30,12 @@ LumaForge runs offline after download. No installation or local server is requir
 
 Click a panel title to collapse it, drag a divider to resize it, or use the toolbar buttons to hide either side. The [user guide](docs/USER_GUIDE.md) covers [mapping tools](docs/USER_GUIDE.md#shape-a-projection) and [audio reactions](docs/USER_GUIDE.md#make-a-scene-react-to-music).
 
+## Run a show
+
+Open the sample project and click **Run show** above the scene thumbnails. The four scenes change every ten seconds with a one-second crossfade. Turn on **Loop show** to repeat.
+
+Drag thumbnails to reorder them. Select a scene and open **Timing** to change its transition and set how many seconds or beats it lasts. For a quick beat test, start **Audio → Demo**, choose **Beats → 8**, then **Apply to all scenes** and **Apply**. At 120 BPM, each scene lasts about four seconds. See the [playback guide](docs/USER_GUIDE.md#run-a-show) for manual overrides and pause behavior.
+
 ## Connect a projector
 
 Set the projector up as an extended display. Choose **Open output**, allow the pop-up if prompted, and move the new window onto the projector. Double-click inside it to enter full screen. If the browser declines the request, use its full-screen menu. Keep the editor open.
@@ -42,7 +49,7 @@ For shortcuts marked **Mod**, use your usual shortcut key (Ctrl or Command).
 | Action | Keys |
 | --- | --- |
 | Recall scene | 1–9 |
-| Play or pause | Space |
+| Play or pause media and the show clock | Space |
 | Edit or pan | V or H |
 | Copy or paste surfaces | Mod+C or Mod+V |
 | Delete selected surface | Delete |

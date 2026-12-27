@@ -1,6 +1,6 @@
 # LumaForge user guide
 
-[Quick start](../README.md#quick-start) · [Workspace](#arrange-the-workspace) · [Media mapping](#fit-media-to-a-surface) · [Shape tools](#shape-a-projection) · [Audio](#make-a-scene-react-to-music) · [Keyboard controls](../README.md#keyboard-controls)
+[Quick start](../README.md#quick-start) · [Workspace](#arrange-the-workspace) · [Shows](#run-a-show) · [Media mapping](#fit-media-to-a-surface) · [Shape tools](#shape-a-projection) · [Audio](#make-a-scene-react-to-music) · [Keyboard controls](../README.md#keyboard-controls)
 
 ## Arrange the workspace
 
@@ -56,6 +56,24 @@ Under **Transform selection**, enter width, height, a scale percentage, or an ab
 ### Move and group surfaces
 
 Shift-click surfaces or check their names under **Move together**. Drag inside the selection or use the arrow keys to move everything by the same amount. A locked member prevents the move. **Group** saves the selection as a group in the layout. **Ungroup** separates the members. Pins, appearance and media still target one surface at a time.
+
+## Run a show
+
+The scene strip is the running order. Drag a thumbnail to the insertion line or use **Scene options → Move scene earlier** or **Move scene later**. On a touch screen, drag the scene number. The selected scene stays on screen as you reorder. Each scene keeps its media, appearance, reactions and timing.
+
+1. Select a scene and open **Timing** (the stopwatch). **Transition in** controls how that scene appears when recalled, including manual changes. Choose **Cut**, **Crossfade**, **Fade through black**, **Slide** or **Wipe**. Set a duration from 0 to 10 seconds. Zero switches instantly. Slide moves the images inside the mapped surfaces. Wipe reveals the stage from left to right.
+2. Under **Advance by**, choose **Time** for 1 to 3,600 seconds, or **Beats** for 4, 8, 16 or 32 beats. The count starts on entry and includes the transition. A timed scene shortens a longer transition to fit. Beat changes can interrupt a transition.
+3. Choose **Apply**. To give every scene the same timing and transition, check **Apply to all scenes** first. Undo reverses the entire change in one step.
+4. Choose **Run show** to start from the selected scene, or **Restart show** to play from scene 1. The countdown shows the time or beats left. Enable **Loop show** to wrap to scene 1. With looping off, the show holds the last scene until you choose **Replay**.
+
+For beat cues, start **Audio → Demo**, **File** or **Mic**. Without an input, the show waits on that scene. If the detector misses beats, use **Tap tempo** with an active input. Each cue counts new beats. The speed menu changes video and visual speed independently of the show clock.
+
+### Take manual control
+
+- Click a thumbnail, use the previous or next buttons or press **1–9** in the editor or projector window. The new scene gets its full count, and a running show continues from there.
+- **Pause show** holds the scene count while visuals, audio and any transition continue. **Resume** continues the count. **Space** pauses media, audio, transitions and the clock together. Recalling a scene while media is paused switches instantly.
+- Opening scene options or timing, reordering scenes or starting an edit pauses automation. Use **Resume** or **Run show** when ready. **B** keeps the output black while the show continues in the editor.
+- **Save layout and scenes** keeps the order, timing and loop setting. Loading a layout or using undo or redo stops automation. Older layouts open with cuts, ten-second timings and looping off. Keep imported media with the project as described in [Save or transfer](../README.md#save-or-transfer-a-project).
 
 ## Make a scene react to music
 
