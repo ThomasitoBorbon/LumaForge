@@ -35,6 +35,14 @@ Choose **Media → Manage**. Opening the library pauses automatic scene changes.
 - Select a star to pin a source at the top of **Media**. Favorites are local to this browser and app location when storage is available.
 - Use distinct filenames. The library skips existing names. The main **Import** button and drops onto the editor replace matching files, which affects every project using that name in the same browser storage.
 
+### Remove an import
+
+In **Media → Manage**, click the trash icon beside an imported image or video. The confirmation shows how often the current layout uses it. **Unused imports** filters out files assigned in this layout. Other layouts may still rely on those files.
+
+If the file is in use, choose **Keep assignments as missing** to leave the affected surfaces blank until you reconnect it, or select a replacement for every use in this layout. Click **Remove** to clear the shared browser copy and its favorite star. Built-in visuals and files on disk are unaffected.
+
+**Undo** restores replacement assignments only. To restore the media itself, use **Add files** with the original filename. This also reconnects missing assignments in other layouts that share the library.
+
 ### Recover missing files
 
 Open **Manage** and look for **Missing**. **Add files** accepts multiple originals, including files used only in later scenes. Exact filenames reconnect automatically. If a file has been renamed, add it first, then choose it in the missing row and select **Relink**. You can also substitute a built-in visual.

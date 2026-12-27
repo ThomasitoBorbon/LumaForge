@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Media removal
+
+- Remove imported images and videos under **Media → Manage**. Review the use count and choose a replacement for the current layout or keep missing assignments for later relinking.
+
 ### Audio mixer preview
 
 - Open **Mixer** beside **Timeline** and try **Demo → Load preset… → Full mix**. Follow the live meters and adjust up to four reactions per surface.

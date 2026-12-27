@@ -813,6 +813,19 @@
         <span id="resultCount"></span>
       </div>
     </dialog>
+    <dialog id="removeMediaDialog" aria-labelledby="removeMediaTitle" aria-describedby="removeMediaInfo">
+      <h2 id="removeMediaTitle">Remove from library?</h2>
+      <p id="removeMediaInfo"></p>
+      <label id="removeMediaUses">In this layout
+        <select id="removeMediaReplacement"></select>
+      </label>
+      <p class="muted">This clears the browser copy for all layouts. Your original file stays on disk.
+        To restore the copy, add the file again.</p>
+      <div class="actions row">
+        <button id="removeMediaCancel" autofocus>Cancel</button>
+        <button class="primary" id="removeMediaConfirm">Remove</button>
+      </div>
+    </dialog>
     <dialog id="shaderDialog" aria-labelledby="shaderHeading">
       <div class="row">
         <h2 id="shaderHeading">Custom shader</h2>

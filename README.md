@@ -44,6 +44,8 @@ Click a panel title to collapse it, drag a divider to resize it, or use the tool
 
 Open **Media → Manage** to add files without assigning them, pin favorites to the top of Media, or see which scenes use a source. Select **Apply** to put it on the current surface.
 
+Use the **trash icon** beside an imported image or video to remove its browser copy. For media in use, choose a replacement for the current layout or keep the assignments marked **Missing**. Removing a file affects other layouts sharing that library. Your original stays on disk.
+
 For a video, scroll to **Inspector → Video**. Pause the clip, drag the playhead and choose **Set in** and **Set out**. Resume to loop that section or turn off **Loop** to hold the last frame. Each file plays muted with one speed and playhead shared across all its uses. See the [media guide](docs/USER_GUIDE.md#manage-media) for details.
 
 ## Try visual effects

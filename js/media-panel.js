@@ -30,18 +30,71 @@ LumaForge.bindMediaPanel = function bindMediaPanel(project, library, editor, ren
       });
     return uses;
   }
-  function favorite(key) {
-    if (favorites.has(key)) favorites.delete(key);
-    else favorites.add(key);
+  function saveFavorites() {
     try {
       storage.setItem(favoriteKey, JSON.stringify([...favorites]));
     } catch {
       note.textContent = 'Favorites are available for this session only.';
     }
+  }
+  function favorite(key) {
+    if (favorites.has(key)) favorites.delete(key);
+    else favorites.add(key);
+    saveFavorites();
     editor.media();
     render();
     const buttons = [...results.querySelectorAll('.mediaStar')];
     (buttons.find((b) => b.dataset.key === key) || $('mediaFilter')).focus();
+  }
+  const removal = $('removeMediaDialog'), replacement = $('removeMediaReplacement');
+  const cancel = $('removeMediaCancel'), confirm = $('removeMediaConfirm');
+  cancel.onclick = () => removal.close();
+  removal.onclose = () => { if (!removal.open) confirm.onclick = null; };
+  removal.oncancel = (event) => { if (confirm.disabled) event.preventDefault(); };
+  removal.ondragover = removal.ondrop = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  function askRemove(key, asset) {
+    const count = usage().get(key)?.length || 0;
+    const label = sourceName(key);
+    $('removeMediaInfo').textContent = '“' + label + '” ' + (count
+      ? 'has ' + count + (count === 1 ? ' use' : ' uses') + ' in this layout.'
+      : 'is unused in this layout.');
+    $('removeMediaUses').hidden = !count;
+    replacement.replaceChildren(new Option('Keep assignments as missing', ''));
+    if (count) {
+      for (const [id] of library.entries())
+        if (id !== key) replacement.add(new Option('Replace with ' + sourceName(id), id));
+    }
+    confirm.onclick = async () => {
+      const to = replacement.value, starred = favorites.has(key);
+      confirm.disabled = cancel.disabled = replacement.disabled = true;
+      let removed;
+      try {
+        removed = await library.removeAsset(key, asset);
+      } catch {
+        note.textContent = 'Could not remove ' + label + ' from browser storage. Try again.';
+        return;
+      } finally {
+        confirm.disabled = cancel.disabled = replacement.disabled = false;
+        removal.close();
+        $('mediaSearch').focus();
+      }
+      if (!removed) {
+        note.textContent = 'The media changed. Review it before removing it.';
+        return;
+      }
+      if (to) {
+        project.relink(key, to, kind(sourceOf(to)) === 'video');
+        editor.commit();
+      } else editor.refresh();
+      note.textContent = 'Removed ' + label + '.' + (to
+        ? ' Replaced with ' + sourceName(to) + '.'
+        : count ? ' Add a file with the same name to reconnect it.' : '');
+      if (starred) saveFavorites();
+    };
+    removal.showModal();
   }
   function repair(row, key, entries) {
     const choices = el('select');
@@ -115,6 +168,12 @@ LumaForge.bindMediaPanel = function bindMediaPanel(project, library, editor, ren
         });
         apply.textContent = 'Apply';
         row.append(star, apply);
+        if (type !== 'builtin') {
+          const remove = btn('icon danger mediaRemove', 'Remove ' + label + ' from library',
+            () => askRemove(key, asset), 'trash');
+          remove.setAttribute('aria-haspopup', 'dialog');
+          row.append(remove);
+        }
       }
       results.append(row);
     }

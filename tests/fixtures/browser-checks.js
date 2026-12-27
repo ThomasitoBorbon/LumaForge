@@ -426,6 +426,7 @@
         check(results.querySelector('summary').textContent === '2 uses', 'Missing use count');
         check(!results.querySelector('clip'), 'Filename became markup');
         change('mediaFilter', 'builtin');
+        check(!results.querySelector('.mediaRemove'), 'Built-in visuals allow removal');
         const star = results.querySelector('.mediaStar');
         const key = star.dataset.key;
         star.click();
@@ -471,6 +472,46 @@
         check(!$('mediaResults').querySelector('.missing'), 'Missing references after matching imports');
         check($('mediaNote').textContent.includes('1 could not open'), 'Invalid file was not reported');
         $('mediaClose').click();
+        restore();
+      });
+      await run('remove imports, reconnect missing uses and replace across scenes', async () => {
+        const { library } = instances;
+        const file = new File(['<svg xmlns="http://www.w3.org/2000/svg" width="24" height="12"/>'],
+          'Remove me.svg', { type: 'image/svg+xml' });
+        const key = 'local:' + file.name;
+        await library.loadAsset(file, key);
+        project.style().src = project.state.scenes[1].looks[1].src = key;
+        editor.commit();
+        $('manageMedia').click();
+        const results = $('mediaResults');
+        $('mediaSearch').value = file.name;
+        $('mediaSearch').dispatchEvent(new Event('input'));
+        const ask = () => results.querySelector('.mediaRemove').click();
+        const remove = () => $('removeMediaConfirm').onclick();
+        results.querySelector('.mediaStar').click();
+        ask();
+        check($('removeMediaInfo').textContent.includes('2 uses'), 'Missing removal impact');
+        $('removeMediaCancel').click();
+        check(library.sourceOf(key) && library.favorites.has(key), 'Cancel removed the file');
+        ask();
+        await remove();
+        check(!library.sourceOf(key) && !library.favorites.has(key), 'Removed source still in library');
+        check(results.querySelector('.missing') && project.style().src === key, 'Assignment lost');
+        await library.recover();
+        check(!library.sourceOf(key), 'Removed file came back from storage');
+        await library.loadAsset(file, key);
+        editor.refresh();
+        check(!results.querySelector('.missing'), 'Reimport did not restore assignments');
+        ask();
+        change('removeMediaReplacement', 'Test Grid');
+        await remove();
+        check(project.style().src === 'Test Grid' && project.state.scenes[1].looks[1].src === 'Test Grid',
+          'Replacement missed an assignment');
+        $('mediaClose').click();
+        $('undo').click();
+        check(project.style().src === key && !library.sourceOf(key), 'Undo should only restore assignments');
+        $('redo').click();
+        check(project.style().src === 'Test Grid', 'Redo replacement failed');
         restore();
       });
       check(!errors.length, 'Browser errors: ' + errors.join('; '));

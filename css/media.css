@@ -82,6 +82,16 @@
   fill: #fac369;
   stroke: #fac369;
 }
+#removeMediaInfo {
+  overflow-wrap: anywhere;
+}
+#removeMediaReplacement {
+  width: 100%;
+  margin-top: 6px;
+}
+#removeMediaDialog .muted {
+  font-size: 0.94rem;
+}
 .repair select {
   max-width: 180px;
 }
@@ -147,6 +157,12 @@
   }
   .mediaItem {
     padding: 10px;
+  }
+  .mediaItem:has(.mediaRemove) .mediaInfo {
+    flex-basis: calc(100% - 70px);
+  }
+  .mediaItem:has(.mediaRemove) .mediaStar {
+    margin-left: auto;
   }
   .mediaItem img,
   .missingTag {

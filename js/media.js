@@ -17,15 +17,32 @@ LumaForge.createLibrary = function createLibrary(paints) {
       });
     return database;
   }
-  async function storeFile(key, file) {
+  async function files(mode, request) {
     const d = await db();
     return new Promise((resolve, reject) => {
-      const t = d.transaction('files', file ? 'readwrite' : 'readonly'),
-        s = t.objectStore('files'),
-        r = file ? s.put(file, key) : s.get(key);
+      const t = d.transaction('files', mode);
+      const r = request(t.objectStore('files'));
       t.oncomplete = () => resolve(r.result);
       t.onabort = t.onerror = reject;
     });
+  }
+  function release({ node, url }) {
+    node.pause?.();
+    node.removeAttribute('src');
+    node.load?.();
+    URL.revokeObjectURL(url);
+  }
+  // Recovery decodes one file at a time. Invalidate a pending decode on removal.
+  let restoring;
+  async function removeAsset(key, asset) {
+    if (!asset || imports.get(key) !== asset) return false;
+    if (!asset.volatile) await files('readwrite', (store) => store.delete(key));
+    if (imports.get(key) !== asset) return false;
+    if (restoring?.key === key) restoring.cancelled = true;
+    imports.delete(key);
+    favorites.delete(key);
+    release(asset);
+    return true;
   }
   function imageSize(node, svg) {
     if (svg) {
@@ -84,20 +101,17 @@ LumaForge.createLibrary = function createLibrary(paints) {
         url,
         defaultFit: svg ? 'contain' : 'fill',
       };
-      let old = imports.get(key);
-      if (old && restore) {
-        // An explicit import may have finished while IndexedDB was loading.
-        URL.revokeObjectURL(url);
+      const old = imports.get(key);
+      if (restore && (old || restore.cancelled)) {
+        // An explicit import or removal may have finished during recovery.
+        release(asset);
         return;
       }
-      if (old) {
-        old.node.pause?.();
-        URL.revokeObjectURL(old.url);
-      }
+      if (old) release(old);
       imports.set(key, asset);
       if (!restore)
         try {
-          await storeFile(key, f);
+          await files('readwrite', (store) => store.put(f, key));
         } catch {
           asset.volatile = true;
           tell('Storage unavailable. This file is loaded for this session only.');
@@ -110,16 +124,15 @@ LumaForge.createLibrary = function createLibrary(paints) {
 
   async function recover() {
     try {
-      const d = await db(),
-        keys = await new Promise((resolve, reject) => {
-          let r = d.transaction('files').objectStore('files').getAllKeys();
-          r.onsuccess = () => resolve(r.result);
-          r.onerror = reject;
-        });
-      for (let key of keys)
+      const keys = await files('readonly', (store) => store.getAllKeys());
+      for (const key of keys) {
+        restoring = { key };
         try {
-          await loadAsset(await storeFile(key), key, true);
+          const file = await files('readonly', (store) => store.get(key));
+          await loadAsset(file, key, restoring);
         } catch {}
+        restoring = undefined;
+      }
     } catch {
       /* Browser storage may be disabled for local files. */
     }
@@ -135,6 +148,7 @@ LumaForge.createLibrary = function createLibrary(paints) {
     status,
     recover,
     loadAsset,
+    removeAsset,
     favorites,
     entries: () => [...paints, ...imports].sort(([a], [b]) => favorites.has(b) - favorites.has(a)),
     imported: () => imports.entries(),
