@@ -26,6 +26,7 @@
   audio.onframe = deck.monitor;
   const files = LumaForge.bindFiles(project, library, editor, renderer);
   const output = LumaForge.bindOutput(project, renderer, editor.switchTo);
+  LumaForge.bindPerformance(project, library, renderer, editor, storage);
   LumaForge.bindInput(project, renderer, editor, files, output, tools);
   LumaForge.bindPanels(storage, { mapPanel: tools.panelChanged, audioPanel: deck.panelChanged });
   renderer.layout();

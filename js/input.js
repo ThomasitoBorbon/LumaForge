@@ -173,7 +173,7 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
   new ResizeObserver(layout).observe(area);
 
   window.onkeydown = (e) => {
-    if (drag || ['modal', 'svgDialog', 'cueDialog', 'fxDialog', 'mediaDialog'].some((id) => $(id).open)) return;
+    if (drag || ['midiDialog', 'modal', 'svgDialog', 'cueDialog', 'fxDialog', 'mediaDialog'].some((id) => $(id).open)) return;
     const k = e.key.toLowerCase();
     if ((k === ' ' || k === 'enter') && e.target.matches('button[aria-controls], .close')) return;
     if (k === 'escape' && (!$('menu').hidden || $('app').matches('.drawer-left, .drawer-side'))) {
@@ -187,6 +187,19 @@ LumaForge.bindInput = function bindInput(project, renderer, editor, files, outpu
       )
     )
       return;
+    if (renderer.performing) {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (k === 'escape') {
+        if (document.body.classList.contains('preview')) preview();
+        else $('perform').click();
+      } else if (k === 'b') $('black').click();
+      else if (k === 'f') preview();
+      else if (k === ' ' && !e.target.matches('button')) {
+        e.preventDefault();
+        toggle();
+      } else if (+k > 0 && +k <= state.scenes.length) switchTo(+k - 1);
+      return;
+    }
     if (
       k === 'delete' &&
       !e.repeat &&

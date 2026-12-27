@@ -14,6 +14,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
     ox = 0,
     oy = 0,
     black = false,
+    master = 1,
     external = null,
     transition = null,
     dirty = true;
@@ -47,15 +48,15 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
   }
   function layout() {
     let w = $('workspace'),
-      a = Math.max(1, Math.min(w.clientWidth - 44, ((w.clientHeight - 42) * W) / H)) * zoom,
+      a = Math.max(1, Math.min(w.clientWidth - 44, ((w.clientHeight - 42) * W) / H)) * (renderer.performing ? 1 : zoom),
       b = (a * H) / W;
     ox = clamp(ox, -a * 0.55, a * 0.55);
     oy = clamp(oy, -b * 0.55, b * 0.55);
     Object.assign($('fitbox').style, {
       width: a + 'px',
       height: b + 'px',
-      left: 'calc(50% + ' + ox + 'px)',
-      top: 'calc(50% + ' + oy + 'px)',
+      left: 'calc(50% + ' + (renderer.performing ? 0 : ox) + 'px)',
+      top: 'calc(50% + ' + (renderer.performing ? 0 : oy) + 'px)',
     });
     $('zoom').textContent = zoom === 1 ? 'Fit' : Math.round(zoom * 100) + '%';
     $('minus').disabled = zoom <= 0.5;
@@ -103,6 +104,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
     const scale = $('fitbox').getBoundingClientRect().width / W;
     for (const v of targets()) {
       const s = v === editor ? scale : v.root.getBoundingClientRect().width / W;
+      v.root.style.filter = master === 1 ? '' : 'brightness(' + master + ')';
       v.root.style.visibility = v !== editor && black ? 'hidden' : '';
       if (transition) {
         if (!v.previous) {
@@ -425,6 +427,11 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
   }
   const renderer = {
     effects,
+    setMaster(value) {
+      master = clamp(value, 0, 1);
+      place();
+    },
+    get blackoutActive() { return black; },
     player,
     controlVideo,
     resetVideo,

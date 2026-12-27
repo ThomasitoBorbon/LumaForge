@@ -278,6 +278,7 @@ LumaForge.bindFiles = function bindFiles(project, library, editor, renderer) {
   document.ondrop = (e) => {
     e.preventDefault();
     area.classList.remove('drop');
+    if (renderer.performing) return;
     addFiles([...e.dataTransfer.files]);
   };
 

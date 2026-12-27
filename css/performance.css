@@ -1,0 +1,72 @@
+#liveDeck { display: none; }
+#perform[aria-pressed=true] { color: #ff95a2; border-color: var(--action); }
+.performing #app {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'head' 'main' 'foot';
+}
+.performing #app :is(aside, .toolbar, #guide, #mapGuide, #knobs, #snapGuides, #drawBar,
+  #position, #sceneMenu, #cueSettings, .newCue, #undo, #redo, #project, header .vline, #help),
+.performing #workspace::before { display: none; }
+.performing main {
+  grid-template-columns: minmax(0, 1fr) clamp(345px, 33vw, 660px);
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: #08090b;
+}
+.performing #workspace, .performing #art { background: black; }
+.performing #scenes {
+  grid-area: 1 / 2 / 3 / 3;
+  border: none;
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 12px;
+}
+.performing #sceneList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 45%), 1fr));
+  gap: 12px;
+  align-content: start;
+  overflow: auto;
+  margin: 0;
+}
+.performing .cue {
+  max-width: none;
+  background: var(--input);
+  border: 2px solid transparent;
+  border-bottom-color: hsl(var(--cueHue) 60% 55%);
+  padding: 5px;
+  min-width: 0;
+  touch-action: pan-y;
+}
+.performing .cue.chosen { border-color: var(--accent); background: var(--active); }
+.performing .cue .thumb { display: block; aspect-ratio: 16/9; }
+.performing .cue .num { background: hsl(var(--cueHue) 40% 30%); color: white; cursor: pointer; }
+.performing .transport { height: auto; padding-bottom: 12px; flex-wrap: wrap; }
+.performing .transport :is(.speed, #previous, #next) { display: flex; }
+.performing .transport :is(h2, #clock, .vline) { display: none; }
+.performing #liveDeck { display: grid; padding: 16px 20px; background: var(--surface); gap: 14px; }
+.liveStatus { gap: 12px; justify-content: space-between; font-size: 1.12rem; min-width: 0; }
+#liveHealth { font-size: 0.85rem; color: var(--dim); }
+.liveControls, .midiLearn { gap: 10px; flex-wrap: wrap; }
+.liveControls { align-items: flex-end; }
+.liveControls label { font-size: 0.9rem; color: var(--dim); }
+.liveControls :is(select, input) { display: block; margin-top: 6px; color: white; }
+.liveControls label.grow { min-width: 108px; }
+#liveDuration { width: 70px; }
+#master { --fill: 100%; margin: 16px 0 13px; }
+#liveLevel { float: right; color: white; }
+#panic { font-weight: 650; }
+.midiLearn { margin: 14px 0; }
+#midiList { overflow: auto; max-height: 40vh; }
+@media (max-width: 880px) {
+  .performing main { grid-template-columns: 1fr; grid-template-rows: minmax(160px, 1fr) auto minmax(180px, 36%); overflow: auto; }
+  .performing #scenes { grid-area: auto; }
+  .performing #liveDeck { gap: 6px; padding: 8px 12px; }
+  .liveControls { gap: 6px; }
+  .liveStatus { font-size: 0.95rem; }
+}
+@media (max-width: 550px) {
+  header .brand { font-size: 0; gap: 0; }
+  #perform { padding: 0 6px; }
+}

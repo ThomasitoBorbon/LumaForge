@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="css/show.css" />
     <link rel="stylesheet" href="css/effects.css" />
     <link rel="stylesheet" href="css/media.css" />
+    <link rel="stylesheet" href="css/performance.css" />
     <script defer src="js/geometry.js"></script>
     <script defer src="js/mapping.js"></script>
     <script defer src="js/snapping.js"></script>
@@ -42,6 +43,7 @@
     <script defer src="js/svg-surfaces.js"></script>
     <script defer src="js/output.js"></script>
     <script defer src="js/input.js"></script>
+    <script defer src="js/performance.js"></script>
     <script defer src="js/main.js"></script>
   </head>
   <body>
@@ -70,6 +72,7 @@
         <button class="icon" id="undo" title="Undo (Ctrl Z)" data-i="undo"></button>
         <button class="icon" id="redo" title="Redo (Ctrl Shift Z)" data-i="redo"></button>
         <div class="grow"></div>
+        <button class="outline" id="perform" aria-pressed="false">Perform</button>
         <button class="icon" id="help" title="Help and shortcuts" data-i="help"></button>
         <i class="vline hideSm"></i>
         <button class="outline" id="black" title="Toggle output blackout (B)">
@@ -314,6 +317,30 @@
           </div>
           <div id="position" class="dragHint" hidden></div>
         </div>
+        <section id="liveDeck" aria-label="Performance controls">
+          <div class="row liveStatus">
+            <strong class="ellipsis" id="liveName"></strong>
+            <small id="liveHealth"></small>
+          </div>
+          <div class="row liveControls">
+            <label>Transition
+              <select id="liveTransition">
+                <option value="">Scene timing</option>
+                <option value="cut">Cut</option>
+                <option value="crossfade">Crossfade</option>
+                <option value="black">Through black</option>
+                <option value="slide">Slide</option>
+                <option value="wipe">Wipe</option>
+              </select>
+            </label>
+            <label>Fade (s)<input type="number" id="liveDuration" value="1" min="0" max="10" step="0.1" disabled /></label>
+            <label class="grow">Master <output id="liveLevel">100%</output>
+              <input type="range" id="master" min="0" max="100" value="100" />
+            </label>
+            <button class="outline" id="midiSetup">MIDI</button>
+            <button class="warn" id="panic">Stop all</button>
+          </div>
+        </section>
         <section id="scenes" class="panel">
           <div class="transport row">
             <h2>Scenes</h2>
@@ -650,6 +677,16 @@
     </div>
     <div id="menu" class="menu" hidden></div>
     <div id="toast" role="status" hidden></div>
+    <dialog id="midiDialog" aria-labelledby="midiTitle">
+      <div class="row"><h2 id="midiTitle">MIDI controls</h2><button class="icon right" id="midiClose" title="Close MIDI" data-i="close"></button></div>
+      <p id="midiInfo" role="status">Connect a controller, select an action and choose Learn. Press a pad or move a fader.</p>
+      <button id="midiConnect" class="outline">Connect MIDI</button>
+      <div class="row midiLearn">
+        <select id="midiAction" aria-label="MIDI action"></select>
+        <button id="midiLearn" class="primary" disabled>Learn</button>
+      </div>
+      <div id="midiList"></div>
+    </dialog>
     <dialog id="modal">
       <form id="form">
         <h2 id="question"></h2>

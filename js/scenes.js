@@ -62,6 +62,7 @@ LumaForge.createScenes = function createScenes(project, library, renderer, recal
         t = el('span', 'thumb'),
         row = el('span', 'row');
       const { seconds, beats, transition, duration } = sc.cue;
+      b.style.setProperty('--cueHue', (i * 67 + 345) % 360);
       const span = beats ? beats + ' beats' : seconds + 's';
       const effect = transition === 'black' ? 'fade through black' : transition;
       b.title += ' · ' + span + ' · ' + (transition === 'cut' || !duration ? 'cut' : duration + 's ' + effect);
@@ -73,6 +74,7 @@ LumaForge.createScenes = function createScenes(project, library, renderer, recal
       b.append(t, row);
       b.oncontextmenu = (e) => {
         e.preventDefault();
+        if (renderer.performing) return;
         switchTo(i);
         $('sceneMenu').click();
       };
@@ -92,7 +94,8 @@ LumaForge.createScenes = function createScenes(project, library, renderer, recal
   function switchTo(i) {
     const index = (i + state.scenes.length) % state.scenes.length;
     if (index !== state.current) {
-      const { transition, duration, beats, seconds } = state.scenes[index].cue;
+      const { beats, seconds } = state.scenes[index].cue;
+      const { transition, duration } = renderer.liveCue || state.scenes[index].cue;
       const length = show.running && !beats ? Math.min(seconds, duration) : duration;
       renderer.beginTransition(scene(), transition, length);
       state.current = index;
@@ -130,7 +133,7 @@ LumaForge.createScenes = function createScenes(project, library, renderer, recal
       if (!moved || !e.detail) switchTo(from);
     };
     button.onpointerdown = (e) => {
-      if (!e.isPrimary || e.button !== 0) return;
+      if (renderer.performing || !e.isPrimary || e.button !== 0) return;
       moved = false;
       // Leave touch swipes available for scrolling. Drag the scene number to reorder.
       if (e.pointerType === 'touch' && !e.target.closest('.num')) return;
