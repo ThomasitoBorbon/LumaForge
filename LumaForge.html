@@ -83,26 +83,33 @@
         </button>
       </header>
       <div id="shade"></div>
-      <aside id="left" aria-label="Surfaces, media and audio">
-        <div class="sectionHead">
+      <aside id="left" aria-label="Effects, media and audio">
+        <div class="sectionHead" id="fxHeader">
           <h2>
-            <button aria-controls="layers" aria-expanded="true">
-              <i data-i="down"></i><i data-i="surfaces"></i>Surfaces <span class="count" id="count"></span>
+            <button id="fxToggle" aria-controls="effectsPanel" aria-expanded="true">
+              <i data-i="down"></i><i data-i="spark"></i>Effects <span class="count" id="fxCount">0</span>
             </button>
           </h2>
-          <button id="add" class="icon small" title="Add surface" data-i="plus"></button>
+          <button id="fxBypass" class="icon small" title="Bypass all effects" aria-pressed="false" data-i="power"></button>
+          <button id="fxAdd" class="icon small" title="Add effect" aria-expanded="true" aria-controls="fxPalette" data-i="plus"></button>
           <button class="mobile close icon" title="Close left panels" data-i="close"></button>
         </div>
-        <div id="layers" class="panelBody">
-          <div id="surfaceActions" class="surfaceActions">
-            <button class="outline" id="copySurface" title="Copy selected surfaces">
-              <i data-i="copy"></i>Copy
-            </button>
-            <button class="outline" id="pasteSurface" title="Paste copied surfaces">
-              <i data-i="paste"></i>Paste
-            </button>
+        <section id="effectsPanel" class="panelBody" aria-label="Surface effects">
+          <div class="row fxTarget">
+            <span class="ellipsis" id="fxSurface"></span>
+            <button id="fxPresets" aria-haspopup="dialog">Presets<i data-i="down"></i></button>
           </div>
-        </div>
+          <div id="fxPalette"></div>
+          <div id="fxStack" aria-label="Effects in processing order"></div>
+          <div class="row fxMeter">
+            <span id="fxEngine">Idle</span><span id="fxFps"></span>
+            <select id="fxQuality" aria-label="Effects quality" title="Effects quality">
+              <option value="draft">Draft</option>
+              <option value="balanced" selected>Balanced</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </section>
         <div class="sectionHead">
           <h2>
             <button aria-controls="library" aria-expanded="true"><i data-i="down"></i><i data-i="media"></i>Media</button>
@@ -339,7 +346,7 @@
           <div id="sceneList"></div>
         </section>
       </main>
-      <aside id="side" aria-label="Map and inspector">
+      <aside id="side" aria-label="Map, surfaces and inspector">
         <div class="sectionHead">
           <h2>
             <button id="mapPanelToggle" aria-controls="mapPanel" aria-expanded="true"><i data-i="down"></i><i data-i="map"></i>Map</button>
@@ -468,31 +475,24 @@
             <small class="muted">Align uses the bounds of the selected surfaces.</small>
           </div>
         </section>
-        <div class="sectionHead" id="fxHeader">
+        <div class="sectionHead">
           <h2>
-            <button id="fxToggle" aria-controls="effectsPanel" aria-expanded="true">
-              <i data-i="down"></i><i data-i="spark"></i>Effects <span class="count" id="fxCount">0</span>
+            <button aria-controls="layers" aria-expanded="true">
+              <i data-i="down"></i><i data-i="surfaces"></i>Surfaces <span class="count" id="count"></span>
             </button>
           </h2>
-          <button id="fxBypass" class="icon small" title="Bypass all effects" aria-pressed="false" data-i="power"></button>
-          <button id="fxAdd" class="icon small" title="Add effect" aria-expanded="true" aria-controls="fxPalette" data-i="plus"></button>
+          <button id="add" class="icon small" title="Add surface" data-i="plus"></button>
         </div>
-        <section id="effectsPanel" class="panelBody" aria-label="Surface effects">
-          <div class="row fxTarget">
-            <span class="ellipsis" id="fxSurface"></span>
-            <button id="fxPresets" aria-haspopup="dialog">Presets<i data-i="down"></i></button>
+        <div id="layers" class="panelBody">
+          <div id="surfaceActions" class="surfaceActions">
+            <button class="outline" id="copySurface" title="Copy selected surfaces">
+              <i data-i="copy"></i>Copy
+            </button>
+            <button class="outline" id="pasteSurface" title="Paste copied surfaces">
+              <i data-i="paste"></i>Paste
+            </button>
           </div>
-          <div id="fxPalette"></div>
-          <div id="fxStack" aria-label="Effects in processing order"></div>
-          <div class="row fxMeter">
-            <span id="fxEngine">Idle</span><span id="fxFps"></span>
-            <select id="fxQuality" aria-label="Effects quality" title="Effects quality">
-              <option value="draft">Draft</option>
-              <option value="balanced" selected>Balanced</option>
-              <option value="high">High</option>
-            </select>
-          </div>
-        </section>
+        </div>
         <div class="sectionHead">
           <h2>
             <button aria-controls="inspectorPanel" aria-expanded="true">

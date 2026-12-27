@@ -28,6 +28,28 @@
       const baseline = schema.clone(project.state);
       const restore = () => { project.replace(schema.clone(baseline)); editor.refresh(); };
       const change = (id, value) => { $(id).value = value; $(id).dispatchEvent(new Event('change', { bubbles: true })); };
+      await run('workspace panel order, collapse and resizing', () => {
+        for (const [side, ids] of [
+          ['left', ['effectsPanel', 'library', 'audioPanel']],
+          ['side', ['mapPanel', 'layers', 'inspectorPanel']],
+        ]) {
+          const stack = $(side);
+          const bodies = [...stack.querySelectorAll('.panelBody')];
+          check(bodies.map((body) => body.id).join() === ids.join(), 'Incorrect panel order on ' + side);
+          const [top, middle, bottom] = bodies;
+          const divider = top.nextElementSibling;
+          const toggle = stack.querySelector('h2 button[aria-controls="' + middle.id + '"]');
+          toggle.click();
+          check(middle.hidden && middle.nextElementSibling.hidden, 'Collapsed panel kept its divider');
+          const resize = (key) => divider.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+          const before = bottom.clientHeight;
+          resize('ArrowDown');
+          check(bottom.clientHeight < before, 'Resize skipped the wrong neighbor');
+          resize('ArrowUp');
+          toggle.click();
+          check(!middle.hidden && !middle.nextElementSibling.hidden, 'Panel did not reopen');
+        }
+      });
       await run('numeric transforms, lock, undo and redo', () => {
         const before = JSON.stringify(project.surface().p);
         change('transformWidth', 455);

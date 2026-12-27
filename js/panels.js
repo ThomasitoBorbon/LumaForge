@@ -171,6 +171,6 @@ LumaForge.bindPanels = function bindPanels(storage, onChange) {
     arrange();
   }
   mobile.addEventListener('change', closeDrawer);
-  bindStack('left', 'openLeft', { layers: 20, library: 43, audioPanel: 37 });
-  bindStack('side', 'openSide', { mapPanel: 29, effectsPanel: 38, inspectorPanel: 33 });
+  bindStack('left', 'openLeft', { effectsPanel: 36, library: 34, audioPanel: 30 });
+  bindStack('side', 'openSide', { mapPanel: 34, layers: 28, inspectorPanel: 38 });
 };

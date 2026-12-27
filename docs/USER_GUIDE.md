@@ -4,9 +4,9 @@
 
 ## Arrange the workspace
 
-**Surfaces**, **Media** and **Audio** share the left side. **Map**, **Effects** and **Inspector** share the right. Each panel scrolls independently.
+**Effects**, **Media** and **Audio** share the left side. **Map**, **Surfaces** and **Inspector** share the right. Each panel scrolls independently.
 
-- Click a panel title to collapse or expand it. The other panels share the space. For example, collapse **Media** to give **Surfaces** and **Audio** more room.
+- Click a panel title to collapse or expand it. The other panels share the space. For example, collapse **Media** to give **Effects** and **Audio** more room.
 - Drag a horizontal divider to resize the two open panels it separates. You can also focus it with Tab and press ↑ or ↓. Hold Shift for larger steps.
 - Use the buttons at either end of the canvas toolbar to hide or restore a whole side. On narrow screens, these buttons open drawers.
 

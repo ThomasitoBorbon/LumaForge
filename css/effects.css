@@ -1,4 +1,5 @@
 #effectsPanel {
+  container-type: inline-size;
   padding: 0 calc(var(--pad) - 5px) 8px;
 }
 .fxTarget, .fxMeter {
@@ -158,8 +159,21 @@
   white-space: normal;
   padding-block: 7px;
 }
+@container (max-width: 205px) {
+  .fxTitle {
+    font-size: 0.83rem;
+    padding: 0;
+    gap: 2px;
+  }
+  .fxSample {
+    font-size: min(0.78rem, 5.35cqi);
+  }
+  .fxMeter {
+    gap: 3px;
+  }
+}
 @media (max-height: 640px) {
-  #side .sectionHead {
+  .sectionHead {
     height: 34px;
   }
 }

@@ -25,7 +25,7 @@ LumaForge runs offline after download. No installation or local server is requir
 
 ## Basic usage
 
-1. Select **Center stage** in the sample project. For a single screen, choose **New blank project** from the project menu.
+1. Select **Center stage** under **Surfaces** on the right in the sample project. For a single screen, choose **New blank project** from the project menu.
 2. Drag inside the surface to move it. Drag corners to match the projection area, or hold **Shift** while dragging a corner to scale proportionally.
 3. Choose a visual in **Media** or select **Import** to load an image or video. Use **Inspector → Mapping** to choose how it fits.
 4. Choose **New scene**, then change the media. Switch between scenes to see the same surfaces with different visuals.
@@ -42,7 +42,7 @@ For a video, scroll to **Inspector → Video**. Pause the clip, drag the playhea
 
 For a 32-second loop featuring all six effects, open the project menu, select **Open layout file**, choose [docs/Afterglow.json](docs/Afterglow.json) and click **Run show**. The demo uses only built-in visuals. Save any work you want to keep before loading it.
 
-In the sample project, select **Center stage**. In **Effects**, choose **Presets → Prism wheel**. Open **Presets** again and choose **Copy stack to all surfaces in this scene** to span the three panels. Switch scenes to keep the original mapping and try another look.
+In the sample project, select **Center stage**. In **Effects** on the left, choose **Presets → Prism wheel**. Open **Presets** again and choose **Copy stack to all surfaces in this scene** to span the three panels. Switch scenes to keep the original mapping and try another look.
 
 Use **+** to add effects and drag the dotted handles to change the order. The power button bypasses the stack. LumaForge uses WebGL 2 when available and falls back to Canvas. See the [effects guide](docs/USER_GUIDE.md#stack-visual-effects) for presets, quality and performance.
 
