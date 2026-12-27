@@ -26,7 +26,7 @@ LumaForge.bindFiles = function bindFiles(project, library, editor, renderer) {
   }
   function help() {
     promptBox(
-      'Using LumaForge',
+      'LumaForge 1.0 RC1',
       'Drag corners to align a surface. Shift-click to select several. Drag scene thumbnails to set the order. Choose Timing to set a transition and duration, then Run show.',
       'Got it',
     );
@@ -152,17 +152,56 @@ LumaForge.bindFiles = function bindFiles(project, library, editor, renderer) {
     menu($('sceneMenu'), opts);
   }
   $('sceneMenu').onclick = sceneMenu;
-  function download() {
-    const a = el('a'),
-      url = URL.createObjectURL(
-        new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }),
-      );
+  const maxBytes = 16 * 1024 * 1024;
+  function downloadJSON(raw, name) {
+    const a = el('a');
+    const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
     a.href = url;
-    a.download = state.title.replace(/[^\w-]/g, '_') + '.lumaforge.json';
+    a.download = name;
     a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 3000);
-    tell('Layout and scenes saved. Keep imported media files separately.');
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
+  function download() {
+    const raw = JSON.stringify(state, null, 2);
+    const name = state.title.replace(/[^\w-]/g, '_').slice(0, 120) + '.lumaforge.json';
+    downloadJSON(new Blob([raw]).size > maxBytes ? JSON.stringify(state) : raw, name);
+    tell('Layout export requested. Keep imported media files separately.');
+  }
+  function recovery() {
+    editor.pauseShow();
+    const previous = project.previousSave();
+    const issue = project.saveProblem;
+    if (issue === 'damaged') {
+      promptBox(
+        'Local save could not be opened',
+        (previous ? 'The previous save was available at startup. ' : 'The demo opened at startup. ') +
+        'Autosave is paused. Download the unreadable copy before replacing it with your current layout.',
+        'Replace and resume',
+        () => {
+          const saved = project.resumeSaving();
+          refresh();
+          tell(saved ? 'Autosave resumed.' : 'Could not resume. Export your layout before closing.');
+        },
+      );
+      const raw = project.damagedSave;
+      const copy = btn('outline', 'Download unreadable copy', () =>
+        downloadJSON(raw, 'LumaForge-unreadable.json'));
+      copy.type = 'button';
+      copy.textContent = 'Download unreadable copy';
+      $('message').append(copy);
+    } else if (issue) {
+      const reason = issue === 'conflict' ?
+        'Another window changed this project. Export your edits, then reload to see the latest save.' :
+        'Storage is unavailable or full. Export your edits before closing this window.';
+      promptBox('Autosave paused', reason, 'Export current layout', download);
+    } else if (previous) {
+      promptBox('Restore previous save?', 'Open “' + previous.title +
+        '” from before the last saved edit. You can undo this change.', 'Restore', () => replace(previous));
+    } else {
+      promptBox('Layout recovery', 'No earlier local save is available. Export your layout to keep a separate backup.', 'Export layout', download);
+    }
+  }
+  $('saveStatus').onclick = recovery;
   function replace(next) {
     project.replace(next);
     renderer.seek(0);
@@ -227,6 +266,7 @@ LumaForge.bindFiles = function bindFiles(project, library, editor, renderer) {
       null,
       ['download', 'Save layout and scenes', download],
       ['upload', 'Open layout file', () => $('mapFile').click()],
+      ['reset', 'Layout recovery', recovery],
       null,
       ['help', 'Help and shortcuts', help],
     ]);
@@ -235,7 +275,7 @@ LumaForge.bindFiles = function bindFiles(project, library, editor, renderer) {
     e.target.value = '';
     if (!file) return;
     try {
-      if (file.size > 2000000) throw Error();
+      if (file.size > maxBytes) return tell('Choose a layout up to 16 MiB.');
       replace(JSON.parse(await file.text()));
     } catch {
       tell('Choose a valid LumaForge layout file.');
@@ -283,5 +323,5 @@ LumaForge.bindFiles = function bindFiles(project, library, editor, renderer) {
     addFiles([...e.dataTransfer.files]);
   };
 
-  return { help, download };
+  return { help, download, recovery };
 };

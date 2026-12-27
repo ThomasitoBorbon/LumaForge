@@ -106,7 +106,10 @@ test('invalid layouts leave the active project intact', () => {
 
 test('relink preserves mapping and appearance across scenes, including history and storage', () => {
   let stored;
-  const storage = { getItem: () => stored, setItem: (_, json) => { stored = json; } };
+  const storage = {
+    getItem: (key) => key === 'lumaforge.stage.v1' ? stored : null,
+    setItem: (key, json) => { if (key === 'lumaforge.stage.v1') stored = json; },
+  };
   const model = project.createProject(storage);
   const old = 'local:old.webm', next = 'local:new.webm';
   model.style().src = model.state.scenes[2].looks[1].src = old;
@@ -176,4 +179,116 @@ test('legacy layouts loop at 1× and invalid video settings cannot replace the s
     assert.throws(() => model.replace({ ...JSON.parse(before), clips }));
     assert.equal(JSON.stringify(model.state), before);
   }
+});
+
+function storedStages() {
+  const cache = new Map();
+  const key = 'lumaforge.stage.v1';
+  const backup = key + '.previous';
+  const storage = { getItem: (name) => cache.get(name) ?? null, setItem: (name, raw) => cache.set(name, raw) };
+  const open = () => project.createProject(storage);
+  return { cache, key, backup, open, storage };
+}
+
+test('the previous save survives reloading and scene selection, and can be restored and undone', () => {
+  const { open } = storedStages();
+  const model = open();
+  model.state.title = 'First stage';
+  model.save();
+  model.state.title = 'Second stage';
+  model.record();
+  model.save();
+  const next = open();
+  next.state.current = 2;
+  next.save();
+  assert.equal(next.previousSave().title, 'First stage');
+  next.replace(next.previousSave());
+  next.record();
+  next.save();
+  assert.equal(open().state.title, 'First stage');
+  next.undo();
+  next.save();
+  assert.equal(open().state.title, 'Second stage');
+});
+
+test('an unreadable primary is protected until explicit recovery even with a valid backup', () => {
+  const { cache, key, backup, open } = storedStages();
+  const good = project.example();
+  good.title = 'Backup show';
+  cache.set(backup, JSON.stringify(good));
+  for (const raw of ['broken', '', '{"version":2}']) {
+    cache.set(key, raw);
+    const model = open();
+    assert.equal(model.state.title, 'Backup show');
+    assert.equal(model.saveProblem, 'damaged');
+    assert.equal(model.damagedSave, raw);
+    model.record();
+    assert.equal(model.save(), false);
+    assert.equal(cache.get(key), raw);
+    assert.equal(model.resumeSaving(), true);
+    assert.equal(open().state.title, 'Backup show');
+    assert.equal(model.previousSave().title, 'Backup show');
+  }
+  cache.set(key, 'unreadable');
+  cache.set(backup, 'also unreadable');
+  const demo = open();
+  assert.equal(demo.previousSave(), null);
+  assert.equal(demo.save(), false);
+  assert.equal(cache.get(key), 'unreadable');
+});
+
+test('stale tabs cannot overwrite a newer layout or resume over another recovery', () => {
+  const { open, cache, key } = storedStages();
+  const a = open(), b = open();
+  a.state.title = 'Current show';
+  a.save();
+  b.state.title = 'Other show';
+  assert.equal(b.save(), false);
+  assert.equal(b.saveProblem, 'conflict');
+  assert.equal(b.resumeSaving(), false);
+  assert.equal(open().state.title, 'Current show');
+  cache.set(key, 'broken');
+  const repair = open();
+  cache.set(key, JSON.stringify(project.example()));
+  assert.equal(repair.resumeSaving(), false);
+  assert.equal(repair.saveProblem, 'conflict');
+});
+
+test('quota failures preserve the last primary, allow retry and keep undo usable', () => {
+  const { open, key, storage } = storedStages();
+  const model = open();
+  model.save();
+  const write = storage.setItem;
+  storage.setItem = (name, raw) => {
+    if (name === key) throw Error('Full');
+    write(name, raw);
+  };
+  model.state.title = 'Updated show';
+  model.record();
+  assert.equal(model.save(), false);
+  assert.equal(model.saveProblem, 'write');
+  assert.equal(open().state.title, 'Prism Stage');
+  storage.setItem = write;
+  assert.equal(model.save(), true);
+  assert.equal(open().state.title, 'Updated show');
+  model.undo();
+  assert.equal(model.state.title, 'Prism Stage');
+});
+
+test('a failed recovery copy cannot prevent the primary save', () => {
+  const { open, key, backup, storage } = storedStages();
+  const model = open();
+  model.save();
+  const write = storage.setItem;
+  const order = [];
+  storage.setItem = (name, value) => {
+    order.push(name);
+    if (name === backup) throw Error('Too little space for a second copy');
+    write(name, value);
+  };
+  model.state.title = 'Final layout';
+  model.record();
+  assert.equal(model.save(), true);
+  assert.deepEqual(order, [key, backup]);
+  assert.equal(open().state.title, 'Final layout');
 });

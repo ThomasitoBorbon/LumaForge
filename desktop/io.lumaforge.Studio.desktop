@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=LumaForge
+GenericName=Projection Mapping Studio
+Comment=Map visuals to surfaces and perform live shows
+Exec=lumaforge
+Icon=io.lumaforge.Studio
+Terminal=false
+Categories=AudioVideo;Video;
+Keywords=projection;mapping;performance;visuals;

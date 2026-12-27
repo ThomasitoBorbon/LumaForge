@@ -286,7 +286,7 @@ LumaForge.project = (() => {
     return x;
   }
 
-  const KEY = 'lumaforge.stage.v1';
+  const KEY = 'lumaforge.stage.v1', PREVIOUS = KEY + '.previous';
   function createProject(storage) {
     const state = example(),
       past = [],
@@ -334,11 +334,30 @@ LumaForge.project = (() => {
       extras = [];
       Object.assign(state, { version, title, surfaces, scenes, selected, current, loopShow, clips, outputs });
     }
+    // Keep the exact bytes last read separate from the normalized undo checkpoint.
+    // A failed read must never make the demo overwrite an existing project.
+    let disk = null, problem = '', changed = false;
+    function previousSave() {
+      try {
+        const raw = storage?.getItem(PREVIOUS);
+        return raw ? validate(JSON.parse(raw)) : null;
+      } catch {
+        return null;
+      }
+    }
     try {
-      const json = storage?.getItem(KEY);
-      if (json) replace(JSON.parse(json));
+      disk = storage?.getItem(KEY) ?? null;
+      if (disk !== null) {
+        try {
+          replace(JSON.parse(disk));
+        } catch {
+          problem = 'damaged';
+          const previous = previousSave();
+          if (previous) replace(previous);
+        }
+      }
     } catch {
-      /* A missing or unreadable cache starts with the sample stage. */
+      problem = 'unavailable';
     }
     let saved = JSON.stringify(state);
     const surface = () => state.surfaces[state.selected],
@@ -370,13 +389,38 @@ LumaForge.project = (() => {
     }
     function save() {
       checkpoint();
-      if (!storage) return false;
+      if (!storage || ['damaged', 'conflict', 'unavailable'].includes(problem)) return false;
       try {
-        storage.setItem(KEY, saved);
+        if ((storage.getItem(KEY) ?? null) !== disk) {
+          problem = 'conflict';
+          return false;
+        }
+        if (saved !== disk) {
+          storage.setItem(KEY, saved);
+          if (changed && disk !== null) {
+            try {
+              storage.setItem(PREVIOUS, disk);
+            } catch {
+              // Under quota pressure the primary save takes priority.
+            }
+          }
+          disk = saved;
+        }
+        changed = false;
+        problem = '';
         return true;
       } catch {
+        problem = 'write';
         return false;
       }
+    }
+    function resumeSaving() {
+      if (problem !== 'damaged') return false;
+      problem = '';
+      changed = false;
+      const success = save();
+      if (!success && problem === 'write') problem = 'damaged';
+      return success;
     }
     function record() {
       if (state.clips.length) {
@@ -384,6 +428,7 @@ LumaForge.project = (() => {
         state.clips = state.clips.filter((item) => keys.has(item.src));
       }
       if (JSON.stringify(state) === saved) return;
+      changed = true;
       past.push(saved);
       if (past.length > 100) past.shift();
       future.length = 0;
@@ -392,6 +437,7 @@ LumaForge.project = (() => {
       if (!from.length) return;
       to.push(JSON.stringify(state));
       replace(JSON.parse(from.pop()));
+      changed = true;
     }
     return {
       state,
@@ -407,6 +453,10 @@ LumaForge.project = (() => {
       relink,
       replace,
       checkpoint,
+      previousSave,
+      resumeSaving,
+      get saveProblem() { return problem; },
+      get damagedSave() { return problem === 'damaged' ? disk : null; },
       save,
       record,
       undo: () => step(past, future),

@@ -18,10 +18,17 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
     commit,
   );
   // A completed gesture creates one undo step, regardless of the number of pointer events.
+  let warned = false;
   function save() {
     const persisted = project.save();
-    $('saveStatus').lastElementChild.textContent =
+    const problem = project.saveProblem;
+    const status = $('saveStatus');
+    status.classList.toggle('warn', !!problem);
+    status.lastElementChild.textContent = problem ? 'Autosave paused' :
       library.status(needed()) || (persisted ? 'Saved locally' : 'Session only');
+    if (problem && !warned)
+      tell('Autosave paused. Open Layout recovery from the project menu.');
+    warned = !!problem;
     $('undo').disabled = !project.canUndo;
     $('redo').disabled = !project.canRedo;
   }

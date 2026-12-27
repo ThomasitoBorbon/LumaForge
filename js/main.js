@@ -39,6 +39,8 @@
   renderer.transfer(window);
   await library.recover();
   editor.refresh();
-  if (library.status(project.needed()) === 'Missing media')
+  if (project.saveProblem === 'damaged' && !document.querySelector('dialog[open]'))
+    files.recovery();
+  else if (library.status(project.needed()) === 'Missing media')
     tell('Open Media → Manage to relink missing files.');
 })();

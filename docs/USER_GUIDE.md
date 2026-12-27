@@ -2,6 +2,12 @@
 
 [Quick start](../README.md#quick-start) · [Workspace](#arrange-the-workspace) · [Effects](#stack-visual-effects) · [Shows](#run-a-show) · [Media library](#manage-media) · [Media mapping](#fit-media-to-a-surface) · [Shape tools](#shape-a-projection) · [Audio](#make-a-scene-react-to-music) · [Keyboard controls](../README.md#keyboard-controls)
 
+## Desktop and local recovery
+
+The Linux app opens in an editor window. Choose **Open output** for a separate projector window. Use the project menu to export a layout, then select a location in the native Save dialog. Imported files stay separate. To move an existing browser layout into the desktop app, open its JSON and use **Media → Manage** to reconnect the originals. See [desktop setup](../README.md#linux-desktop--10-rc1).
+
+Choose **Layout recovery** from the project menu to restore the previous saved edit. If the save indicator reads **Autosave paused**, open it for recovery options. Export any work you want to keep before closing. See [recovery details](../README.md#recover-a-layout).
+
 ## Prepare a live set
 
 1. Save a backup of your current layout. Open [Afterglow](Afterglow.json), select the last scene and click **Timeline**. Select the center diamond to inspect the animation. Change a value and choose **Update key**. Press the return-to-start button and use Play to review the change.

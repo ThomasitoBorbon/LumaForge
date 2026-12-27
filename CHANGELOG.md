@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### 1.0 release candidate 1
+
+- Package the offline editor for Linux using GTK 3 and WebKitGTK. Open dedicated output windows and choose where to save layouts.
+- Keep a previous layout when storage permits. Try **Layout recovery**, then **Undo**.
+- Pause autosave on corrupted data or a detected edit from another window. Keep an unreadable save available for download until replacement is confirmed.
+- Raise the layout import limit to 16 MiB for projects with large animation tracks and masks.
+
 ### Live production previews
 
 - **v0.10** adds **Perform** with a scene grid, live transitions, brightness, playback health, MIDI learning and **Stop all**.

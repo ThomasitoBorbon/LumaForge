@@ -1,6 +1,6 @@
 # LumaForge
 
-LumaForge is a browser-based projection mapping editor. Map images, videos and built-in visuals onto physical surfaces, then switch scenes without losing alignment. The editor and projector output run on the same computer.
+LumaForge is a projection mapping editor for browsers and Linux desktops. Map images, videos and built-in visuals onto physical surfaces, then switch scenes without losing alignment. The editor and projector output run on the same computer.
 
 ## Features
 
@@ -24,6 +24,12 @@ LumaForge is a browser-based projection mapping editor. Map images, videos and b
 3. Open `LumaForge.html` in a desktop browser with JavaScript enabled. The sample project opens on first launch.
 
 LumaForge runs offline after download. No installation or local server is required.
+
+## Linux desktop · 1.0 RC1
+
+On Debian or Ubuntu with a graphical session, open the supplied `lumaforge_1.0.0~rc1_all.deb` in your package manager. Launch **LumaForge** from the applications menu. To try the source checkout without installing a package, run `/usr/bin/python3 desktop/lumaforge.py` with Python GI, GTK 3 and WebKitGTK 4.1 available.
+
+The app opens the editor offline. Projectors use separate windows and layout downloads use a native Save dialog. Find the installed sample at `/usr/share/doc/lumaforge/Afterglow.json`. Desktop storage is separate from browser storage. Export your layout and keep original media when moving between the two. For phone control, use the [served editor](#phone-remote). MIDI, codecs and microphone support depend on the web engine and system.
 
 ## Basic usage
 
@@ -88,6 +94,12 @@ Use the project menu to **Save layout and scenes**. Keep the exported `.lumaforg
 Version 1 layouts save clip speed, loop mode and in/out points. Older layouts play full clips on repeat at 1×. Favorites, playheads, temporary pauses and media files stay out of the export.
 
 Layouts and media use local browser storage when available. Storage can vary by browser, file location, and privacy settings. Export before moving the app or clearing browser data. Layout files contain project, surface, scene, and media names. Review them before sharing.
+
+### Recover a layout
+
+Click the save indicator at the bottom right or choose **Layout recovery** in the project menu. When storage permits, LumaForge keeps the save from before the last edit. Switching scenes or selecting surfaces leaves this copy intact. Restoring is undoable. The backup shares local storage with the project, so keep a separate export. Layout imports accept JSON up to 16 MiB.
+
+If the primary save cannot be opened, the editor tries the previous copy and pauses autosave. Download the unreadable copy before choosing **Replace and resume**. If another window has saved a newer project, export your edits and reload. Use one editing window at a time. If local storage fills up, export before closing.
 
 ## Optional Docker Compose server
 

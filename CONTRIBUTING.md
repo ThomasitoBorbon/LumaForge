@@ -32,3 +32,16 @@ The tests cover asset references, SVG imports, media proportions, numeric transf
 Browser integration checks run when the test runner detects a compatible browser. To specify one, set `LUMAFORGE_BROWSER` to the path of the Chrome or Edge executable. They cover the actual controls, SVG picker, mask pixels, show controls, scene ordering, effects, presets, trail isolation, media search, favorites, missing references and undo. Results and a screenshot are saved under `.local/`.
 
 For a browser check, open the extracted folder's HTML file, move a corner and switch scenes. The corner should stay in place. Try undo and redo, then open the output window and verify that blackout affects only the output.
+
+## Linux desktop checks
+
+The GTK host in `desktop/lumaforge.py` uses the same HTML, CSS and JavaScript as the browser. It requires Python 3, python3-gi, gir1.2-gtk-3.0 and gir1.2-webkit2-4.1. Build with dpkg-deb and check the menu entry with desktop-file-utils.
+
+```sh
+desktop-file-validate desktop/io.lumaforge.Studio.desktop
+python3 desktop/build-deb.py
+dpkg-deb -x outputs/lumaforge_1.0.0~rc1_all.deb .local/rc1
+/usr/bin/python3 tests/desktop-smoke.py .local/rc1/usr/share/lumaforge
+```
+
+Run the last command in a graphical session. It launches the extracted app twice with isolated storage to check export, a second window, blackout, restart, recovery and undo. The test selects its own export file. Check real file dialogs, audio input, video codecs, MIDI and physical projectors on the target machine before a show.

@@ -30,7 +30,10 @@ test('older version 1 projects acquire independent empty stacks and remain visua
 
 test('all six effect types round-trip with order, enable flags, bypass and history', () => {
   let json;
-  const storage = { getItem: () => json, setItem: (_, value) => { json = value; } };
+  const storage = {
+    getItem: (key) => key === 'lumaforge.stage.v1' ? json : null,
+    setItem: (key, value) => { if (key === 'lumaforge.stage.v1') json = value; },
+  };
   const model = project.createProject(storage);
   const list = Object.keys(effectTypes).filter((type) => type !== 'shader').map(newEffect);
   list[0].enabled = false;

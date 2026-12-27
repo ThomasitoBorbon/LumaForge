@@ -830,6 +830,13 @@ footer {
 footer .row {
   gap: 7px;
 }
+#saveStatus {
+  height: 25px;
+  padding-inline: 5px;
+}
+#saveStatus.warn {
+  color: var(--danger);
+}
 footer svg {
   width: 15px;
   height: 15px;
@@ -851,6 +858,8 @@ footer .vline {
   color: var(--accent);
 }
 .menu {
+  max-height: calc(100dvh - 10px);
+  overflow-y: auto;
   position: fixed;
   z-index: 20;
   min-width: 200px;
