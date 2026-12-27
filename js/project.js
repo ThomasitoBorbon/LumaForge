@@ -79,6 +79,20 @@ LumaForge.project = (() => {
           Number.isInteger(item[key]) && item[key] >= min && item[key] <= max);
     });
   }
+  const clipRates = [0.5, 0.75, 1, 1.5, 2];
+  const defaultClip = (src) => ({ src, loop: true, rate: 1, start: 0, end: null });
+  function validateClips(x) {
+    if (x.clips === undefined) x.clips = [];
+    if (!Array.isArray(x.clips) || x.clips.length > 384) throw Error();
+    const available = new Set(x.scenes.flatMap((scene) => scene.looks.map((l) => l.src)));
+    for (const clip of x.clips) {
+      const { src, loop, rate, start, end } = clip;
+      if (!available.delete(src) || !src.startsWith('local:') || Object.keys(clip).length !== 5 ||
+          typeof loop !== 'boolean' || !clipRates.includes(rate) ||
+          !Number.isFinite(start) || start < 0 ||
+          (end !== null && (!Number.isFinite(end) || end <= start))) throw Error();
+    }
+  }
   const look = (src, fit = 'fill') => ({
     src,
     fit,
@@ -131,7 +145,7 @@ LumaForge.project = (() => {
       cue: defaultCue('crossfade'),
       looks: surfaces.map(() => look(src, 'span')),
     }));
-    return { version: 1, title: 'Prism Stage', surfaces, scenes, selected: 0, current: 0, loopShow: false };
+    return { version: 1, title: 'Prism Stage', surfaces, scenes, selected: 0, current: 0, loopShow: false, clips: [] };
   }
 
   function validate(x) {
@@ -219,6 +233,7 @@ LumaForge.project = (() => {
           throw Error();
       }
     }
+    validateClips(x);
     return x;
   }
 
@@ -266,9 +281,9 @@ LumaForge.project = (() => {
       extras = [];
     }
     function replace(next) {
-      const { version, title, surfaces, scenes, selected, current, loopShow } = validate(next);
+      const { version, title, surfaces, scenes, selected, current, loopShow, clips } = validate(next);
       extras = [];
-      Object.assign(state, { version, title, surfaces, scenes, selected, current, loopShow });
+      Object.assign(state, { version, title, surfaces, scenes, selected, current, loopShow, clips });
     }
     try {
       const json = storage?.getItem(KEY);
@@ -282,6 +297,24 @@ LumaForge.project = (() => {
       style = () => scene().looks[state.selected];
 
     const needed = () => new Set(state.scenes.flatMap((s) => s.looks.map((l) => l.src)));
+
+    // A decoded file has one playhead, even when several looks use it at once.
+    const clip = (src) => state.clips.find((item) => item.src === src) || defaultClip(src);
+    function setClip(src, changes) {
+      const settings = { ...clip(src), ...changes };
+      state.clips = state.clips.filter((item) => item.src !== src);
+      if (!settings.loop || settings.rate !== 1 || settings.start || settings.end !== null)
+        state.clips.push(settings);
+    }
+    function relink(from, to, video) {
+      const keys = needed();
+      if (!keys.has(from) || from === to) return;
+      const previous = state.clips.find((item) => item.src === from);
+      if (previous && video && !keys.has(to)) previous.src = to;
+      else state.clips = state.clips.filter((item) => item.src !== from);
+      for (const scene of state.scenes)
+        for (const look of scene.looks) if (look.src === from) look.src = to;
+    }
 
     function checkpoint() {
       saved = JSON.stringify(state);
@@ -297,6 +330,10 @@ LumaForge.project = (() => {
       }
     }
     function record() {
+      if (state.clips.length) {
+        const keys = needed();
+        state.clips = state.clips.filter((item) => keys.has(item.src));
+      }
       if (JSON.stringify(state) === saved) return;
       past.push(saved);
       if (past.length > 100) past.shift();
@@ -316,6 +353,9 @@ LumaForge.project = (() => {
       surface,
       style,
       needed,
+      clip,
+      setClip,
+      relink,
       replace,
       checkpoint,
       save,
@@ -332,6 +372,6 @@ LumaForge.project = (() => {
   }
   return {
     shape, look, example, clone, validate, createProject,
-    maxEffects, effectTypes, newEffect, validEffects,
+    clipRates, defaultClip, maxEffects, effectTypes, newEffect, validEffects,
   };
 })();

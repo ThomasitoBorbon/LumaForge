@@ -103,3 +103,77 @@ test('invalid layouts leave the active project intact', () => {
   assert.equal(JSON.stringify(model.state), before);
   assert.equal(model.save(), false);
 });
+
+test('relink preserves mapping and appearance across scenes, including history and storage', () => {
+  let stored;
+  const storage = { getItem: () => stored, setItem: (_, json) => { stored = json; } };
+  const model = project.createProject(storage);
+  const old = 'local:old.webm', next = 'local:new.webm';
+  model.style().src = model.state.scenes[2].looks[1].src = old;
+  model.style().effects.push(project.newEffect('wave'));
+  model.surface().locked = true;
+  model.state.surfaces[1].visible = false;
+  model.setClip(old, { start: 1.2, end: 8.7, loop: false, rate: 1.5 });
+  model.save();
+  const before = stored;
+  model.relink(old, next, true);
+  model.record();
+  model.save();
+  assert.equal(stored, before.replaceAll(old, next));
+  const restored = project.createProject(storage);
+  assert.equal(restored.clip(next).end, 8.7);
+  assert.equal(restored.clip(next).loop, false);
+  assert.equal(restored.state.clips.length, 1);
+  model.undo();
+  model.save();
+  assert.equal(stored, before);
+  model.redo();
+  model.save();
+  assert.equal(stored, before.replaceAll(old, next));
+  model.relink(next, 'Test Grid', false);
+  model.record();
+  assert.equal(model.state.clips.length, 0);
+});
+
+test('existing video settings win on relink and disappear after the last use', () => {
+  const model = project.createProject();
+  const a = 'local:a.webm', b = 'local:b.webm';
+  model.style().src = a;
+  model.scene().looks[1].src = b;
+  model.setClip(a, { rate: 2 });
+  model.setClip(b, { rate: 0.5 });
+  model.relink(a, b, true);
+  model.record();
+  model.save();
+  assert.equal(model.clip(b).rate, 0.5);
+  model.style().src = 'Test Grid';
+  model.record();
+  model.save();
+  assert.equal(model.clip(b).rate, 0.5);
+  model.scene().looks[1].src = 'Test Grid';
+  model.record();
+  model.save();
+  assert.equal(model.state.clips.length, 0);
+  model.undo();
+  assert.equal(model.clip(b).rate, 0.5);
+});
+
+test('legacy layouts loop at 1× and invalid video settings cannot replace the stage', () => {
+  const model = project.createProject(), legacy = project.example(), src = 'local:movie.mp4';
+  delete legacy.clips;
+  legacy.scenes[0].looks[0].src = src;
+  model.replace(legacy);
+  const base = project.defaultClip(src);
+  assert.equal(model.clip(src).loop, true);
+  assert.equal(model.clip(src).rate, 1);
+  const before = JSON.stringify(model.state);
+  for (const clips of [
+    null, {}, [null], [base, base], [{ ...base, src: 'local:unused' }],
+    [{ ...base, src: 'Portal' }], [{ ...base, loop: 1 }], [{ ...base, rate: 0 }],
+    [{ ...base, start: -1 }], [{ ...base, start: 5, end: 5 }], [{ ...base, end: Infinity }],
+    [{ ...base, end: '2' }], [{ ...base, currentTime: 1 }], [{ ...base, held: true }],
+  ]) {
+    assert.throws(() => model.replace({ ...JSON.parse(before), clips }));
+    assert.equal(JSON.stringify(model.state), before);
+  }
+});

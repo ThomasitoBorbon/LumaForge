@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Media management
+
+- Open **Media → Manage** to add files without assigning them, pin favorites, search by scene or surface, and inspect usage.
+- Restore matching filenames in batches or relink a missing source across the layout in one undoable edit.
+- Use **Inspector → Video** to scrub, pause, change speed, loop a section or play once. Surfaces using the same file stay synchronized.
+- Version 1 layouts save clip settings. Older layouts default to full-length looping. Media, favorites and live playback state remain local.
+
 ### Visual effects
 
 - Stack up to six effects per surface and scene. Try **Effects → Presets → Prism wheel** and drag Bloom above Kaleidoscope to compare the order.

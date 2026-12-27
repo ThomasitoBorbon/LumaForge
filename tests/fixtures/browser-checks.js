@@ -7,6 +7,7 @@
   for (const [owner, key, name] of [
     [LumaForge.project, 'createProject', 'project'],
     [LumaForge, 'createEditor', 'editor'],
+    [LumaForge, 'createLibrary', 'library'],
     [LumaForge, 'bindMapping', 'tools'],
     [LumaForge, 'createRenderer', 'renderer'],
     [LumaForge, 'createShow', 'show'],
@@ -283,6 +284,63 @@
         l.effects = [schema.newEffect('trails')];
         draw(0.2);
         check(pixel(24)[0] === 0, 'New trail reused unrelated history');
+      });
+      await run('media search, favorites, usage and missing-file repair', () => {
+        const missing = 'local:Lost <clip>.webm';
+        project.style().src = project.state.scenes[2].looks[1].src = missing;
+        editor.commit();
+        check($('mediaCount').textContent === '1 missing', 'Missing count includes duplicates');
+        $('manageMedia').click();
+        const results = $('mediaResults');
+        check(results.querySelector('summary').textContent === '2 uses', 'Missing use count');
+        check(!results.querySelector('clip'), 'Filename became markup');
+        change('mediaFilter', 'builtin');
+        const star = results.querySelector('.mediaStar');
+        const key = star.dataset.key;
+        star.click();
+        change('mediaFilter', 'favorite');
+        check(results.childElementCount === 1, 'Favorite filter failed');
+        results.querySelector('.mediaStar').click();
+        change('mediaFilter', 'missing');
+        $('mediaSearch').value = 'tunnel';
+        $('mediaSearch').dispatchEvent(new Event('input'));
+        check(results.querySelector('.missing'), 'Scene search missed a reference');
+        const select = results.querySelector('.repair select');
+        select.value = key;
+        select.dispatchEvent(new Event('change'));
+        results.querySelector('.repair button').click();
+        $('mediaClose').click();
+        check(project.style().src === key && project.state.scenes[2].looks[1].src === key,
+          'Relink missed a reference');
+        $('undo').click();
+        check(project.style().src === missing, 'Cannot undo relink');
+        $('redo').click();
+        check(project.style().src === key, 'Cannot redo relink');
+        restore();
+      });
+      await run('batch recovery skips duplicates and leaves the current surface unchanged', async () => {
+        const selected = project.style().src;
+        project.state.scenes[1].looks[2].src = 'local:Badge.svg';
+        project.state.scenes[3].looks[1].src = 'local:Mark.svg';
+        editor.commit();
+        $('manageMedia').click();
+        const files = new DataTransfer();
+        const svg = (name, w) => new File([
+          '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="20"><rect width="8" height="8"/></svg>',
+        ], name, { type: 'image/svg+xml' });
+        files.items.add(svg('Badge.svg', 50));
+        files.items.add(svg('Mark.svg', 40));
+        files.items.add(svg('Badge.svg', 30));
+        files.items.add(new File(['invalid'], 'bad.txt', { type: 'text/plain' }));
+        $('libraryFiles').files = files.files;
+        await $('libraryFiles').onchange({ target: $('libraryFiles') });
+        check(project.style().src === selected, 'Library import reassigned active surface');
+        check(instances.library.sourceOf('local:Badge.svg')?.width === 50, 'Duplicate overwrote the original');
+        check(instances.library.sourceOf('local:Mark.svg')?.width === 40, 'Second missing file not recovered');
+        check(!$('mediaResults').querySelector('.missing'), 'Missing references after matching imports');
+        check($('mediaNote').textContent.includes('1 could not open'), 'Invalid file was not reported');
+        $('mediaClose').click();
+        restore();
       });
       check(!errors.length, 'Browser errors: ' + errors.join('; '));
       document.body.insertAdjacentHTML('beforeend', '<pre id="browser-results"></pre>');

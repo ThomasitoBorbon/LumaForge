@@ -206,3 +206,74 @@ test('zero duration, paused scene changes and project replacement leave one live
   renderer.paint();
   for (const view of views) assert.deepEqual(sources(view), ['A']);
 });
+
+test('video trim, rate and temporary hold share one transport across all views', () => {
+  const { renderer, state, advance, video, go } = stage();
+  const a = video('A');
+  Object.assign(a, { currentTime: 0, duration: 10 });
+  state.clips = [{ src: 'A', start: 2, end: 5, rate: 1.5, loop: true }];
+  renderer.syncVideo();
+  assert.equal(a.playbackRate, 3);
+  assert.equal(a.currentTime, 2);
+  assert.equal(a.loop, false);
+  a.currentTime = 5.2;
+  advance(30);
+  assert.equal(a.currentTime, 2);
+  renderer.controlVideo(a, 'toggle');
+  assert.equal(a.paused, true);
+  renderer.controlVideo(a, 'seek', 3.5);
+  renderer.toggle();
+  renderer.toggle();
+  assert.equal(a.paused, true);
+  assert.equal(a.currentTime, 3.5);
+  renderer.controlVideo(a, 'toggle');
+  assert.equal(a.paused, false);
+  go(1, 'wipe');
+  a.currentTime = 5.2;
+  advance(40);
+  assert.equal(a.currentTime, 2);
+  advance(2000);
+  assert.equal(a.paused, true);
+  assert.equal(video('B').paused, false);
+  assert.equal(video('B').loop, true);
+});
+
+test('play once holds the out point through refresh, then replays on request or reuse', () => {
+  const { renderer, state, advance, video, go } = stage();
+  const a = video('A');
+  Object.assign(a, { currentTime: 0, duration: 10 });
+  state.clips = [{ src: 'A', start: 1, end: 4, rate: 0.5, loop: false }];
+  renderer.syncVideo();
+  a.currentTime = 4.1;
+  advance(25);
+  renderer.syncVideo();
+  renderer.toggle();
+  renderer.toggle();
+  assert.equal(a.currentTime, 4);
+  assert.equal(a.paused, true);
+  renderer.controlVideo(a, 'toggle');
+  assert.equal(a.currentTime, 1);
+  assert.equal(a.paused, false);
+  a.currentTime = 4;
+  advance(40);
+  go(1, 'cut');
+  go(0, 'cut');
+  assert.equal(a.currentTime, 1);
+  assert.equal(a.paused, false);
+});
+
+test('opening a layout resets held videos to their saved in points even with transport paused', () => {
+  const { renderer, state, video } = stage();
+  const a = video('A');
+  Object.assign(a, { currentTime: 3, duration: 10 });
+  renderer.syncVideo();
+  renderer.controlVideo(a, 'toggle');
+  renderer.toggle();
+  state.clips = [{ src: 'A', start: 2, end: null, rate: 1, loop: true }];
+  renderer.resetVideo();
+  renderer.syncVideo();
+  assert.equal(a.currentTime, 2);
+  assert.equal(a.paused, true);
+  renderer.toggle();
+  assert.equal(a.paused, false);
+});

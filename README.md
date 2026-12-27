@@ -6,6 +6,7 @@ LumaForge is a browser-based projection mapping editor. Map images, videos and b
 
 - Draw polygons or import SVG shapes as editable surfaces.
 - Align and resize groups, adjust perspective, warp meshes and combine up to eight masks per surface.
+- Search and favorite media, relink missing files across scenes and loop a section of a video.
 - Switch between scenes with independent media, color and blending settings.
 - Stack Kaleidoscope, Mirror, RGB glitch, Wave, Bloom and Trails on each surface.
 - Run a show with timed or beat-driven scene changes, transitions and looping.
@@ -30,6 +31,12 @@ LumaForge runs offline after download. No installation or local server is requir
 4. Choose **New scene**, then change the media. Switch between scenes to see the same surfaces with different visuals.
 
 Click a panel title to collapse it, drag a divider to resize it, or use the toolbar buttons to hide either side. The [user guide](docs/USER_GUIDE.md) covers [mapping tools](docs/USER_GUIDE.md#shape-a-projection) and [audio reactions](docs/USER_GUIDE.md#make-a-scene-react-to-music).
+
+## Manage media and video
+
+Open **Media → Manage** to add files without assigning them, pin favorites to the top of Media, or see which scenes use a source. Select **Apply** to put it on the current surface.
+
+For a video, scroll to **Inspector → Video**. Pause the clip, drag the playhead and choose **Set in** and **Set out**. Resume to loop that section or turn off **Loop** to hold the last frame. Each file plays muted with one speed and playhead shared across all its uses. See the [media guide](docs/USER_GUIDE.md#manage-media) for details.
 
 ## Try visual effects
 
@@ -74,7 +81,9 @@ The project menu also provides file controls when the browser reserves a shortcu
 
 ## Save or transfer a project
 
-Use the project menu to **Save layout and scenes**. Keep the exported `.lumaforge.json` file and original media together. To move to another computer, select **Open layout file** there, then import the same media with the original filenames. Choose distinct filenames because matching names replace earlier imports.
+Use the project menu to **Save layout and scenes**. Keep the exported `.lumaforge.json` file and original media together. To move to another computer, select **Open layout file** there, then use **Media → Manage → Add files**. Original filenames reconnect automatically. For a renamed file, add it, choose it in the missing row and select **Relink**. Use distinct filenames. **Add files** skips duplicates while the main **Import** button replaces a matching file.
+
+Version 1 layouts save clip speed, loop mode and in/out points. Older layouts play full clips on repeat at 1×. Favorites, playheads, temporary pauses and media files stay out of the export.
 
 Layouts and media use local browser storage when available. Storage can vary by browser, file location, and privacy settings. Export before moving the app or clearing browser data. Layout files contain project, surface, scene, and media names. Review them before sharing.
 

@@ -17,6 +17,8 @@ LumaForge.dom = (() => {
     file: 'M13 3H5v18h14V9l-6-6v6h6M9 15h6m-3-3v6',
     layers: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
     surfaces: 'M3 5h18v14H3zM8 9h10M8 13h10M8 17h6',
+    folder: 'M3 6a2 2 0 012-2h5l2 3h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2zM3 10h18',
+    star: 'M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1z',
     media: 'M4 4h16v16H4zM9 14l2-2 4 4M14 8h.01',
     audio: 'M2 10v4m4-8v12m4-15v18m4-13v8m4-11v14m4-9v4',
     map: 'M5 7 18 4 20 18 5 20ZM5 13l14-2M11 6l1 13',

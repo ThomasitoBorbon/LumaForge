@@ -1,7 +1,7 @@
 'use strict';
 LumaForge.createLibrary = function createLibrary(paints) {
   const { canvas, el, tell } = LumaForge.dom;
-  const imports = new Map();
+  const imports = new Map(), favorites = new Set();
   const sourceName = (s) => (s.startsWith('local:') ? s.slice(6) : s);
   const sourceOf = (s) => paints.get(s) || imports.get(s);
 
@@ -41,7 +41,7 @@ LumaForge.createLibrary = function createLibrary(paints) {
     return [node.videoWidth || node.naturalWidth, node.videoHeight || node.naturalHeight];
   }
   async function loadAsset(f, key, restore = false) {
-    if (!f) throw Error();
+    if (!f || key.length >= 300) throw Error();
     const svgType = /^image\/svg\+xml(?:;|$)/i.test(f.type);
     const svg = svgType || /\.svg$/i.test(f.name || key);
     if (!svg && !/^(image|video)\//.test(f.type)) throw Error();
@@ -85,6 +85,11 @@ LumaForge.createLibrary = function createLibrary(paints) {
         defaultFit: svg ? 'contain' : 'fill',
       };
       let old = imports.get(key);
+      if (old && restore) {
+        // An explicit import may have finished while IndexedDB was loading.
+        URL.revokeObjectURL(url);
+        return;
+      }
       if (old) {
         old.node.pause?.();
         URL.revokeObjectURL(old.url);
@@ -130,7 +135,8 @@ LumaForge.createLibrary = function createLibrary(paints) {
     status,
     recover,
     loadAsset,
-    entries: () => [...paints, ...imports],
+    favorites,
+    entries: () => [...paints, ...imports].sort(([a], [b]) => favorites.has(b) - favorites.has(a)),
     imported: () => imports.entries(),
   };
 };

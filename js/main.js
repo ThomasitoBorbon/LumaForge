@@ -16,13 +16,15 @@
   const effects = LumaForge.bindEffects(project, library, editor, renderer, storage);
   const tools = LumaForge.bindMapping(project, renderer, editor);
   LumaForge.bindSvgSurfaces(project, editor);
+  const media = LumaForge.bindMediaPanel(project, library, editor, renderer, storage);
   editor.onSelection = () => {
+    media.sync();
     deck.sync();
     effects.sync();
     tools.sync();
   };
   audio.onframe = deck.monitor;
-  const files = LumaForge.bindFiles(project, library, editor);
+  const files = LumaForge.bindFiles(project, library, editor, renderer);
   const output = LumaForge.bindOutput(project, renderer, editor.switchTo);
   LumaForge.bindInput(project, renderer, editor, files, output, tools);
   LumaForge.bindPanels(storage, { mapPanel: tools.panelChanged, audioPanel: deck.panelChanged });
@@ -32,5 +34,5 @@
   await library.recover();
   editor.refresh();
   if (library.status(project.needed()) === 'Missing media')
-    tell('Reimport missing media with the original filenames.');
+    tell('Open Media → Manage to relink missing files.');
 })();

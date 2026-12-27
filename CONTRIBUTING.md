@@ -9,13 +9,13 @@ Open `LumaForge.html` in a desktop browser to try a change. Keep the editor usab
 - `js/main.js` creates the project, media library, renderer and interface, then restores local media.
 - `js/panels.js` handles the side panels, resizable dividers, workspace controls and local preferences.
 - `js/geometry.js` implements perspective transforms and surface bounds. `js/project.js` owns layout validation, storage and undo history.
-- `js/visuals.js` generates the built-in sources. `js/media.js` loads and caches imported files.
+- `js/visuals.js` generates the built-in sources. `js/media.js` loads and caches imported files. `js/media-panel.js` handles the library, relinking and video controls.
 - `js/audio.js` manages Web Audio inputs. `js/beat.js` analyzes levels and timing. `js/audio-panel.js` connects the controls, and `js/reactive.js` draws the spectrum-based visuals.
 - `js/mapping.js` handles coordinates and validation. `js/map-tools.js` handles drawing and point edits. `js/warp.js` renders mesh cells, outlines and masks.
 - `js/snapping.js` finds alignment guides. `js/svg-import.js` converts SVG geometry into outlines, and `js/svg-surfaces.js` manages the preview and adds selected shapes to the project.
 - `js/show.js` advances timed and beat-driven scenes. `js/show-controls.js` manages the show transport and timing dialog. `js/scenes.js` handles scene selection, thumbnails and reordering.
 - `js/effects.js` prepares the passes and owns transient frame history. `js/effects-gl.js` and `js/effects-canvas.js` process the source before mapping. `js/effects-panel.js` binds the controls and local presets to the effect definitions in `js/project.js`.
-- `js/renderer.js` draws the shared frame and transitions. `js/output.js` manages preview and the projector window.
+- `js/renderer.js` draws the shared frame and transitions and synchronizes clip playback. `js/output.js` manages preview and the projector window.
 - `js/dom.js`, `js/editor.js`, `js/input.js` and `js/files.js` handle controls, editing, shortcuts and file operations.
 
 Deferred scripts run in document order and register their interfaces on `LumaForge`. Keep `main.js` last. This lets the editor open directly from disk without a module server or build step.
@@ -24,8 +24,8 @@ Deferred scripts run in document order and register their interfaces on `LumaFor
 
 With Node.js 20 or later, run `node --test` from the repository root.
 
-The tests cover asset references, SVG imports, media proportions, numeric transforms, snapping, perspective mapping, layout validation, storage, undo history, masks, meshes, grouping, tempo estimation, audio cleanup, scene timing, transitions across all views, effect pixels, stack persistence and legacy projects.
+The tests cover asset references, SVG imports, media proportions, numeric transforms, snapping, perspective mapping, layout validation, storage, undo history, masks, meshes, grouping, tempo estimation, audio cleanup, scene timing, transitions across all views, effect pixels, stack persistence, clip timing, media relinking and legacy projects.
 
-Browser integration checks run when the test runner detects a compatible browser. To specify one, set `LUMAFORGE_BROWSER` to the path of the Chrome or Edge executable. They cover the actual controls, SVG picker, mask pixels, show controls, scene ordering, effects, presets, trail isolation and undo. Results and a screenshot are saved under `.local/`.
+Browser integration checks run when the test runner detects a compatible browser. To specify one, set `LUMAFORGE_BROWSER` to the path of the Chrome or Edge executable. They cover the actual controls, SVG picker, mask pixels, show controls, scene ordering, effects, presets, trail isolation, media search, favorites, missing references and undo. Results and a screenshot are saved under `.local/`.
 
 For a browser check, open the extracted folder's HTML file, move a corner and switch scenes. The corner should stay in place. Try undo and redo, then open the output window and verify that blackout affects only the output.

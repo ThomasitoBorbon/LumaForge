@@ -1,6 +1,6 @@
 # LumaForge user guide
 
-[Quick start](../README.md#quick-start) · [Workspace](#arrange-the-workspace) · [Effects](#stack-visual-effects) · [Shows](#run-a-show) · [Media mapping](#fit-media-to-a-surface) · [Shape tools](#shape-a-projection) · [Audio](#make-a-scene-react-to-music) · [Keyboard controls](../README.md#keyboard-controls)
+[Quick start](../README.md#quick-start) · [Workspace](#arrange-the-workspace) · [Effects](#stack-visual-effects) · [Shows](#run-a-show) · [Media library](#manage-media) · [Media mapping](#fit-media-to-a-surface) · [Shape tools](#shape-a-projection) · [Audio](#make-a-scene-react-to-music) · [Keyboard controls](../README.md#keyboard-controls)
 
 ## Arrange the workspace
 
@@ -11,6 +11,32 @@
 - Use the buttons at either end of the canvas toolbar to hide or restore a whole side. On narrow screens, these buttons open drawers.
 
 The browser remembers panel sizes and visibility when local storage is available. These preferences stay separate from project files and undo history.
+
+## Manage media
+
+Choose **Media → Manage**. Opening the library pauses automatic scene changes. Use **Add files** or drop files inside the library to load images and videos without switching the selected surface. Select **Apply** to assign a source. If the browser cannot cache a file, the library marks it **Session only**. Keep the originals.
+
+- Search by filename, scene or surface. Filter by type, favorites, use in the layout or missing files. Expand a use count to see the scene and surface for each assignment.
+- Select a star to pin a source at the top of **Media**. Favorites are local to this browser and app location when storage is available.
+- Use distinct filenames. The library skips existing names. The main **Import** button and drops onto the editor replace matching files, which affects every project using that name in the same browser storage.
+
+### Recover missing files
+
+Open **Manage** and look for **Missing**. **Add files** accepts multiple originals, including files used only in later scenes. Exact filenames reconnect automatically. If a file has been renamed, add it first, then choose it in the missing row and select **Relink**. You can also substitute a built-in visual.
+
+Relinking changes all uses together and preserves surface alignment, mapping, effects and timing. **Undo** restores the previous references. Imported files stay in the library. A renamed video keeps its clip settings. If you choose a video already used in the layout, its existing settings take precedence.
+
+### Control a video
+
+Select a surface with a video and scroll to **Inspector → Video**. The same file shares a muted player across all surfaces, scenes and output views. Use separately named copies for independent playback.
+
+1. Pause the clip and scrub to the first frame you want. Select **Set in**.
+2. Scrub forward and select **Set out**. Use the return button to jump to the in point, then play.
+3. Leave **Loop** enabled to repeat that range, or disable it to hold at the out point. Press the clip play button to replay. The reset button clears both points. The original file stays unchanged.
+
+Clip speed multiplies the main speed setting. The global pause freezes all clips, including any you paused independently. Resume the main transport before playing a clip. Scrubbing requires a duration supplied by the browser. Loop timing depends on decoding and frame rate.
+
+Version 1 layouts save the non-default settings for each referenced video in `clips`. Removing the last use removes those settings. Playheads, temporary pauses and favorites stay out of the layout. Older files start with full-length looping at 1×.
 
 ## Fit media to a surface
 

@@ -191,6 +191,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
   function paint() {
     for (const id of sources()) {
       const x = sourceOf(id);
+      if (x?.node.tagName === 'VIDEO') checkEnd(x.node);
       if (x?.draw && id !== 'Test Grid') x.draw(elapsed, levels);
     }
     const views = targets();
@@ -237,6 +238,9 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
             '%)';
       for (const view of views)
         if (view.planes[i].style.filter !== filter) view.planes[i].style.filter = filter;
+      // Keep the previous frame in every view while a loop seeks to its in point.
+      if (src?.node.seeking && src.node.readyState < 2 && c.lastSource === l.src) return;
+      c.lastSource = l.src;
       ctx.clearRect(0, 0, c.width, c.height);
       if (src && (src.node.tagName !== 'VIDEO' || src.node.readyState >= 2)) {
         const rect = mediaRect(s, l.fit, src, zoom);
@@ -298,14 +302,80 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
     host = to;
     raf = host.requestAnimationFrame(tick);
   }
+  // Keep temporary transport state on the decoded player, outside the layout.
+  const players = new WeakMap();
+  function player(node) {
+    if (!players.has(node)) {
+      players.set(node, { active: false, held: false, finished: false });
+      node.onseeked = () => { dirty = true; };
+      node.ondurationchange = () => syncVideo();
+      node.ontimeupdate = () => renderer.onVideoChange?.(node);
+      node.onended = () => {
+        checkEnd(node);
+        renderer.onVideoChange?.(node);
+      };
+    }
+    return players.get(node);
+  }
+  function playVideo(node) {
+    node.play().catch((error) => {
+      if (error.name !== 'AbortError') tell('Press Play to start video.');
+    });
+  }
+  function checkEnd(node) {
+    const p = players.get(node);
+    if (!playing || !p?.active || p.held || p.finished || node.seeking || node.loop) return;
+    if (!node.ended && node.currentTime < p.end) return;
+    if (p.loop) {
+      node.currentTime = p.start;
+      if (node.paused) playVideo(node);
+    } else {
+      node.pause();
+      p.finished = true;
+      renderer.onVideoChange?.(node);
+      if (node.currentTime > p.end) node.currentTime = p.end;
+    }
+    dirty = true;
+  }
   function syncVideo() {
     const used = sources();
-    for (const [id, x] of library.imported())
-      if (x.node.tagName === 'VIDEO') {
-        x.node.playbackRate = Number($('speed').value);
-        if (playing && used.has(id)) x.node.play().catch(() => tell('Press Play to start video.'));
-        else x.node.pause();
-      }
+    for (const [id, { node }] of library.imported()) {
+      if (node.tagName !== 'VIDEO') continue;
+      const p = player(node), settings = project.clip(id);
+      const duration = Number.isFinite(node.duration) ? node.duration : Infinity;
+      const start = settings.start < duration ? settings.start : 0;
+      const end = Math.min(duration, settings.end ?? Infinity);
+      if (p.start !== start || p.end !== end || p.loop !== settings.loop || !p.active)
+        p.finished = false;
+      Object.assign(p, { start, end, loop: settings.loop, active: used.has(id) });
+      node.loop = settings.loop && start === 0 && end === duration;
+      node.playbackRate = Number($('speed').value) * settings.rate;
+      if (p.active && playing && !p.held && !p.finished) {
+        if (node.ended || node.currentTime < start || node.currentTime >= end)
+          node.currentTime = start;
+        if (node.paused !== false) playVideo(node);
+      } else node.pause();
+      renderer.onVideoChange?.(node);
+    }
+    dirty = true;
+  }
+  function resetVideo() {
+    for (const [id, { node }] of library.imported()) {
+      if (node.tagName !== 'VIDEO') continue;
+      const p = player(node);
+      p.active = p.held = p.finished = false;
+      node.pause();
+      const { start } = project.clip(id);
+      node.currentTime = start < node.duration ? start : 0;
+    }
+  }
+  function controlVideo(node, action, time) {
+    const p = player(node);
+    if (action === 'seek') node.currentTime = time;
+    if (action === 'restart' || (action === 'toggle' && p.finished)) node.currentTime = p.start;
+    if (action === 'toggle') p.held = !p.held && !p.finished;
+    p.finished = false;
+    syncVideo();
   }
   function toggle() {
     playing = !playing;
@@ -355,6 +425,9 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
   }
   const renderer = {
     effects,
+    player,
+    controlVideo,
+    resetVideo,
     beginTransition,
     cancelTransition,
     get playing() {

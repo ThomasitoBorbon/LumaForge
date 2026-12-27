@@ -1,5 +1,5 @@
 'use strict';
-LumaForge.bindFiles = function bindFiles(project, library, editor) {
+LumaForge.bindFiles = function bindFiles(project, library, editor, renderer) {
   const { $, el, btn, tell, modKey, closeDrawer } = LumaForge.dom;
   const { shape, example, clone, look } = LumaForge.project;
   const { rect, clamp } = LumaForge.geometry;
@@ -165,11 +165,12 @@ LumaForge.bindFiles = function bindFiles(project, library, editor) {
   }
   function replace(next) {
     project.replace(next);
+    renderer.resetVideo();
     commit();
     $('zoom').click();
     reveal();
     if ([...needed()].some((k) => !sourceOf(k)))
-      tell('Reimport missing media with its original filename.');
+      tell('Open Media → Manage to relink missing files.');
   }
   $('project').onclick = () =>
     menu($('project'), [

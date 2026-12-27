@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="css/mapping.css" />
     <link rel="stylesheet" href="css/show.css" />
     <link rel="stylesheet" href="css/effects.css" />
+    <link rel="stylesheet" href="css/media.css" />
     <script defer src="js/geometry.js"></script>
     <script defer src="js/mapping.js"></script>
     <script defer src="js/snapping.js"></script>
@@ -22,6 +23,7 @@
     <script defer src="js/reactive.js"></script>
     <script defer src="js/visuals.js"></script>
     <script defer src="js/media.js"></script>
+    <script defer src="js/media-panel.js"></script>
     <script defer src="js/beat.js"></script>
     <script defer src="js/audio.js"></script>
     <script defer src="js/audio-panel.js"></script>
@@ -111,6 +113,9 @@
           </button>
         </div>
         <section id="library" class="panelBody" aria-label="Media">
+          <button id="manageMedia" class="outline" aria-haspopup="dialog">
+            <i data-i="folder"></i>Manage<span id="mediaCount"></span>
+          </button>
           <div class="mediaTiles" id="media"></div>
           <button id="importBox">
             <i data-i="file"></i>
@@ -534,6 +539,26 @@
               </div>
             </div>
           </div>
+          <div class="part" id="clipPanel" hidden>
+            <div class="row">
+              <h3>Video</h3>
+              <span id="clipTime" class="right"></span>
+            </div>
+            <input type="range" id="clipSeek" aria-label="Video position in seconds" min="0" step="0.01" />
+            <div class="row">
+              <button class="icon small" id="clipRestart" title="Return to in point" data-i="prev"></button>
+              <button class="icon small" id="clipPlay" title="Pause clip" data-i="pause"></button>
+              <button id="clipLoop" title="Loop clip" aria-pressed="true"><i data-i="loop"></i>Loop</button>
+              <select id="clipRate" class="right" aria-label="Clip speed"></select>
+            </div>
+            <div class="row">
+              <button class="outline" id="clipIn" title="Set in point at playhead">Set in</button>
+              <button class="outline" id="clipOut" title="Set out point at playhead">Set out</button>
+              <button class="icon small" id="clipClear" title="Clear in and out points" data-i="reset"></button>
+            </div>
+            <small class="muted" id="clipRange"></small>
+            <small class="muted">Muted · Shared across scenes</small>
+          </div>
           <div class="part">
             <div class="row">
               <h3>Appearance</h3>
@@ -639,6 +664,32 @@
     <input type="file" id="mediaFile" accept="image/*,video/*" hidden multiple />
     <input type="file" id="mapFile" accept=".json,application/json" hidden />
     <input type="file" id="svgFile" accept=".svg,image/svg+xml" hidden />
+    <dialog id="mediaDialog" aria-labelledby="mediaHeading">
+      <div class="row">
+        <h2 id="mediaHeading">Media library</h2>
+        <button id="mediaClose" class="icon right" title="Close library" data-i="close"></button>
+      </div>
+      <div class="row mediaTools">
+        <input type="search" id="mediaSearch" aria-label="Search media or scene names" placeholder="Find a file or scene…" autofocus />
+        <select id="mediaFilter" aria-label="Filter media">
+          <option value="all">All sources</option>
+          <option value="favorite">Favorites</option>
+          <option value="used">In layout</option>
+          <option value="missing">Missing</option>
+          <option value="unused">Unused imports</option>
+          <option value="image">Images</option>
+          <option value="video">Videos</option>
+          <option value="builtin">Built-in</option>
+        </select>
+        <button id="mediaAdd" class="primary"><i data-i="upload"></i>Add files</button>
+        <input id="libraryFiles" type="file" accept="image/*,video/*" multiple hidden />
+      </div>
+      <div id="mediaResults" role="list" aria-label="Sources"></div>
+      <div class="row mediaFooter">
+        <span id="mediaNote" role="status"></span>
+        <span id="resultCount"></span>
+      </div>
+    </dialog>
     <dialog id="fxDialog" aria-labelledby="fxHeading">
       <div class="row">
         <h2 id="fxHeading">Effect presets</h2>

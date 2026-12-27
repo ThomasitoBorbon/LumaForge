@@ -537,6 +537,7 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
     refresh,
     pins,
     assign,
+    media,
     selectSurface,
     switchTo,
     newScene,

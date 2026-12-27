@@ -1,0 +1,157 @@
+#manageMedia {
+  margin: 0 var(--pad) 13px;
+  width: calc(100% - var(--pad) * 2);
+  font-size: 0.92rem;
+}
+#mediaCount {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+#mediaDialog {
+  width: min(720px, 95vw);
+  height: min(690px, 92dvh);
+  padding: 18px 20px;
+}
+#mediaDialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mediaTools,
+.mediaFooter,
+.repair {
+  gap: 9px;
+}
+.mediaTools input {
+  flex: 1;
+}
+#mediaResults {
+  flex: 1;
+  overflow: auto;
+  background: var(--low);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.mediaItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.mediaItem:last-child {
+  border: 0;
+}
+.mediaItem img,
+.missingTag {
+  width: 96px;
+  height: 56px;
+  flex: none;
+  object-fit: contain;
+  border-radius: 5px;
+  background: #08090b;
+}
+.missingTag {
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  background: var(--active);
+  color: var(--danger);
+}
+.mediaInfo {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mediaInfo strong,
+.mediaInfo small {
+  display: block;
+}
+.mediaInfo details,
+.mediaFooter,
+#clipPanel small {
+  font-size: 0.86rem;
+}
+.mediaInfo summary {
+  cursor: pointer;
+  color: #c7c8cf;
+  width: fit-content;
+}
+.mediaStar[aria-pressed='true'] svg {
+  fill: #fac369;
+  stroke: #fac369;
+}
+.repair select {
+  max-width: 180px;
+}
+.mediaFooter,
+.noMedia {
+  color: var(--dim);
+}
+#mediaNote {
+  overflow-wrap: anywhere;
+}
+#resultCount {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.noMedia {
+  text-align: center;
+}
+#clipPanel > .row {
+  gap: 4px;
+}
+#clipPanel #clipSeek {
+  margin: 12px 0 15px;
+  --fill: 0%;
+}
+#clipTime {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+#clipRate,
+#clipLoop {
+  padding: 0 5px;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+#clipIn,
+#clipOut {
+  flex: 1;
+}
+#clipPanel small {
+  display: block;
+  margin-top: 5px;
+}
+@media (max-width: 600px) {
+  #mediaDialog {
+    padding: 12px;
+    gap: 10px;
+  }
+  .mediaTools,
+  .mediaItem {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .mediaTools input {
+    flex-basis: 100%;
+  }
+  .mediaTools select,
+  .repair select {
+    flex: 1;
+    max-width: none;
+  }
+  .repair {
+    width: 100%;
+  }
+  .mediaItem {
+    padding: 10px;
+  }
+  .mediaItem img,
+  .missingTag {
+    width: 58px;
+    height: 40px;
+    font-size: 0.78rem;
+  }
+}
