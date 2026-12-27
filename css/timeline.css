@@ -1,0 +1,17 @@
+#timelineToggle { padding: 0 7px; gap: 5px; font-size: 0.9rem; }
+#timeline { max-height: 32vh; overflow: auto; padding: 2px 6px; }
+#trackTime { font-variant-numeric: tabular-nums; color: var(--dim); margin-left: auto; white-space: nowrap; }
+.keyHead, .keyFields, #keyValues { gap: 8px; }
+.keyFields { align-items: end; flex-wrap: wrap; }
+#keyValues { flex: 1; min-width: min(100%, 240px); }
+#keyValues label { color: var(--dim); font-size: 0.82rem; min-width: 0; flex: 1; }
+#keyValues input { display: block; width: 100%; margin-top: 4px; color: white; font-size: 1rem; }
+#keyRail { margin: 12px 8px 0; }
+#markers { height: 22px; position: relative; }
+.keyMark { position: absolute; transform: translateX(-50%); padding: 0; height: 18px; width: 16px; color: var(--dim); }
+@media (max-width: 1090px) {
+  #timelineToggle span { display: none; }
+}
+@media (max-height: 550px) {
+  #scenes:has(#timeline:not([hidden])) { display: block; }
+}

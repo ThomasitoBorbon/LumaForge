@@ -108,3 +108,9 @@ LumaForge is available under the [MIT License](LICENSE).
 Choose **Perform** to launch scenes from the grid while the preview stays aligned. **Edit** returns to mapping. Select a live transition and fade length or use **Scene timing**. The speed menu controls media playback. Master brightness affects all views and stays at the selected level until changed or reloaded. These live overrides stay out of layouts. **Stop all** pauses media and automation, releases audio and blacks out output. Restore blackout and restart playback separately.
 
 Under **MIDI**, connect an input, select an action and choose **Learn**, then press a pad or move a controller. Use CC for brightness and speed. Bindings use channel and note or CC number across connected inputs, persist locally and act only in Perform with dialogs closed. Browser support and permission are required. Use localhost or HTTPS for MIDI.
+
+## Timeline
+
+In Edit, select a surface, open **Timeline** and scrub to a position. Set opacity, brightness, hue and saturation and choose **Add key**. Select diamonds to update or delete keys. The easing menu controls interpolation into the key. The Inspector supplies the initial values until the first key. Play to preview, or return to the start to replay. Scrubbing affects appearance independently of video position.
+
+Each scene stores up to 32 keys per surface in version 1 layouts. Positions are fractions of the cue, so **Timing** stretches animation to match. Manual playback uses seconds and holds the last key. Automated beat cues step with the beat count.

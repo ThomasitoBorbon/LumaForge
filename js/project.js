@@ -93,6 +93,33 @@ LumaForge.project = (() => {
           (end !== null && (!Number.isFinite(end) || end <= start))) throw Error();
     }
   }
+  const channels = { opacity: [0, 100], bright: [0, 200], hue: [-180, 180], saturation: [0, 200] };
+  function validKeys(keys) {
+    return Array.isArray(keys) && keys.length <= 32 && keys.every((key, i) =>
+      key && Object.keys(key).length === 6 && Number.isInteger(key.at) && key.at >= 0 &&
+      key.at <= 1000 && (!i || key.at > keys[i - 1].at) &&
+      ['linear', 'smooth', 'hold'].includes(key.ease) &&
+      Object.entries(channels).every(([prop, [min, max]]) =>
+        Number.isFinite(key[prop]) && key[prop] >= min && key[prop] <= max));
+  }
+  function sample(look, at) {
+    if (!look.keys?.length) return look;
+    let left = look;
+    for (const right of look.keys) {
+      if (at < right.at) {
+        const start = left.at ?? 0;
+        let t = (at - start) / (right.at - start);
+        if (right.ease === 'smooth') t = t * t * (3 - 2 * t);
+        if (right.ease === 'hold') t = 0;
+        const value = {};
+        for (const prop of Object.keys(channels))
+          value[prop] = left[prop] + t * (right[prop] - left[prop]);
+        return value;
+      }
+      left = right;
+    }
+    return left;
+  }
   const look = (src, fit = 'fill') => ({
     src,
     fit,
@@ -102,6 +129,7 @@ LumaForge.project = (() => {
     saturation: 100,
     blend: 'normal',
     reaction: defaultReaction(),
+    keys: [],
     effects: [],
     bypass: false,
   });
@@ -205,6 +233,8 @@ LumaForge.project = (() => {
         // Older Version 1 layouts predate audio and saturation.
         if (l.reaction === undefined) l.reaction = defaultReaction();
         if (l.saturation === undefined) l.saturation = 100;
+        if (l.keys === undefined) l.keys = [];
+        if (!validKeys(l.keys)) throw Error();
         if (l.effects === undefined) l.effects = [];
         if (l.bypass === undefined) l.bypass = false;
         if (!validEffects(l.effects) || typeof l.bypass !== 'boolean') throw Error();
@@ -372,6 +402,6 @@ LumaForge.project = (() => {
   }
   return {
     shape, look, example, clone, validate, createProject,
-    clipRates, defaultClip, maxEffects, effectTypes, newEffect, validEffects,
+    channels, validKeys, sample, clipRates, defaultClip, maxEffects, effectTypes, newEffect, validEffects,
   };
 })();

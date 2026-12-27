@@ -9,6 +9,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
   const effects = LumaForge.effects.create();
   let playing = true,
     elapsed = 0,
+    position = 0,
     stamp = performance.now(),
     zoom = 1,
     ox = 0,
@@ -148,7 +149,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
   function beginTransition(from, type, duration) {
     cancelTransition();
     if (!playing || type === 'cut' || !(duration > 0)) return;
-    transition = { from, type, duration, time: 0, masks: new WeakMap() };
+    transition = { from, position, type, duration, time: 0, masks: new WeakMap() };
     dirty = true;
   }
   function cancelTransition() {
@@ -212,12 +213,15 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
   }
   function paintLayer(views, cue, shift) {
     const [primary, ...copies] = views;
+    const at = transition?.from === cue ? transition.position : position;
     state.surfaces.forEach((s, i) => {
       if (!s.visible) return;
       const l = cue.looks[i],
         src = sourceOf(l.src),
         c = primary.planes[i],
         ctx = c.getContext('2d');
+      const values = LumaForge.project.sample(l, at);
+      for (const view of views) view.planes[i].style.opacity = values.opacity / 100;
       const { effect, band, amount } = l.reaction;
       const strength = (levels[band] * amount) / 100;
       const zoom =
@@ -225,9 +229,9 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
           ? 1 + (effect === 'pulse' ? 0.145 : 0.34) * strength
           : 1;
       const bright =
-        l.bright * (1 + (effect === 'pulse' ? 0.32 : effect === 'glow' ? 0.75 : 0) * strength);
-      const hue = l.hue + (effect === 'hue' ? 125 * strength : 0);
-      const saturation = l.saturation;
+        values.bright * (1 + (effect === 'pulse' ? 0.32 : effect === 'glow' ? 0.75 : 0) * strength);
+      const hue = values.hue + (effect === 'hue' ? 125 * strength : 0);
+      const saturation = values.saturation;
       const filter =
         bright === 100 && hue === 0 && saturation === 100
           ? 'none'
@@ -273,6 +277,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
       delta = (now - stamp) / 1000;
     stamp = now;
     if (playing) {
+      position = Math.min(1000, position + delta * 1000 / (scene().cue?.seconds || 10));
       elapsed += delta * Number($('speed').value);
       if (transition) {
         transition.time += delta;
@@ -281,6 +286,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
     }
     levels = audio.sample();
     renderer.onTick?.(delta, levels, playing, audio.mode);
+    renderer.onPosition?.(position);
     if (dirty || (playing && now - drawTime >= 16)) {
       drawTime = now;
       audio.onframe(levels);
@@ -427,6 +433,11 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
   }
   const renderer = {
     effects,
+    get position() { return position; },
+    seek(at) {
+      position = clamp(at, 0, 1000);
+      dirty = true;
+    },
     setMaster(value) {
       master = clamp(value, 0, 1);
       place();

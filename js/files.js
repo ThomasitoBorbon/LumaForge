@@ -165,6 +165,7 @@ LumaForge.bindFiles = function bindFiles(project, library, editor, renderer) {
   }
   function replace(next) {
     project.replace(next);
+    renderer.seek(0);
     renderer.resetVideo();
     commit();
     $('zoom').click();

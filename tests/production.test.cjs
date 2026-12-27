@@ -20,3 +20,26 @@ test('MIDI distinguishes channels, CC, note releases and unsupported messages', 
   assert.equal(read([240, 35, 75]), undefined);
   assert.equal(read([176, 1]), undefined);
 });
+
+test('scene keyframes interpolate from base, hold and survive history and storage', () => {
+  const { sample, validKeys, createProject } = app.project;
+  let saved;
+  const storage = { getItem: () => saved, setItem: (_, value) => { saved = value; } };
+  const project = createProject(storage), look = project.style();
+  const key = { at: 500, opacity: 0, hue: 90, saturation: 150, bright: 130, ease: 'linear' };
+  look.keys = [key, { ...key, at: 1000, opacity: 80, ease: 'hold' }];
+  assert.equal(sample(look, 250).opacity, 50);
+  assert.equal(sample(look, 999).opacity, 0);
+  assert.equal(sample(look, 1000).opacity, 80);
+  key.ease = 'smooth';
+  assert.equal(sample(look, 125).opacity, 84.375);
+  for (const list of [[key, key], [{ ...key, hue: 181 }], [{ ...key, at: -1 }], [{ ...key, ease: 'bad' }]])
+    assert.equal(validKeys(list), false);
+  project.record();
+  project.save();
+  assert.equal(createProject(storage).style().keys.length, 2);
+  project.undo();
+  assert.equal(project.style().keys.length, 0);
+  project.redo();
+  assert.equal(project.style().keys.length, 2);
+});

@@ -17,7 +17,9 @@
   const tools = LumaForge.bindMapping(project, renderer, editor);
   LumaForge.bindSvgSurfaces(project, editor);
   const media = LumaForge.bindMediaPanel(project, library, editor, renderer, storage);
+  const timeline = LumaForge.bindTimeline(project, editor, renderer);
   editor.onSelection = () => {
+    timeline.sync();
     media.sync();
     deck.sync();
     effects.sync();

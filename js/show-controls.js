@@ -80,7 +80,11 @@ LumaForge.bindShow = function bindShow(project, renderer, switchTo, commit) {
     audioMode = mode;
     const wasRunning = show.running;
     show.tick(delta, levels, playing);
-    if (wasRunning) update();
+    if (wasRunning) {
+      const cue = scene().cue;
+      renderer.seek(1000 * (1 - show.remaining / (cue.beats || cue.seconds)));
+      update();
+    }
   };
   function start(restart) {
     if (!renderer.playing) renderer.toggle();

@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="css/effects.css" />
     <link rel="stylesheet" href="css/media.css" />
     <link rel="stylesheet" href="css/performance.css" />
+    <link rel="stylesheet" href="css/timeline.css" />
     <script defer src="js/geometry.js"></script>
     <script defer src="js/mapping.js"></script>
     <script defer src="js/snapping.js"></script>
@@ -44,6 +45,7 @@
     <script defer src="js/output.js"></script>
     <script defer src="js/input.js"></script>
     <script defer src="js/performance.js"></script>
+    <script defer src="js/timeline.js"></script>
     <script defer src="js/main.js"></script>
   </head>
   <body>
@@ -274,6 +276,7 @@
             aria-pressed="false"
             data-i="magnet"
           ></button>
+          <button id="timelineToggle" title="Keyframe timeline" aria-controls="timeline" aria-expanded="false"><i data-i="timer"></i><span>Timeline</span></button>
           <div class="grow"></div>
           <button id="minus" class="icon small" title="Zoom out" data-i="minus"></button>
           <button id="zoom" title="Fit canvas to view">Fit</button>
@@ -370,6 +373,26 @@
               <i data-i="down"></i>
             </label>
           </div>
+          <section id="timeline" hidden aria-label="Surface keyframes">
+            <div class="row keyHead">
+              <strong id="trackName" class="ellipsis"></strong>
+              <output id="trackTime"></output>
+              <button id="trackRestart" class="icon small" data-i="prev" title="Return to start"></button>
+              <button id="trackClose" class="icon small" data-i="close" title="Close timeline"></button>
+            </div>
+            <div id="keyRail">
+              <input type="range" id="playhead" min="0" max="1000" value="0" aria-label="Scene position" />
+              <div id="markers"></div>
+            </div>
+            <div class="row keyFields">
+              <div class="row" id="keyValues"></div>
+              <select id="easing" aria-label="Interpolation to this key">
+                <option value="linear">Linear</option><option value="smooth">Smooth</option><option value="hold">Hold</option>
+              </select>
+              <button class="primary" id="setKey">Add key</button>
+              <button class="icon danger" id="deleteKey" title="Delete key" data-i="trash"></button>
+            </div>
+          </section>
           <div id="sceneList"></div>
         </section>
       </main>

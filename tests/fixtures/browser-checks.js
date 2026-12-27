@@ -28,6 +28,31 @@
       const baseline = schema.clone(project.state);
       const restore = () => { project.replace(schema.clone(baseline)); editor.refresh(); };
       const change = (id, value) => { $(id).value = value; $(id).dispatchEvent(new Event('change', { bubbles: true })); };
+      await run('keyframe authoring, scrub, history and live controls', () => {
+        $('timelineToggle').click();
+        const head = $('playhead');
+        head.value = 500;
+        head.dispatchEvent(new Event('input'));
+        $('keyValues').querySelector('input').value = 30;
+        $('setKey').click();
+        check(project.style().keys[0].opacity === 30, 'Keyframe not recorded');
+        check(near(+$('art').querySelector('canvas:last-child').style.opacity, 0.3), 'Keyframe not applied');
+        $('undo').click();
+        check(!project.style().keys.length, 'Keyframe undo failed');
+        $('redo').click();
+        $('deleteKey').click();
+        check(!project.style().keys.length, 'Key deletion failed');
+        $('perform').click();
+        check($('timeline').hidden && renderer.performing, 'Timeline remained in Perform');
+        change('liveTransition', 'wipe');
+        check(renderer.liveCue.transition === 'wipe', 'Live transition failed');
+        $('panic').click();
+        check(renderer.blackoutActive && !renderer.playing, 'Stop all failed');
+        $('black').click();
+        $('perform').click();
+        $('play').click();
+        restore();
+      });
       await run('workspace panel order, collapse and resizing', () => {
         for (const [side, ids] of [
           ['left', ['effectsPanel', 'library', 'audioPanel']],

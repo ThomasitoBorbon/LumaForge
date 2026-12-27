@@ -98,13 +98,17 @@ LumaForge.createScenes = function createScenes(project, library, renderer, recal
       const { transition, duration } = renderer.liveCue || state.scenes[index].cue;
       const length = show.running && !beats ? Math.min(seconds, duration) : duration;
       renderer.beginTransition(scene(), transition, length);
+      renderer.seek(0);
       state.current = index;
       recall(show.running);
       box.querySelectorAll('.cue').forEach((node, j) => {
         node.classList.toggle('chosen', j === index);
         node.setAttribute('aria-current', j === index);
       });
-    } else renderer.cancelTransition();
+    } else {
+      renderer.cancelTransition();
+      renderer.seek(0);
+    }
     show.entered();
     reveal();
   }
@@ -174,6 +178,7 @@ LumaForge.createScenes = function createScenes(project, library, renderer, recal
     let next = clone(scene());
     next.name = 'Scene ' + (state.scenes.length + 1);
     state.current = state.scenes.push(next) - 1;
+    renderer.seek(0);
     commit();
     reveal();
     tell('Scene copied. Pick media to change its look.');
