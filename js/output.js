@@ -1,17 +1,20 @@
 'use strict';
-LumaForge.bindOutput = function bindOutput(project, renderer, switchTo) {
+LumaForge.bindOutput = function bindOutput(project, renderer, editor) {
   const { $, q, tell } = LumaForge.dom;
   const { state } = project;
   const { layout, paint, transfer, toggle, setOutput } = renderer;
-  let projector = null,
-    black = false;
+  const { switchTo } = editor;
+  const windows = new Map(), dialog = $('outputDialog');
+  let black = false;
   // The projector window and fullscreen preview contain only the clean rendered planes.
   function signal() {
+    const projector = windows.size > 0;
+    if (dialog.open) settings();
     $('signal').classList.toggle('live', !!projector);
     $('signal').lastElementChild.textContent = black
       ? 'Blackout'
       : projector
-        ? 'Output live'
+        ? windows.size + ' live'
         : 'Output closed';
     $('output').classList.toggle('on', !!projector);
     $('output').lastElementChild.textContent = projector ? 'Close output' : 'Open output';
@@ -29,10 +32,9 @@ LumaForge.bindOutput = function bindOutput(project, renderer, switchTo) {
     signal();
     tell(black ? 'Output blacked out · B to restore' : 'Output restored');
   };
-  function detached() {
-    if (!projector) return;
-    projector = null;
-    setOutput(null);
+  function detached(index) {
+    if (!windows.delete(index)) return;
+    setOutput(null, index);
     signal();
   }
   function fullElement(d) {
@@ -46,10 +48,11 @@ LumaForge.bindOutput = function bindOutput(project, renderer, switchTo) {
       tell('Use the browser full-screen menu.');
     }
   }
-  $('output').onclick = () => {
-    if (projector && !projector.closed) {
-      projector.close();
-      detached();
+  function toggleWindow(index) {
+    const existing = windows.get(index);
+    if (existing) {
+      existing.close();
+      detached(index);
       return;
     }
     const p = window.open('', '_blank', 'popup=yes,width=1000,height=563');
@@ -59,12 +62,12 @@ LumaForge.bindOutput = function bindOutput(project, renderer, switchTo) {
     }
     try {
       const d = p.document;
-      d.title = 'LumaForge • Output — Double-click for fullscreen';
+      d.title = 'LumaForge • Output ' + (index + 1) + ' — Double-click for fullscreen';
       d.documentElement.style.background = 'black';
       d.body.style.cssText =
         'background:black;margin:0;overflow:hidden;width:100vw;height:100vh;cursor:none;position:relative';
-      projector = p;
-      setOutput(p);
+      windows.set(index, p);
+      setOutput(p, index);
       d.ondblclick = () => fullscreen(d);
       d.onkeydown = (e) => {
         if (e.repeat) return;
@@ -76,22 +79,70 @@ LumaForge.bindOutput = function bindOutput(project, renderer, switchTo) {
       };
       p.addEventListener('resize', layout);
       p.addEventListener('pagehide', () => {
-        if (projector === p) detached();
+        if (windows.get(index) === p) detached(index);
       });
       signal();
       tell('Move output to your projector and double-click for fullscreen.');
     } catch {
       p.close();
-      detached();
+      detached(index);
       tell('This browser blocked the output window. Use fullscreen preview.');
     }
+  }
+  function closeAll() {
+    for (const index of [...windows.keys()]) toggleWindow(index);
+  }
+  function settings() {
+    const config = state.outputs;
+    $('outputCount').value = config.count;
+    for (const name of ['Axis', 'Overlap', 'Gamma']) {
+      const input = $('output' + name);
+      input.value = config[name.toLowerCase()];
+      input.disabled = config.count === 1;
+    }
+    const list = $('outputList');
+    list.replaceChildren();
+    const pct = (value) => Math.round(value * 1000) / 10 + '%';
+    for (let i = 0; i < config.count; i++) {
+      const { start, span } = LumaForge.project.outputSlice(config, i);
+      const row = LumaForge.dom.el('div', 'row', 'Output ' + (i + 1) + ' · ' + pct(start) + ' – ' + pct(start + span));
+      const button = LumaForge.dom.el('button', 'outline right', windows.has(i) ? 'Close' : 'Open');
+      button.onclick = () => toggleWindow(i);
+      row.append(button);
+      list.append(row);
+    }
+    $('closeOutputs').disabled = !windows.size;
+  }
+  for (const name of ['Axis', 'Count', 'Overlap', 'Gamma']) {
+    const input = $('output' + name);
+    input.onchange = () => {
+      if (!input.value || !input.reportValidity()) return settings();
+      state.outputs[name.toLowerCase()] = name === 'Axis' ? input.value : Number(input.value);
+      editor.commit();
+      sync();
+      settings();
+    };
+  }
+  function sync() {
+    for (const index of [...windows.keys()]) if (index >= state.outputs.count) toggleWindow(index);
+  }
+  $('outputSetup').onclick = () => {
+    settings();
+    dialog.showModal();
+  };
+  $('outputClose').onclick = () => dialog.close();
+  $('closeOutputs').onclick = closeAll;
+  $('output').onclick = () => {
+    if (windows.size) closeAll();
+    else if (state.outputs.count === 1) toggleWindow(0);
+    else $('outputSetup').click();
   };
   setInterval(() => {
-    if (projector?.closed) detached();
+    for (const [index, p] of windows) if (p.closed) detached(index);
   }, 500);
 
   window.addEventListener('pagehide', () => {
-    if (projector && !projector.closed) projector.close();
+    closeAll();
     renderer.stop();
   });
   window.addEventListener('pageshow', (e) => {
@@ -125,5 +176,5 @@ LumaForge.bindOutput = function bindOutput(project, renderer, switchTo) {
     });
   }
 
-  return { preview };
+  return { preview, sync };
 };

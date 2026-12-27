@@ -56,7 +56,7 @@ Drag thumbnails to reorder them. Select a scene and open **Timing** to change it
 
 Set the projector up as an extended display. Choose **Open output**, allow the pop-up if prompted, and move the new window onto the projector. Double-click inside it to enter full screen. If the browser declines the request, use its full-screen menu. Keep the editor open.
 
-The app has one 16:9 output and a 1920 × 1080 coordinate system. Rendering targets about 30 frames per second. Performance depends on the device, browser, and media. Test playback on the target display before a show.
+The app uses a 1920 × 1080 stage and defaults to a single 16:9 output. Rendering targets about 30 frames per second. Performance depends on the device, browser, and media. Test playback on the target display before a show.
 
 ## Keyboard controls
 
@@ -114,3 +114,9 @@ Under **MIDI**, connect an input, select an action and choose **Learn**, then pr
 In Edit, select a surface, open **Timeline** and scrub to a position. Set opacity, brightness, hue and saturation and choose **Add key**. Select diamonds to update or delete keys. The easing menu controls interpolation into the key. The Inspector supplies the initial values until the first key. Play to preview, or return to the start to replay. Scrubbing affects appearance independently of video position.
 
 Each scene stores up to 32 keys per surface in version 1 layouts. Positions are fractions of the cue, so **Timing** stretches animation to match. Manual playback uses seconds and holds the last key. Automated beat cues step with the beat count.
+
+### Multiple projectors
+
+Use **Projectors and edge blending** beside **Open output**. Choose one to four displays and arrange them horizontally or vertically. Open each window individually, move it to its display and double-click to fill the screen. Multiple outputs stretch equal slices of the stage to the displays. Match the physical overlap to the percentage of one display, then adjust gamma for seam brightness. Try a Test Grid before a show.
+
+The editor and preview show the whole stage. Blackout covers every projector together. The header closes all windows. Layouts save the arrangement and blend settings. Opening windows always requires an operator.

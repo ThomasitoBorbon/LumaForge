@@ -70,3 +70,8 @@
   header .brand { font-size: 0; gap: 0; }
   #perform { padding: 0 6px; }
 }
+#outputList { margin: 15px 0; }
+#outputList .row { padding: 6px 0; border-top: 1px solid var(--edge); }
+@media (max-width: 400px) {
+  #app header .brand { display: none; }
+}

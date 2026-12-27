@@ -43,3 +43,21 @@ test('scene keyframes interpolate from base, hold and survive history and storag
   project.redo();
   assert.equal(project.style().keys.length, 2);
 });
+
+test('projector slices cover the stage and overlap by the specified share of each display', () => {
+  const { example, outputSlice, validate } = app.project;
+  for (const count of [1, 2, 3, 4]) {
+    const slices = Array.from({ length: count }, (_, i) => outputSlice({ count, overlap: 20 }, i));
+    assert.equal(slices[0].start, 0);
+    assert.ok(Math.abs(slices.at(-1).start + slices[0].span - 1) < 1e-9);
+    slices.slice(1).forEach(({ start, span, fade }, i) => {
+      assert.ok(Math.abs(start - slices[i].start - span + fade) < 1e-9);
+      assert.equal(fade, span * 0.2);
+    });
+  }
+  const stage = example();
+  delete stage.outputs;
+  assert.equal(validate(stage).outputs.count, 1);
+  for (const bad of [{ count: 5 }, { axis: 'x' }, { gamma: 0 }, { overlap: 41 }])
+    assert.throws(() => validate({ ...stage, outputs: { ...stage.outputs, ...bad } }));
+});

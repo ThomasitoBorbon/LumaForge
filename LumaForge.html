@@ -82,6 +82,7 @@
           <span>Blackout</span>
           <kbd>B</kbd>
         </button>
+        <button class="icon" id="outputSetup" title="Projectors and edge blending" data-i="layers"></button>
         <button class="primary" id="output" title="Open projector output in a new window">
           <i data-i="screen"></i>
           <span>Open output</span>
@@ -700,6 +701,20 @@
     </div>
     <div id="menu" class="menu" hidden></div>
     <div id="toast" role="status" hidden></div>
+    <dialog id="outputDialog" aria-labelledby="outputHeading">
+      <div class="row"><h2 id="outputHeading">Projectors</h2>
+        <button class="icon right" id="outputClose" title="Close settings" data-i="close"></button>
+      </div>
+      <p>Open one window per projector. Move each to its display and double-click for fullscreen.</p>
+      <div class="cueFields">
+        <label>Outputs<select id="outputCount"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+        <label>Arrangement<select id="outputAxis"><option value="horizontal">Left to right</option><option value="vertical">Top to bottom</option></select></label>
+        <label>Overlap (%)<input type="number" min="0" max="40" id="outputOverlap" /></label>
+        <label>Blend gamma<input type="number" min="1" max="3" step=".1" id="outputGamma" /></label>
+      </div>
+      <div id="outputList"></div>
+      <button id="closeOutputs" class="outline wide">Close all outputs</button>
+    </dialog>
     <dialog id="midiDialog" aria-labelledby="midiTitle">
       <div class="row"><h2 id="midiTitle">MIDI controls</h2><button class="icon right" id="midiClose" title="Close MIDI" data-i="close"></button></div>
       <p id="midiInfo" role="status">Connect a controller, select an action and choose Learn. Press a pad or move a fader.</p>

@@ -19,6 +19,7 @@
   const media = LumaForge.bindMediaPanel(project, library, editor, renderer, storage);
   const timeline = LumaForge.bindTimeline(project, editor, renderer);
   editor.onSelection = () => {
+    output.sync();
     timeline.sync();
     media.sync();
     deck.sync();
@@ -27,7 +28,7 @@
   };
   audio.onframe = deck.monitor;
   const files = LumaForge.bindFiles(project, library, editor, renderer);
-  const output = LumaForge.bindOutput(project, renderer, editor.switchTo);
+  const output = LumaForge.bindOutput(project, renderer, editor);
   LumaForge.bindPerformance(project, library, renderer, editor, storage);
   LumaForge.bindInput(project, renderer, editor, files, output, tools);
   LumaForge.bindPanels(storage, { mapPanel: tools.panelChanged, audioPanel: deck.panelChanged });

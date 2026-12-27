@@ -7,6 +7,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
   const { state, scene, surface } = project;
   const { sourceOf } = library;
   const effects = LumaForge.effects.create();
+  const external = new Map();
   let playing = true,
     elapsed = 0,
     position = 0,
@@ -16,7 +17,6 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
     oy = 0,
     black = false,
     master = 1,
-    external = null,
     transition = null,
     dirty = true;
   function layer(parent) {
@@ -37,7 +37,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
   function targets() {
     return [
       editor,
-      ...(external ? [external] : []),
+      ...external.values(),
       ...(document.body.classList.contains('preview') ? [solo] : []),
     ];
   }
@@ -46,6 +46,39 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
       w = Math.min(r.width, (r.height * W) / H);
     view.root.style.width = w + 'px';
     view.root.style.height = (w * H) / W + 'px';
+  }
+  // Each window crops the same composition. Keep warping in stage coordinates,
+  // then scale the assigned slice to fill the physical display.
+  function sizeOutput(view, index) {
+    const settings = state.outputs;
+    const { count, axis, gamma } = settings;
+    const style = view.root.style;
+    style.display = index < count ? '' : 'none';
+    if (count === 1) {
+      Object.assign(style, { top: '50%', left: '50%', transform: 'translate(-50%,-50%)', maskImage: '' });
+      viewSize(view);
+      return;
+    }
+    const { start, span, fade } = LumaForge.project.outputSlice(settings, index);
+    const horizontal = axis === 'horizontal';
+    const { width, height } = view.root.parentElement.getBoundingClientRect();
+    const sx = width / W / (horizontal ? span : 1), sy = height / H / (horizontal ? 1 : span);
+    const stops = [];
+    function ramp(offset, reverse) {
+      for (let i = 0; i <= 16; i++) {
+        const t = i / 16, alpha = Math.pow(reverse ? 1 - t : t, 1 / gamma);
+        stops.push('rgba(0,0,0,' + alpha + ') ' + (offset + t * fade) * 100 + '%');
+      }
+    }
+    if (index > 0) ramp(start, false);
+    if (index < count - 1) ramp(start + span - fade, true);
+    Object.assign(style, {
+      width: W + 'px', height: H + 'px', transformOrigin: '0 0',
+      top: (horizontal ? 0 : -start * H * sy) + 'px',
+      left: (horizontal ? -start * W * sx : 0) + 'px',
+      transform: 'scale(' + sx + ',' + sy + ')',
+      maskImage: fade ? 'linear-gradient(to ' + (horizontal ? 'right' : 'bottom') + ',' + stops.join(',') + ')' : '',
+    });
   }
   function layout() {
     let w = $('workspace'),
@@ -62,7 +95,6 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
     $('zoom').textContent = zoom === 1 ? 'Fit' : Math.round(zoom * 100) + '%';
     $('minus').disabled = zoom <= 0.5;
     $('plus').disabled = zoom >= 4;
-    if (external) viewSize(external);
     viewSize(solo);
     place();
   }
@@ -102,9 +134,11 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
   }
   function place() {
     if (transition && !state.scenes.includes(transition.from)) cancelTransition();
+    for (const [index, view] of external) sizeOutput(view, index);
     const scale = $('fitbox').getBoundingClientRect().width / W;
     for (const v of targets()) {
-      const s = v === editor ? scale : v.root.getBoundingClientRect().width / W;
+      const s = v === editor ? scale : v !== solo && state.outputs.count > 1
+        ? 1 : v.root.getBoundingClientRect().width / W;
       v.root.style.filter = master === 1 ? '' : 'brightness(' + master + ')';
       v.root.style.visibility = v !== editor && black ? 'hidden' : '';
       if (transition) {
@@ -156,7 +190,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
     if (!transition) return;
     transition = null;
     // Preview may have closed during the transition, leaving a hidden layer.
-    for (const v of [editor, solo, external]) {
+    for (const v of [editor, solo, ...external.values()]) {
       if (!v?.previous) continue;
       v.previous.root.remove();
       v.previous = null;
@@ -400,11 +434,15 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
   $('speed').onchange = syncVideo;
   $('play').onclick = toggle;
 
-  function setOutput(outputWindow) {
-    external = outputWindow ? target(outputWindow.document.body) : null;
+  function setOutput(outputWindow, index = 0) {
+    if (outputWindow) {
+      const view = target(outputWindow.document.body);
+      view.host = outputWindow;
+      external.set(index, view);
+    } else external.delete(index);
     layout();
     paint();
-    transfer(outputWindow || window);
+    transfer(external.values().next().value?.host || window);
   }
   function blackout(enabled) {
     black = enabled;

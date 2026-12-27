@@ -133,6 +133,12 @@ LumaForge.project = (() => {
     effects: [],
     bypass: false,
   });
+  const defaultOutputs = () => ({ count: 1, axis: 'horizontal', overlap: 10, gamma: 1 });
+  function outputSlice({ count, overlap }, index) {
+    const fraction = overlap / 100;
+    const span = 1 / (count - (count - 1) * fraction);
+    return { start: index * span * (1 - fraction), span, fade: span * fraction };
+  }
   function example() {
     const surfaces = [
       shape(
@@ -173,7 +179,7 @@ LumaForge.project = (() => {
       cue: defaultCue('crossfade'),
       looks: surfaces.map(() => look(src, 'span')),
     }));
-    return { version: 1, title: 'Prism Stage', surfaces, scenes, selected: 0, current: 0, loopShow: false, clips: [] };
+    return { version: 1, title: 'Prism Stage', surfaces, scenes, selected: 0, current: 0, loopShow: false, clips: [], outputs: defaultOutputs() };
   }
 
   function validate(x) {
@@ -263,6 +269,11 @@ LumaForge.project = (() => {
           throw Error();
       }
     }
+    if (x.outputs === undefined) x.outputs = defaultOutputs();
+    const { count, axis, overlap, gamma } = x.outputs;
+    if (Object.keys(x.outputs).length !== 4 || !Number.isInteger(count) || count < 1 || count > 4 ||
+        !['horizontal', 'vertical'].includes(axis) || !Number.isInteger(overlap) || overlap < 0 ||
+        overlap > 40 || !Number.isFinite(gamma) || gamma < 1 || gamma > 3) throw Error();
     validateClips(x);
     return x;
   }
@@ -311,9 +322,9 @@ LumaForge.project = (() => {
       extras = [];
     }
     function replace(next) {
-      const { version, title, surfaces, scenes, selected, current, loopShow, clips } = validate(next);
+      const { version, title, surfaces, scenes, selected, current, loopShow, clips, outputs } = validate(next);
       extras = [];
-      Object.assign(state, { version, title, surfaces, scenes, selected, current, loopShow, clips });
+      Object.assign(state, { version, title, surfaces, scenes, selected, current, loopShow, clips, outputs });
     }
     try {
       const json = storage?.getItem(KEY);
@@ -402,6 +413,6 @@ LumaForge.project = (() => {
   }
   return {
     shape, look, example, clone, validate, createProject,
-    channels, validKeys, sample, clipRates, defaultClip, maxEffects, effectTypes, newEffect, validEffects,
+    outputSlice, channels, validKeys, sample, clipRates, defaultClip, maxEffects, effectTypes, newEffect, validEffects,
   };
 })();
