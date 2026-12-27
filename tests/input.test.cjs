@@ -39,7 +39,7 @@ function inputHarness({ toolConsumesDelete = false } = {}) {
   };
   const context = vm.createContext({
     window: {},
-    document: { body: { classList } },
+    document: { body: { classList }, querySelector: () => null },
     ResizeObserver: class { observe() {} },
   });
   for (const file of ['js/geometry.js', 'js/mapping.js', 'js/snapping.js', 'js/project.js', 'js/input.js'])

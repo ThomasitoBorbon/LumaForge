@@ -9,7 +9,7 @@ const browser = process.env.LUMAFORGE_BROWSER || (process.platform === 'win32' &
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
 ].find((file) => fs.existsSync(file)));
 
-test('browser integration: transforms, masks, snapping, SVG import and undo', { skip: !browser }, () => {
+test('browser integration: mapping, shows, performance, MIDI, keyframes, effects and media', { skip: !browser }, () => {
   const root = path.resolve(__dirname, '..');
   const local = path.join(root, '.local');
   fs.mkdirSync(local, { recursive: true });

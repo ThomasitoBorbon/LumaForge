@@ -2,6 +2,15 @@
 
 [Quick start](../README.md#quick-start) · [Workspace](#arrange-the-workspace) · [Effects](#stack-visual-effects) · [Shows](#run-a-show) · [Media library](#manage-media) · [Media mapping](#fit-media-to-a-surface) · [Shape tools](#shape-a-projection) · [Audio](#make-a-scene-react-to-music) · [Keyboard controls](../README.md#keyboard-controls)
 
+## Prepare a live set
+
+1. Save a backup of your current layout. Open [Afterglow](Afterglow.json), select the last scene and click **Timeline**. Select the center diamond to inspect the animation. Change a value and choose **Update key**. Press the return-to-start button and use Play to review the change.
+2. In **Effects**, expand **Shader** and choose **Edit shader**. Try **Negative** in the draft. Close to discard the experiment or apply it and save the whole stack as a preset. See [formula syntax](../README.md#custom-shaders).
+3. Use **Projectors and edge blending** next to Open output to set the display count. Start with blackout on. Place the output windows on separate screens. Check the ordering, overlap, content proportions and brightness with a test grid before your set. See [multiple projectors](../README.md#multiple-projectors).
+4. Select **Perform**. Pick a transition or leave **Scene timing** selected. Use the grid or number keys to launch scenes. Choose **Run show** for automatic playback. Master brightness affects the preview and all projectors. A live transition override leaves saved cue timings intact.
+5. Optionally connect a [MIDI controller](../README.md#live-performance) or [pair a phone](../README.md#phone-remote). MIDI scene assignments follow positions in the grid. Test mappings again after reordering.
+6. **B** toggles projector blackout while playback continues. **Stop all** also pauses the show and media, cancels the transition and releases the audio source. Restore output and playback separately and reselect audio if needed. Click **Edit** to return to the workspace.
+
 ## Arrange the workspace
 
 **Effects**, **Media** and **Audio** share the left side. **Map**, **Surfaces** and **Inspector** share the right. Each panel scrolls independently.

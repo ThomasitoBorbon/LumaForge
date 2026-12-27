@@ -1,6 +1,7 @@
 'use strict';
 (async function start() {
   const { tell } = LumaForge.dom;
+  if (new URLSearchParams(location.search).has('remote')) return LumaForge.remote.phone();
   let storage;
   try {
     storage = window.localStorage;
@@ -29,7 +30,8 @@
   audio.onframe = deck.monitor;
   const files = LumaForge.bindFiles(project, library, editor, renderer);
   const output = LumaForge.bindOutput(project, renderer, editor);
-  LumaForge.bindPerformance(project, library, renderer, editor, storage);
+  const live = LumaForge.bindPerformance(project, library, renderer, editor, storage);
+  LumaForge.remote.bind(project, renderer, live);
   LumaForge.bindInput(project, renderer, editor, files, output, tools);
   LumaForge.bindPanels(storage, { mapPanel: tools.panelChanged, audioPanel: deck.panelChanged });
   renderer.layout();

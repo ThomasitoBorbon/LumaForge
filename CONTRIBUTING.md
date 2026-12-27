@@ -15,6 +15,9 @@ Open `LumaForge.html` in a desktop browser to try a change. Keep the editor usab
 - `js/snapping.js` finds alignment guides. `js/svg-import.js` converts SVG geometry into outlines, and `js/svg-surfaces.js` manages the preview and adds selected shapes to the project.
 - `js/show.js` advances timed and beat-driven scenes. `js/show-controls.js` manages the show transport and timing dialog. `js/scenes.js` handles scene selection, thumbnails and reordering.
 - `js/effects.js` prepares the passes and owns transient frame history. `js/effects-gl.js` and `js/effects-canvas.js` process the source before mapping. `js/effects-panel.js` binds the controls and local presets to the effect definitions in `js/project.js`.
+- `js/performance.js` handles live controls and MIDI. `js/timeline.js` edits keyframes sampled by `js/project.js`.
+- `js/shader.js` parses channel expressions for the two effects renderers. Keep layout inputs separate from executable code.
+- `js/remote.js` handles pairing and controller views. `server.cjs` is the optional Node host and in-memory relay. Use the same origin for the editor and phone. Keep session data out of logs and files.
 - `js/renderer.js` draws the shared frame and transitions and synchronizes clip playback. `js/output.js` manages preview and the projector window.
 - `js/dom.js`, `js/editor.js`, `js/input.js` and `js/files.js` handle controls, editing, shortcuts and file operations.
 

@@ -6,3 +6,5 @@ css/**
 !js/
 js/**
 !js/*.js
+
+!server.cjs

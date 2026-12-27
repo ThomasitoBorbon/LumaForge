@@ -61,3 +61,24 @@ test('projector slices cover the stage and overlap by the specified share of eac
   for (const bad of [{ count: 5 }, { axis: 'x' }, { gamma: 0 }, { overlap: 41 }])
     assert.throws(() => validate({ ...stage, outputs: { ...stage.outputs, ...bad } }));
 });
+
+test('complete preview demo with custom shaders, keys and projector settings round-trips', () => {
+  load('shader');
+  const demo = JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/Afterglow.json')));
+  let saved;
+  const storage = { getItem: () => saved, setItem: (_, value) => { saved = value; } };
+  const project = app.project.createProject(storage);
+  project.replace(demo);
+  project.state.outputs = { count: 3, axis: 'vertical', overlap: 18, gamma: 2.2 };
+  project.record();
+  project.save();
+  const reopened = app.project.createProject(storage);
+  assert.equal(reopened.state.outputs.gamma, 2.2);
+  const look = reopened.state.scenes.at(-1).looks[0];
+  assert.equal(look.effects.at(-1).type, 'shader');
+  assert.equal(look.keys.length, 2);
+  project.undo();
+  assert.equal(project.state.outputs.count, 1);
+  project.redo();
+  assert.equal(project.state.outputs.count, 3);
+});

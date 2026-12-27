@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="css/media.css" />
     <link rel="stylesheet" href="css/performance.css" />
     <link rel="stylesheet" href="css/timeline.css" />
+    <link rel="stylesheet" href="css/remote.css" />
     <script defer src="js/geometry.js"></script>
     <script defer src="js/mapping.js"></script>
     <script defer src="js/snapping.js"></script>
@@ -47,9 +48,34 @@
     <script defer src="js/input.js"></script>
     <script defer src="js/performance.js"></script>
     <script defer src="js/timeline.js"></script>
+    <script defer src="js/remote.js"></script>
     <script defer src="js/main.js"></script>
   </head>
   <body>
+    <section id="phone" hidden aria-label="LumaForge remote">
+      <h2>LumaForge <span class="muted">Remote</span></h2>
+      <p role="status" id="phoneStatus">Enter the code from Perform → Remote.</p>
+      <form id="pairForm" class="row">
+        <input id="pairCode" aria-label="Pairing code" inputmode="numeric" placeholder="8-digit code" maxlength="8" pattern="[0-9]{8}" required />
+        <button class="primary">Pair</button>
+      </form>
+      <fieldset id="phoneControls" hidden>
+        <div id="phoneScenes"></div>
+        <div class="row phoneButtons">
+          <button class="outline" data-cmd="previous">Previous</button>
+          <button class="outline" data-cmd="play" id="phonePlay">Play</button>
+          <button class="outline" data-cmd="next">Next</button>
+        </div>
+        <label>Master brightness <output id="phoneValue"></output>
+          <input type="range" id="phoneLevel" min="0" max="100" value="100"/>
+        </label>
+        <div class="row phoneButtons">
+          <button class="outline" data-cmd="runShow">Run / pause</button>
+          <button class="outline" id="phoneBlack" data-cmd="black">Blackout</button>
+          <button class="warn" data-cmd="panic">Stop all</button>
+        </div>
+      </fieldset>
+    </section>
     <div id="app">
       <header class="row">
         <div class="brand row">
@@ -343,6 +369,7 @@
             <label class="grow">Master <output id="liveLevel">100%</output>
               <input type="range" id="master" min="0" max="100" value="100" />
             </label>
+            <button class="outline" id="remoteSetup">Remote</button>
             <button class="outline" id="midiSetup">MIDI</button>
             <button class="warn" id="panic">Stop all</button>
           </div>
@@ -703,6 +730,16 @@
     </div>
     <div id="menu" class="menu" hidden></div>
     <div id="toast" role="status" hidden></div>
+    <dialog id="remoteDialog" aria-labelledby="remoteHeading">
+      <div class="row"><h2 id="remoteHeading">Phone remote</h2>
+        <button class="icon right" id="remoteClose" title="Close remote settings" data-i="close"></button>
+      </div>
+      <p>Only pair on a trusted network. Anyone with the code can see scene names and control this show. HTTP traffic is unencrypted.</p>
+      <p id="remoteAddress"></p>
+      <strong id="remoteCode"></strong>
+      <p id="remoteStatus" role="status"></p>
+      <button class="primary" id="remoteStart">Start pairing</button>
+    </dialog>
     <dialog id="outputDialog" aria-labelledby="outputHeading">
       <div class="row"><h2 id="outputHeading">Projectors</h2>
         <button class="icon right" id="outputClose" title="Close settings" data-i="close"></button>

@@ -115,7 +115,7 @@ LumaForge.project = (() => {
     let left = look;
     for (const right of look.keys) {
       if (at < right.at) {
-        const start = left.at ?? 0;
+        const start = left === look ? 0 : left.at;
         let t = (at - start) / (right.at - start);
         if (right.ease === 'smooth') t = t * t * (3 - 2 * t);
         if (right.ease === 'hold') t = 0;

@@ -44,9 +44,11 @@ LumaForge.bindPerformance = function bindPerformance(project, library, renderer,
     closeDrawer();
     if (!$('timeline').hidden) $('trackClose').click();
     const active = renderer.performing = document.body.classList.toggle('performing');
+    if (!active) renderer.endRemote?.();
     $('perform').textContent = active ? 'Edit' : 'Perform';
     $('perform').setAttribute('aria-pressed', active);
     $('workspace').inert = active;
+    if (active) $('perform').blur();
     $('hint').hidden = active;
     override();
     renderer.layout();

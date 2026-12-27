@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Live production previews
+
+- **v0.10** adds **Perform** with a scene grid, live transitions, brightness, playback health, MIDI learning and **Stop all**.
+- **v0.11** adds per-scene, per-surface keyframes for opacity, brightness, hue and saturation. Open **Timeline** to scrub or edit.
+- **v0.12** supports one to four horizontal or vertical projector windows. Adjust overlap and blend gamma in **Projectors**.
+- **v0.13** adds custom RGB expressions to effects with live draft previews, presets and WebGL 2 and Canvas rendering. The final scene of Afterglow demonstrates a shader and keyframes.
+- **v0.14** adds an opt-in, single-controller phone remote. The optional container now runs a Node server with in-memory sessions. Opening the HTML directly still supports offline editing and playback.
+
+Older version 1 layouts open with empty tracks and one output. Save a separate export before switching versions. Earlier editors may reject custom shader passes. Pairing details, MIDI bindings, live controls and window handles stay out of exports.
+
 ### Media management
 
 - Open **Media → Manage** to add files without assigning them, pin favorites, search by scene or surface, and inspect usage.

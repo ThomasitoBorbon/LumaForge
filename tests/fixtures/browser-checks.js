@@ -53,6 +53,41 @@
         $('play').click();
         restore();
       });
+      await run('MIDI learning, CC master and single-trigger pads', async () => {
+        const input = { close() {} };
+        const original = Object.getOwnPropertyDescriptor(navigator, 'requestMIDIAccess');
+        Object.defineProperty(navigator, 'requestMIDIAccess', {
+          configurable: true, value: async () => ({ inputs: new Map([['test', input]]) }),
+        });
+        const send = (...data) => input.onmidimessage({ data });
+        try {
+          $('perform').click();
+          $('midiSetup').click();
+          await $('midiConnect').onclick();
+          $('midiAction').value = 'master';
+          $('midiLearn').click();
+          send(176, 2, 64);
+          $('midiAction').value = 'next';
+          $('midiLearn').click();
+          send(144, 60, 127);
+          send(128, 60, 0);
+          $('midiClose').click();
+          send(176, 2, 0);
+          check(+$('master').value === 0, 'MIDI master ignored zero');
+          send(176, 2, 127);
+          send(144, 60, 127);
+          send(144, 60, 127);
+          check(project.state.current === 1, 'Held note launched twice');
+          $('midiSetup').click();
+          await $('midiConnect').onclick();
+          $('midiClose').click();
+          $('perform').click();
+          restore();
+        } finally {
+          if (original) Object.defineProperty(navigator, 'requestMIDIAccess', original);
+          else delete navigator.requestMIDIAccess;
+        }
+      });
       await run('workspace panel order, collapse and resizing', () => {
         for (const [side, ids] of [
           ['left', ['effectsPanel', 'library', 'audioPanel']],

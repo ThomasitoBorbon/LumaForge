@@ -11,13 +11,15 @@ LumaForge is a browser-based projection mapping editor. Map images, videos and b
 - Stack Kaleidoscope, Mirror, RGB glitch, Wave, Bloom and Trails on each surface.
 - Run a show with timed or beat-driven scene changes, transitions and looping.
 - Make visuals react to a demo beat, an audio file or a microphone.
-- Send the finished projection to a separate window with a blackout control.
+- Launch scenes with a live grid, MIDI controller or paired phone.
+- Animate appearance with keyframes and write custom RGB shaders.
+- Send the stage to up to four projector windows with edge blending and blackout.
 
 ![LumaForge showing the Afterglow demo with Kaleidoscope and Bloom applied across three surfaces](docs/lumaforge.png)
 
 ## Quick start
 
-1. Download the project from GitHub using **Code → Download ZIP**.
+1. Use the preview ZIP for unpublished changes, or download a published version from GitHub using **Code → Download ZIP**.
 2. Extract the archive. Keep `LumaForge.html` alongside the `css` and `js` folders.
 3. Open `LumaForge.html` in a desktop browser with JavaScript enabled. The sample project opens on first launch.
 
@@ -91,7 +93,18 @@ Layouts and media use local browser storage when available. Storage can vary by 
 
 With Docker and Compose v2, run `docker compose up --build --detach --wait` from the repository directory and open <http://127.0.0.1:8787/>. Stop the server with `docker compose down`.
 
-The default address is loopback. To serve on a trusted network, set `LUMAFORGE_BIND_IP` to a specific address assigned to the host before starting Compose. Use `LUMAFORGE_PORT` to change the port. The server uses plain HTTP without authentication. Anyone who can reach the published port can load the application. Browsers keep separate workspaces. The server stores no project data.
+The default address is loopback. To serve on a trusted network, set `LUMAFORGE_BIND_IP` to a specific address assigned to the host before starting Compose. Use `LUMAFORGE_PORT` to change the port. The included server uses plain HTTP. Anyone who can reach it can open a separate workspace. Projects, imported files, layouts and recordings stay in each browser. Pairing shares scene names and transport status with the server and the paired controller. Keep the service on a trusted network.
+
+## Phone remote
+
+Use the included Compose server or run `node server.cjs` with Node.js 22. No npm packages are needed. The standalone server uses the same bind and port variables as Compose and defaults to loopback. Use a specific reachable LAN interface for a phone. Keep the editor tab open on the projection computer.
+
+1. Open the served editor. Choose **Perform → Remote → Start pairing**.
+2. Open the displayed address ending in `/?remote` on the phone and enter the eight-digit code within three minutes. Each code pairs one browser. Keep it private.
+3. Close the host dialog to enable scene launch, show playback, brightness, blackout and Stop all. The host disables commands while a dialog is open. The remote shows scene names and playback status without streaming video.
+4. Choose **Paired → End session** or exit Perform. A disconnected phone needs a new session. Sessions expire after 12 hours or 15 seconds without a host heartbeat. Server restarts clear them.
+
+Anyone with the code can control that session. HTTP sends codes and commands in clear text. Use a trusted network and prefer HTTPS. Keep direct access to the host blackout control in case a phone loses connectivity.
 
 ## Documentation and contributing
 
@@ -115,7 +128,7 @@ In Edit, select a surface, open **Timeline** and scrub to a position. Set opacit
 
 Each scene stores up to 32 keys per surface in version 1 layouts. Positions are fractions of the cue, so **Timing** stretches animation to match. Manual playback uses seconds and holds the last key. Automated beat cues step with the beat count.
 
-### Multiple projectors
+## Multiple projectors
 
 Use **Projectors and edge blending** beside **Open output**. Choose one to four displays and arrange them horizontally or vertically. Open each window individually, move it to its display and double-click to fill the screen. Multiple outputs stretch equal slices of the stage to the displays. Match the physical overlap to the percentage of one display, then adjust gamma for seam brightness. Try a Test Grid before a show.
 
