@@ -1,0 +1,165 @@
+#effectsPanel {
+  padding: 0 calc(var(--pad) - 5px) 8px;
+}
+.fxTarget, .fxMeter {
+  justify-content: space-between;
+  font-size: 0.86rem;
+  color: var(--dim);
+  gap: 6px;
+}
+.fxTarget {
+  margin: 3px 0 6px;
+}
+#fxPresets {
+  flex: none;
+  gap: 4px;
+  padding: 0 2px 0 8px;
+  color: var(--light);
+  height: 28px;
+}
+#fxPalette {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 4px;
+  margin-bottom: 8px;
+}
+.fxSample {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  height: auto;
+  font-size: 0.78rem;
+  padding: 0;
+  color: #d0d1d8;
+}
+.fxSample canvas {
+  width: 100%;
+  border-radius: 5px;
+  border: 1px solid var(--edge);
+}
+.fxSample:hover canvas {
+  border-color: var(--accent);
+}
+.fxMeter {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 7px;
+  font-size: 0.81rem;
+  font-variant-numeric: tabular-nums;
+}
+#fxQuality {
+  margin-left: auto;
+  font: inherit;
+  color: #e0e2e9;
+  height: 26px;
+  padding-inline: 5px;
+}
+#fxStack {
+  display: grid;
+  gap: 6px;
+}
+#fxStack:empty {
+  display: none;
+}
+.fxCard {
+  border: 1px solid #34363d;
+  border-radius: 6px;
+  background: #202126;
+  min-width: 0;
+}
+.fxRow {
+  padding: 2px 3px;
+}
+.fxGrip {
+  touch-action: none;
+  cursor: grab;
+  width: 19px;
+  color: #85858e;
+}
+.fxGrip svg {
+  stroke-width: 3;
+}
+.fxCard.moving {
+  opacity: 0.6;
+}
+.fxCard.before {
+  box-shadow: 0 -2px var(--accent);
+}
+.fxCard.after {
+  box-shadow: 0 2px var(--accent);
+}
+.fxTitle {
+  flex: 1;
+  font-size: 0.91rem;
+  font-weight: 600;
+  padding: 0 2px;
+  gap: 5px;
+  justify-content: flex-start;
+}
+.fxTitle[aria-expanded='false'] .chev {
+  transform: rotate(-90deg);
+}
+.fxCard.disabled .fxTitle,
+#fxStack.bypassed {
+  opacity: 0.63;
+}
+.fxFields {
+  border-top: 1px solid var(--line);
+  padding: 8px 12px 10px;
+  font-size: 0.87rem;
+}
+.fxFields .prop + .prop, .fxFields .fxSelect + .prop {
+  margin-top: 13px;
+}
+.fxFields output {
+  font-size: inherit;
+}
+.fxSelect {
+  justify-content: space-between;
+}
+.fxSelect select {
+  height: 28px;
+  padding: 0 4px;
+  max-width: 75%;
+}
+#fxExplanation {
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+#fxChoices {
+  max-height: 38vh;
+  overflow-y: auto;
+}
+#fxChoices .row {
+  border-top: 1px solid var(--edge);
+}
+.fxChoice {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  justify-content: stretch;
+  text-align: left;
+  padding: 8px;
+  height: auto;
+}
+.fxChoice small, #fxNote {
+  color: var(--dim);
+}
+#fxSave {
+  gap: 7px;
+  margin: 15px 0 6px;
+}
+#fxStore {
+  flex: none;
+}
+#fxCopy {
+  margin-top: 16px;
+  height: auto;
+  white-space: normal;
+  padding-block: 7px;
+}
+@media (max-height: 640px) {
+  #side .sectionHead {
+    height: 34px;
+  }
+}

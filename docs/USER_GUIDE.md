@@ -1,10 +1,10 @@
 # LumaForge user guide
 
-[Quick start](../README.md#quick-start) · [Workspace](#arrange-the-workspace) · [Shows](#run-a-show) · [Media mapping](#fit-media-to-a-surface) · [Shape tools](#shape-a-projection) · [Audio](#make-a-scene-react-to-music) · [Keyboard controls](../README.md#keyboard-controls)
+[Quick start](../README.md#quick-start) · [Workspace](#arrange-the-workspace) · [Effects](#stack-visual-effects) · [Shows](#run-a-show) · [Media mapping](#fit-media-to-a-surface) · [Shape tools](#shape-a-projection) · [Audio](#make-a-scene-react-to-music) · [Keyboard controls](../README.md#keyboard-controls)
 
 ## Arrange the workspace
 
-**Surfaces**, **Media** and **Audio** share the left side. **Map** and **Inspector** share the right. Each panel scrolls independently.
+**Surfaces**, **Media** and **Audio** share the left side. **Map**, **Effects** and **Inspector** share the right. Each panel scrolls independently.
 
 - Click a panel title to collapse or expand it. The other panels share the space. For example, collapse **Media** to give **Surfaces** and **Audio** more room.
 - Drag a horizontal divider to resize the two open panels it separates. You can also focus it with Tab and press ↑ or ↓. Hold Shift for larger steps.
@@ -56,6 +56,27 @@ Under **Transform selection**, enter width, height, a scale percentage, or an ab
 ### Move and group surfaces
 
 Shift-click surfaces or check their names under **Move together**. Drag inside the selection or use the arrow keys to move everything by the same amount. A locked member prevents the move. **Group** saves the selection as a group in the layout. **Ungroup** separates the members. Pins, appearance and media still target one surface at a time.
+
+## Stack visual effects
+
+Select a surface and a scene, then click a thumbnail in **Effects**. Use **+** to add another effect. The stack runs from top to bottom, before panorama cropping, warping, outlines and masks. A maximum of six effects per stack keeps the processing cost bounded. Disabled effects still occupy a slot.
+
+| Effect | What to try |
+| --- | --- |
+| Kaleidoscope | Set the number of segments and rotation, then use a negative spin to reverse direction. |
+| Mirror | Choose an axis and move the fold away from the center for an asymmetric reflection. |
+| RGB glitch | Set intensity for color separation and band displacement. Set the rate to zero to hold the pattern. |
+| Wave | Change the amplitude and wave count. Negative speed reverses the motion. |
+| Bloom | Increase the strength and radius to spread bright colors into neighboring pixels. |
+| Trails | Increase persistence to hold highlights longer. Use drift to move echoes inward or outward. |
+
+Click an effect name to expand its controls. Drag its dotted handle or focus the handle and use ↑ or ↓ to reorder. The eye toggles one effect, the power button bypasses the entire stack and the trash button removes a single entry. Use **Undo** to reverse an edit. Changing a stack leaves the other scenes and surfaces alone. Opening controls to edit effects pauses show automation. Use **Resume** or **Run show** to continue.
+
+**Presets** offers Prism wheel, Liquid glass and Signal drift. Applying a preset replaces the selected stack and restores processing. Save your own stack by entering a unique name and choosing **Save preset**. Custom presets stay in this browser, or just in the tab if local storage is unavailable. **Copy stack to all surfaces in this scene** copies the order, settings and bypass state in one undo step. Each surface remains independently editable.
+
+**Quality and playback.** Scroll to the bottom of Effects for the renderer, frame rate and quality menu. **Balanced** is the starting point. **Draft** reduces processing resolution and **High** permits more detail. These settings affect effect processing only. The output frame stays at 1920 × 1080. Busy shows can reduce processing resolution automatically. Canvas uses a lower resolution and may look softer or differ slightly from WebGL 2. Test on the playback computer, especially during transitions.
+
+Saved version 1 layouts include the effects on each surface for each scene. Older files open with empty stacks. Quality, frame history and the preset library stay out of the export. **Space** freezes animation and trail decay. Scene thumbnails are static previews and omit the trail history.
 
 ## Run a show
 

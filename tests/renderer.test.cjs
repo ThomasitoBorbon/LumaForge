@@ -50,7 +50,7 @@ function stage() {
   function read(name) {
     return fs.readFileSync(path.join(__dirname, '../js/' + name + '.js'), 'utf8');
   }
-  for (const file of ['mapping', 'project', 'beat', 'warp', 'renderer'])
+  for (const file of ['mapping', 'project', 'beat', 'warp', 'effects', 'renderer'])
     vm.runInContext(read(file), context, { filename: file + '.js' });
 
   const project = app.project.createProject();

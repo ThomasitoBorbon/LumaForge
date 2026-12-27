@@ -1,6 +1,15 @@
 # LumaForge changelog
 
-## Unreleased — Scene transitions and show automation
+## Unreleased
+
+### Visual effects
+
+- Stack up to six effects per surface and scene. Try **Effects → Presets → Prism wheel** and drag Bloom above Kaleidoscope to compare the order.
+- Toggle, bypass, save and reuse stacks. Copy a stack across a scene in one undoable edit.
+- Process the source in WebGL 2 or Canvas before mapping it to all views. Monitor frame rate and choose Draft, Balanced or High quality.
+- Version 1 projects retain their existing appearance. New exports include effect settings and omit live frame history.
+
+### Scene transitions and show automation
 
 - Choose **Run show** in Prism Stage to play four scenes with crossfades. Pause, restart, loop or jump to any scene.
 - Set a transition and a duration in seconds or beats with **Timing**. Apply the settings to one scene or all scenes. Drag thumbnails to change the order.

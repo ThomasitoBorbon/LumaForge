@@ -15,6 +15,70 @@ LumaForge.project = (() => {
   });
   const defaultReaction = () => ({ band: 'beat', effect: 'pulse', amount: 65 });
   const defaultCue = (transition = 'cut') => ({ transition, duration: 1, seconds: 10, beats: 0 });
+  // The controls and the layout validator share these ranges. Each stack has
+  // at most six passes, including disabled effects.
+  const maxEffects = 6;
+  const effectTypes = {
+    kaleidoscope: {
+      name: 'Kaleidoscope',
+      controls: [
+        ['segments', 'Segments', 3, 16, 8],
+        ['rotation', 'Rotation', -180, 180, 12, '°'],
+        ['speed', 'Spin', -90, 90, 9, '°/s'],
+      ],
+    },
+    mirror: {
+      name: 'Mirror',
+      controls: [
+        ['axis', 'Axis', 0, 2, 0, ['Left to right', 'Top to bottom', 'Both']],
+        ['center', 'Fold', 10, 90, 50, '%'],
+      ],
+    },
+    glitch: {
+      name: 'RGB glitch',
+      controls: [
+        ['intensity', 'Intensity', 0, 100, 45, '%'],
+        ['speed', 'Rate', 0, 24, 8, ' Hz'],
+      ],
+    },
+    wave: {
+      name: 'Wave',
+      controls: [
+        ['amplitude', 'Amplitude', 0, 100, 30, '%'],
+        ['frequency', 'Waves', 1, 16, 4],
+        ['speed', 'Speed', -100, 100, 35, '%'],
+      ],
+    },
+    bloom: {
+      name: 'Bloom',
+      controls: [
+        ['strength', 'Strength', 0, 100, 55, '%'],
+        ['radius', 'Radius', 1, 50, 18],
+      ],
+    },
+    trails: {
+      name: 'Trails',
+      controls: [
+        ['persistence', 'Persistence', 0, 100, 72, '%'],
+        ['drift', 'Drift', -100, 100, 35, '%'],
+      ],
+    },
+  };
+  function newEffect(type) {
+    const effect = { type, enabled: true };
+    for (const [key, , , , value] of effectTypes[type].controls) effect[key] = value;
+    return effect;
+  }
+  function validEffects(list) {
+    return Array.isArray(list) && list.length <= maxEffects && list.every((item) => {
+      if (!item || typeof item.type !== 'string' || !Object.hasOwn(effectTypes, item.type) ||
+          typeof item.enabled !== 'boolean') return false;
+      const { controls } = effectTypes[item.type];
+      return Object.keys(item).length === controls.length + 2 &&
+        controls.every(([key, , min, max]) =>
+          Number.isInteger(item[key]) && item[key] >= min && item[key] <= max);
+    });
+  }
   const look = (src, fit = 'fill') => ({
     src,
     fit,
@@ -24,6 +88,8 @@ LumaForge.project = (() => {
     saturation: 100,
     blend: 'normal',
     reaction: defaultReaction(),
+    effects: [],
+    bypass: false,
   });
   function example() {
     const surfaces = [
@@ -125,6 +191,9 @@ LumaForge.project = (() => {
         // Older Version 1 layouts predate audio and saturation.
         if (l.reaction === undefined) l.reaction = defaultReaction();
         if (l.saturation === undefined) l.saturation = 100;
+        if (l.effects === undefined) l.effects = [];
+        if (l.bypass === undefined) l.bypass = false;
+        if (!validEffects(l.effects) || typeof l.bypass !== 'boolean') throw Error();
         const { band, effect, amount } = l.reaction;
         if (
           !['beat', 'bass', 'mid', 'high', 'level'].includes(band) ||
@@ -261,5 +330,8 @@ LumaForge.project = (() => {
       },
     };
   }
-  return { shape, look, example, clone, validate, createProject };
+  return {
+    shape, look, example, clone, validate, createProject,
+    maxEffects, effectTypes, newEffect, validEffects,
+  };
 })();

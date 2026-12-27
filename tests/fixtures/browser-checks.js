@@ -211,6 +211,79 @@
         restore();
         check(!show.running, 'Reopening a layout started automation');
       });
+      await run('effects panel ordering, history, presets and per-scene isolation', () => {
+        const { style, scene } = project;
+        const add = (name) => {
+          if ($('fxPalette').hidden) $('fxAdd').click();
+          $('fxPalette').querySelector('[data-effect="' + name + '"]').click();
+        };
+        const before = JSON.stringify(project.surface().p);
+        add('mirror');
+        change('fx-0-axis', 2);
+        add('wave');
+        const slider = $('fx-1-amplitude');
+        slider.value = '82';
+        slider.dispatchEvent(new Event('input', { bubbles: true }));
+        slider.dispatchEvent(new Event('change'));
+        check(style().effects[1].amplitude === 82, 'Effect knob did not update');
+        $('fxStack').children[1].querySelector('.fxGrip').dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }),
+        );
+        check(style().effects[0].type === 'wave', 'Reorder failed');
+        $('undo').click();
+        check(style().effects[0].axis === 2, 'Undo lost the mirror axis');
+        $('redo').click();
+        check(style().effects[0].amplitude === 82, 'Redo lost the wave amplitude');
+        $('fxStack').querySelector('button[aria-pressed]').click();
+        check(!style().effects[0].enabled && style().effects[1].enabled, 'Individual toggle failed');
+        $('fxBypass').click();
+        check(style().bypass && !LumaForge.effects.count(style()), 'Bypass failed');
+        $('fxBypass').click();
+        $('fxPresets').click();
+        $('fxName').value = 'Browser test';
+        $('fxSave').requestSubmit();
+        $('fxCopy').click();
+        check(scene().looks.every((l) => l.effects.length === 2), 'Scene copy missed a surface');
+        check(scene().looks[1].effects[0] !== style().effects[0], 'Shared mutable effects');
+        $('undo').click();
+        check(scene().looks[1].effects.length === 0, 'Scene copy was not a single undo step');
+        editor.switchTo(1);
+        check(!style().effects.length, 'Effects leaked across scenes');
+        $('fxPresets').click();
+        $('fxChoices').lastElementChild.querySelector('.fxChoice').click();
+        check(style().effects[0].amplitude === 82, 'Preset lost settings');
+        $('fxStack').querySelector('.danger').click();
+        check(style().effects.length === 1, 'Effect removal failed');
+        check(JSON.stringify(project.surface().p) === before, 'Effects changed the mapping');
+        restore();
+      });
+      await run('effect pixels, feedback isolation and fixed mask edges', () => {
+        const fx = LumaForge.effects.create();
+        const node = canvas(96, 48), ctx = node.getContext('2d');
+        const src = { node, width: 96, height: 48 };
+        const screen = canvas(96, 48).getContext('2d');
+        const l = schema.look('test');
+        function draw(time, surface = {}) {
+          screen.clearRect(0, 0, 96, 48);
+          fx.begin(l.effects.length);
+          LumaForge.warp.draw(screen, surface, fx.render(l, src, time));
+          fx.end();
+        }
+        const pixel = (x) => screen.getImageData(x, 24, 1, 1).data;
+        ctx.fillStyle = 'red'; ctx.fillRect(0, 0, 48, 48);
+        ctx.fillStyle = 'blue'; ctx.fillRect(48, 0, 48, 48);
+        l.effects = [schema.newEffect('mirror')];
+        draw(0, { masks: [{ points: [[0,0],[0.2,0],[0.2,1],[0,1]], invert:false, feather:0 }] });
+        check(pixel(5)[3] === 0 && pixel(81)[0] > 245, 'Mirror or mask failed');
+        l.effects = [schema.newEffect('trails')];
+        draw(0);
+        ctx.fillStyle = 'black'; ctx.fillRect(0, 0, 96, 48);
+        draw(0.1);
+        check(pixel(24)[0] > 0 && pixel(24)[0] < 255, 'Previous frame did not fade');
+        l.effects = [schema.newEffect('trails')];
+        draw(0.2);
+        check(pixel(24)[0] === 0, 'New trail reused unrelated history');
+      });
       check(!errors.length, 'Browser errors: ' + errors.join('; '));
       document.body.insertAdjacentHTML('beforeend', '<pre id="browser-results"></pre>');
       $('browser-results').textContent = 'PASS ' + results.length + ' browser checks: ' + results.join('; ');

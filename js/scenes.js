@@ -8,6 +8,7 @@ LumaForge.createScenes = function createScenes(project, library, renderer, recal
   const { sourceOf } = library;
   const show = LumaForge.bindShow(project, renderer, switchTo, commit);
   const box = $('sceneList');
+  const thumbnails = LumaForge.effects.create(true);
   const plane = canvas(320, 180),
     planeCtx = plane.getContext('2d');
   function cueThumb(sc) {
@@ -22,7 +23,7 @@ LumaForge.createScenes = function createScenes(project, library, renderer, recal
         src = sourceOf(l.src);
       if (!src || !s.visible) continue;
       planeCtx.clearRect(0, 0, plane.width, plane.height);
-      LumaForge.warp.draw(planeCtx, s, src.still || src.node, mediaRect(s, l.fit, src));
+      LumaForge.warp.draw(planeCtx, s, thumbnails.render(l, src, 0), mediaRect(s, l.fit, src));
       ctx.save();
       ctx.globalAlpha = l.opacity / 100;
       if (l.hue || l.bright !== 100 || l.saturation !== 100)

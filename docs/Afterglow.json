@@ -1,0 +1,586 @@
+{
+  "version": 1,
+  "title": "LumaForge · Afterglow",
+  "surfaces": [
+    {
+      "name": "Center stage",
+      "p": [
+        [
+          505,
+          151
+        ],
+        [
+          1415,
+          151
+        ],
+        [
+          1415,
+          929
+        ],
+        [
+          505,
+          929
+        ]
+      ],
+      "home": [
+        [
+          505,
+          151
+        ],
+        [
+          1415,
+          151
+        ],
+        [
+          1415,
+          929
+        ],
+        [
+          505,
+          929
+        ]
+      ],
+      "span": [
+        0.235,
+        0.765
+      ],
+      "glyph": "quad",
+      "visible": true,
+      "locked": false
+    },
+    {
+      "name": "Left wing",
+      "p": [
+        [
+          89,
+          286
+        ],
+        [
+          470,
+          157
+        ],
+        [
+          470,
+          923
+        ],
+        [
+          89,
+          794
+        ]
+      ],
+      "home": [
+        [
+          89,
+          286
+        ],
+        [
+          470,
+          157
+        ],
+        [
+          470,
+          923
+        ],
+        [
+          89,
+          794
+        ]
+      ],
+      "span": [
+        0,
+        0.235
+      ],
+      "glyph": "leftWing",
+      "visible": true,
+      "locked": false
+    },
+    {
+      "name": "Right wing",
+      "p": [
+        [
+          1450,
+          157
+        ],
+        [
+          1831,
+          286
+        ],
+        [
+          1831,
+          794
+        ],
+        [
+          1450,
+          923
+        ]
+      ],
+      "home": [
+        [
+          1450,
+          157
+        ],
+        [
+          1831,
+          286
+        ],
+        [
+          1831,
+          794
+        ],
+        [
+          1450,
+          923
+        ]
+      ],
+      "span": [
+        0.765,
+        1
+      ],
+      "glyph": "rightWing",
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Prism",
+      "cue": {
+        "transition": "crossfade",
+        "duration": 1.2,
+        "seconds": 8,
+        "beats": 0
+      },
+      "looks": [
+        {
+          "src": "Silk Wave",
+          "fit": "span",
+          "opacity": 100,
+          "bright": 100,
+          "hue": 0,
+          "saturation": 100,
+          "blend": "normal",
+          "reaction": {
+            "band": "beat",
+            "effect": "pulse",
+            "amount": 65
+          },
+          "effects": [
+            {
+              "type": "kaleidoscope",
+              "enabled": true,
+              "segments": 8,
+              "rotation": 104,
+              "speed": 6
+            },
+            {
+              "type": "bloom",
+              "enabled": true,
+              "strength": 33,
+              "radius": 14
+            }
+          ],
+          "bypass": false
+        },
+        {
+          "src": "Silk Wave",
+          "fit": "span",
+          "opacity": 100,
+          "bright": 100,
+          "hue": 0,
+          "saturation": 100,
+          "blend": "normal",
+          "reaction": {
+            "band": "beat",
+            "effect": "pulse",
+            "amount": 65
+          },
+          "effects": [
+            {
+              "type": "kaleidoscope",
+              "enabled": true,
+              "segments": 8,
+              "rotation": 104,
+              "speed": 6
+            },
+            {
+              "type": "bloom",
+              "enabled": true,
+              "strength": 33,
+              "radius": 14
+            }
+          ],
+          "bypass": false
+        },
+        {
+          "src": "Silk Wave",
+          "fit": "span",
+          "opacity": 100,
+          "bright": 100,
+          "hue": 0,
+          "saturation": 100,
+          "blend": "normal",
+          "reaction": {
+            "band": "beat",
+            "effect": "pulse",
+            "amount": 65
+          },
+          "effects": [
+            {
+              "type": "kaleidoscope",
+              "enabled": true,
+              "segments": 8,
+              "rotation": 104,
+              "speed": 6
+            },
+            {
+              "type": "bloom",
+              "enabled": true,
+              "strength": 33,
+              "radius": 14
+            }
+          ],
+          "bypass": false
+        }
+      ]
+    },
+    {
+      "name": "Afterglow",
+      "cue": {
+        "transition": "black",
+        "duration": 1.2,
+        "seconds": 8,
+        "beats": 0
+      },
+      "looks": [
+        {
+          "src": "Solar Flare",
+          "fit": "span",
+          "opacity": 100,
+          "bright": 100,
+          "hue": 0,
+          "saturation": 100,
+          "blend": "normal",
+          "reaction": {
+            "band": "beat",
+            "effect": "pulse",
+            "amount": 65
+          },
+          "effects": [
+            {
+              "type": "mirror",
+              "enabled": true,
+              "axis": 1,
+              "center": 53
+            },
+            {
+              "type": "wave",
+              "enabled": true,
+              "amplitude": 18,
+              "frequency": 3,
+              "speed": 35
+            },
+            {
+              "type": "trails",
+              "enabled": true,
+              "persistence": 63,
+              "drift": 35
+            }
+          ],
+          "bypass": false
+        },
+        {
+          "src": "Solar Flare",
+          "fit": "span",
+          "opacity": 100,
+          "bright": 100,
+          "hue": 0,
+          "saturation": 100,
+          "blend": "normal",
+          "reaction": {
+            "band": "beat",
+            "effect": "pulse",
+            "amount": 65
+          },
+          "effects": [
+            {
+              "type": "mirror",
+              "enabled": true,
+              "axis": 1,
+              "center": 53
+            },
+            {
+              "type": "wave",
+              "enabled": true,
+              "amplitude": 18,
+              "frequency": 3,
+              "speed": 35
+            },
+            {
+              "type": "trails",
+              "enabled": true,
+              "persistence": 63,
+              "drift": 35
+            }
+          ],
+          "bypass": false
+        },
+        {
+          "src": "Solar Flare",
+          "fit": "span",
+          "opacity": 100,
+          "bright": 100,
+          "hue": 0,
+          "saturation": 100,
+          "blend": "normal",
+          "reaction": {
+            "band": "beat",
+            "effect": "pulse",
+            "amount": 65
+          },
+          "effects": [
+            {
+              "type": "mirror",
+              "enabled": true,
+              "axis": 1,
+              "center": 53
+            },
+            {
+              "type": "wave",
+              "enabled": true,
+              "amplitude": 18,
+              "frequency": 3,
+              "speed": 35
+            },
+            {
+              "type": "trails",
+              "enabled": true,
+              "persistence": 63,
+              "drift": 35
+            }
+          ],
+          "bypass": false
+        }
+      ]
+    },
+    {
+      "name": "Signal",
+      "cue": {
+        "transition": "wipe",
+        "duration": 1.2,
+        "seconds": 8,
+        "beats": 0
+      },
+      "looks": [
+        {
+          "src": "Portal",
+          "fit": "span",
+          "opacity": 100,
+          "bright": 100,
+          "hue": 0,
+          "saturation": 100,
+          "blend": "normal",
+          "reaction": {
+            "band": "beat",
+            "effect": "pulse",
+            "amount": 65
+          },
+          "effects": [
+            {
+              "type": "glitch",
+              "enabled": true,
+              "intensity": 52,
+              "speed": 6
+            },
+            {
+              "type": "bloom",
+              "enabled": true,
+              "strength": 48,
+              "radius": 12
+            }
+          ],
+          "bypass": false
+        },
+        {
+          "src": "Portal",
+          "fit": "span",
+          "opacity": 100,
+          "bright": 100,
+          "hue": 0,
+          "saturation": 100,
+          "blend": "normal",
+          "reaction": {
+            "band": "beat",
+            "effect": "pulse",
+            "amount": 65
+          },
+          "effects": [
+            {
+              "type": "glitch",
+              "enabled": true,
+              "intensity": 52,
+              "speed": 6
+            },
+            {
+              "type": "bloom",
+              "enabled": true,
+              "strength": 48,
+              "radius": 12
+            }
+          ],
+          "bypass": false
+        },
+        {
+          "src": "Portal",
+          "fit": "span",
+          "opacity": 100,
+          "bright": 100,
+          "hue": 0,
+          "saturation": 100,
+          "blend": "normal",
+          "reaction": {
+            "band": "beat",
+            "effect": "pulse",
+            "amount": 65
+          },
+          "effects": [
+            {
+              "type": "glitch",
+              "enabled": true,
+              "intensity": 52,
+              "speed": 6
+            },
+            {
+              "type": "bloom",
+              "enabled": true,
+              "strength": 48,
+              "radius": 12
+            }
+          ],
+          "bypass": false
+        }
+      ]
+    },
+    {
+      "name": "Tide",
+      "cue": {
+        "transition": "slide",
+        "duration": 1.2,
+        "seconds": 8,
+        "beats": 0
+      },
+      "looks": [
+        {
+          "src": "Contours",
+          "fit": "span",
+          "opacity": 100,
+          "bright": 100,
+          "hue": 0,
+          "saturation": 100,
+          "blend": "normal",
+          "reaction": {
+            "band": "beat",
+            "effect": "pulse",
+            "amount": 65
+          },
+          "effects": [
+            {
+              "type": "wave",
+              "enabled": true,
+              "amplitude": 42,
+              "frequency": 2,
+              "speed": -28
+            },
+            {
+              "type": "mirror",
+              "enabled": true,
+              "axis": 0,
+              "center": 50
+            },
+            {
+              "type": "trails",
+              "enabled": true,
+              "persistence": 59,
+              "drift": -20
+            }
+          ],
+          "bypass": false
+        },
+        {
+          "src": "Contours",
+          "fit": "span",
+          "opacity": 100,
+          "bright": 100,
+          "hue": 0,
+          "saturation": 100,
+          "blend": "normal",
+          "reaction": {
+            "band": "beat",
+            "effect": "pulse",
+            "amount": 65
+          },
+          "effects": [
+            {
+              "type": "wave",
+              "enabled": true,
+              "amplitude": 42,
+              "frequency": 2,
+              "speed": -28
+            },
+            {
+              "type": "mirror",
+              "enabled": true,
+              "axis": 0,
+              "center": 50
+            },
+            {
+              "type": "trails",
+              "enabled": true,
+              "persistence": 59,
+              "drift": -20
+            }
+          ],
+          "bypass": false
+        },
+        {
+          "src": "Contours",
+          "fit": "span",
+          "opacity": 100,
+          "bright": 100,
+          "hue": 0,
+          "saturation": 100,
+          "blend": "normal",
+          "reaction": {
+            "band": "beat",
+            "effect": "pulse",
+            "amount": 65
+          },
+          "effects": [
+            {
+              "type": "wave",
+              "enabled": true,
+              "amplitude": 42,
+              "frequency": 2,
+              "speed": -28
+            },
+            {
+              "type": "mirror",
+              "enabled": true,
+              "axis": 0,
+              "center": 50
+            },
+            {
+              "type": "trails",
+              "enabled": true,
+              "persistence": 59,
+              "drift": -20
+            }
+          ],
+          "bypass": false
+        }
+      ]
+    }
+  ],
+  "selected": 0,
+  "current": 0,
+  "loopShow": true
+}

@@ -7,11 +7,12 @@ LumaForge is a browser-based projection mapping editor. Map images, videos and b
 - Draw polygons or import SVG shapes as editable surfaces.
 - Align and resize groups, adjust perspective, warp meshes and combine up to eight masks per surface.
 - Switch between scenes with independent media, color and blending settings.
+- Stack Kaleidoscope, Mirror, RGB glitch, Wave, Bloom and Trails on each surface.
 - Run a show with timed or beat-driven scene changes, transitions and looping.
 - Make visuals react to a demo beat, an audio file or a microphone.
 - Send the finished projection to a separate window with a blackout control.
 
-![LumaForge showing the Prism Stage sample across three surfaces, with media and mapping controls on either side](docs/lumaforge.png)
+![LumaForge showing the Afterglow demo with Kaleidoscope and Bloom applied across three surfaces](docs/lumaforge.png)
 
 ## Quick start
 
@@ -29,6 +30,14 @@ LumaForge runs offline after download. No installation or local server is requir
 4. Choose **New scene**, then change the media. Switch between scenes to see the same surfaces with different visuals.
 
 Click a panel title to collapse it, drag a divider to resize it, or use the toolbar buttons to hide either side. The [user guide](docs/USER_GUIDE.md) covers [mapping tools](docs/USER_GUIDE.md#shape-a-projection) and [audio reactions](docs/USER_GUIDE.md#make-a-scene-react-to-music).
+
+## Try visual effects
+
+For a 32-second loop featuring all six effects, open the project menu, select **Open layout file**, choose [docs/Afterglow.json](docs/Afterglow.json) and click **Run show**. The demo uses only built-in visuals. Save any work you want to keep before loading it.
+
+In the sample project, select **Center stage**. In **Effects**, choose **Presets → Prism wheel**. Open **Presets** again and choose **Copy stack to all surfaces in this scene** to span the three panels. Switch scenes to keep the original mapping and try another look.
+
+Use **+** to add effects and drag the dotted handles to change the order. The power button bypasses the stack. LumaForge uses WebGL 2 when available and falls back to Canvas. See the [effects guide](docs/USER_GUIDE.md#stack-visual-effects) for presets, quality and performance.
 
 ## Run a show
 

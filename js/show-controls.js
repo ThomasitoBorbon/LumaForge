@@ -69,7 +69,7 @@ LumaForge.bindShow = function bindShow(project, renderer, switchTo, commit) {
   function protectEdit(event) {
     if (!show.running) return;
     if (event.target.closest(
-      '#workspace, #inspectorPanel, #mapPanel, #library, #layers, #audioPresets, ' +
+      '#workspace, #effectsPanel, #fxHeader, #inspectorPanel, #mapPanel, #library, #layers, #audioPresets, ' +
       '#audioBand, #audioEffect, #audioAmount, #copyReaction',
     )) pause();
   }

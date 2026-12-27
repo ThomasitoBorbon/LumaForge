@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="css/audio.css" />
     <link rel="stylesheet" href="css/mapping.css" />
     <link rel="stylesheet" href="css/show.css" />
+    <link rel="stylesheet" href="css/effects.css" />
     <script defer src="js/geometry.js"></script>
     <script defer src="js/mapping.js"></script>
     <script defer src="js/snapping.js"></script>
@@ -26,6 +27,10 @@
     <script defer src="js/audio-panel.js"></script>
     <script defer src="js/warp.js"></script>
     <script defer src="js/map-tools.js"></script>
+    <script defer src="js/effects-gl.js"></script>
+    <script defer src="js/effects-canvas.js"></script>
+    <script defer src="js/effects.js"></script>
+    <script defer src="js/effects-panel.js"></script>
     <script defer src="js/renderer.js"></script>
     <script defer src="js/show.js"></script>
     <script defer src="js/show-controls.js"></script>
@@ -458,6 +463,31 @@
             <small class="muted">Align uses the bounds of the selected surfaces.</small>
           </div>
         </section>
+        <div class="sectionHead" id="fxHeader">
+          <h2>
+            <button id="fxToggle" aria-controls="effectsPanel" aria-expanded="true">
+              <i data-i="down"></i><i data-i="spark"></i>Effects <span class="count" id="fxCount">0</span>
+            </button>
+          </h2>
+          <button id="fxBypass" class="icon small" title="Bypass all effects" aria-pressed="false" data-i="power"></button>
+          <button id="fxAdd" class="icon small" title="Add effect" aria-expanded="true" aria-controls="fxPalette" data-i="plus"></button>
+        </div>
+        <section id="effectsPanel" class="panelBody" aria-label="Surface effects">
+          <div class="row fxTarget">
+            <span class="ellipsis" id="fxSurface"></span>
+            <button id="fxPresets" aria-haspopup="dialog">Presets<i data-i="down"></i></button>
+          </div>
+          <div id="fxPalette"></div>
+          <div id="fxStack" aria-label="Effects in processing order"></div>
+          <div class="row fxMeter">
+            <span id="fxEngine">Idle</span><span id="fxFps"></span>
+            <select id="fxQuality" aria-label="Effects quality" title="Effects quality">
+              <option value="draft">Draft</option>
+              <option value="balanced" selected>Balanced</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </section>
         <div class="sectionHead">
           <h2>
             <button aria-controls="inspectorPanel" aria-expanded="true">
@@ -609,6 +639,20 @@
     <input type="file" id="mediaFile" accept="image/*,video/*" hidden multiple />
     <input type="file" id="mapFile" accept=".json,application/json" hidden />
     <input type="file" id="svgFile" accept=".svg,image/svg+xml" hidden />
+    <dialog id="fxDialog" aria-labelledby="fxHeading">
+      <div class="row">
+        <h2 id="fxHeading">Effect presets</h2>
+        <button id="fxClose" class="icon right" title="Close presets" data-i="close"></button>
+      </div>
+      <p id="fxExplanation"></p>
+      <div id="fxChoices"></div>
+      <form id="fxSave" class="row">
+        <input maxlength="40" id="fxName" placeholder="Name this stack" aria-label="Preset name" required />
+        <button class="primary" id="fxStore">Save preset</button>
+      </form>
+      <small id="fxNote" role="status"></small>
+      <button id="fxCopy" class="outline wide">Copy stack to all surfaces in this scene</button>
+    </dialog>
     <dialog id="cueDialog" aria-labelledby="cueHeading">
       <form id="cueForm">
         <div class="row cueHeader">

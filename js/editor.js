@@ -515,7 +515,8 @@ LumaForge.createEditor = function createEditor(project, library, renderer) {
     $(k).onchange = () => commit(false);
   }
   $('resetLook').onclick = () => {
-    Object.assign(style(), look(style().src, style().fit));
+    const { src, fit, effects, bypass } = style();
+    Object.assign(style(), look(src, fit), { effects, bypass });
     commit();
   };
   $('reset').onclick = () => {

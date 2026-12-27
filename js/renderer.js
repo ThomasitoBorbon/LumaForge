@@ -6,6 +6,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
   const { frameSize, mediaRect } = LumaForge.mapping;
   const { state, scene, surface } = project;
   const { sourceOf } = library;
+  const effects = LumaForge.effects.create();
   let playing = true,
     elapsed = 0,
     stamp = performance.now(),
@@ -183,12 +184,17 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
     if (transition) for (const l of transition.from.looks) used.add(l.src);
     return used;
   }
+  function effectCount(cue) {
+    return cue.looks.reduce((sum, look, i) =>
+      sum + (state.surfaces[i].visible ? LumaForge.effects.count(look) : 0), 0);
+  }
   function paint() {
     for (const id of sources()) {
       const x = sourceOf(id);
       if (x?.draw && id !== 'Test Grid') x.draw(elapsed, levels);
     }
     const views = targets();
+    effects.begin(effectCount(scene()) + (transition ? effectCount(transition.from) : 0));
     let shift = 0;
     if (transition) {
       const { type, from, time, duration } = transition;
@@ -198,6 +204,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
       if (type === 'slide') shift = 1 - p;
     }
     paintLayer(views.map((v) => v.current), scene(), shift);
+    effects.end();
     dirty = false;
   }
   function paintLayer(views, cue, shift) {
@@ -241,7 +248,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
           if (!masks.has(s)) masks.set(s, Object.create(s));
           s = masks.get(s);
         }
-        LumaForge.warp.draw(ctx, s, src.node, rect, shift);
+        LumaForge.warp.draw(ctx, s, effects.render(l, src, elapsed), rect, shift);
       }
       for (const v of copies) {
         const d = v.planes[i].getContext('2d');
@@ -250,6 +257,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
       }
     });
   }
+  let frames = 0, meterStart = stamp;
   let raf = 0,
     host = window,
     drawTime = -100;
@@ -270,6 +278,12 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
     if (dirty || (playing && now - drawTime >= 16)) {
       drawTime = now;
       audio.onframe(levels);
+      frames++;
+      if (now - meterStart >= 750) {
+        renderer.onFps?.(Math.round(frames * 1000 / (now - meterStart)));
+        frames = 0;
+        meterStart = now;
+      }
       paint();
       let secs = Math.floor(elapsed),
         clock =
@@ -296,6 +310,9 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
   function toggle() {
     playing = !playing;
     if (playing) stamp = performance.now();
+    frames = 0;
+    meterStart = performance.now();
+    renderer.onFps?.(null);
     audio.setPlaying(playing);
     $('play').innerHTML = icon(playing ? 'pause' : 'play');
     $('play').title = playing ? 'Pause (Space)' : 'Play (Space)';
@@ -337,6 +354,7 @@ LumaForge.createRenderer = function createRenderer(project, library, audio) {
     host.cancelAnimationFrame(raf);
   }
   const renderer = {
+    effects,
     beginTransition,
     cancelTransition,
     get playing() {

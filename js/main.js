@@ -13,10 +13,12 @@
   const renderer = LumaForge.createRenderer(project, library, audio);
   const editor = LumaForge.createEditor(project, library, renderer);
   const deck = LumaForge.bindAudioPanel(project, editor, library, renderer, audio);
+  const effects = LumaForge.bindEffects(project, library, editor, renderer, storage);
   const tools = LumaForge.bindMapping(project, renderer, editor);
   LumaForge.bindSvgSurfaces(project, editor);
   editor.onSelection = () => {
     deck.sync();
+    effects.sync();
     tools.sync();
   };
   audio.onframe = deck.monitor;
