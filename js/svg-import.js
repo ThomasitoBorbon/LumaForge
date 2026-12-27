@@ -50,8 +50,13 @@ LumaForge.svgImport = (() => {
       } else for (const child of source.children) copy(child, node);
     }
     try {
-      copy(root, svg); document.body.append(svg);
-      const inverse = svg.getCTM().inverse(), scale = Math.min(1920 / box[2], 1080 / box[3]);
+      // Compare two descendants of the same viewport. Firefox's outer SVG
+      // matrix omits the viewBox transform that is present on child elements.
+      const frame = document.createElementNS(NS, 'g');
+      svg.append(frame);
+      copy(root, frame);
+      document.body.append(svg);
+      const inverse = frame.getCTM().inverse(), scale = Math.min(1920 / box[2], 1080 / box[3]);
       const left = (1920 - box[2] * scale) / 2, top = (1080 - box[3] * scale) / 2;
       const shapes = [];
       for (const { node, name } of candidates) {
